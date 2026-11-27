@@ -13,6 +13,10 @@
         ]
       },
       {
+        "source": "/release-components.json",
+        "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+      },
+      {
         "source": "**/cloud-region.json",
         "headers": [
           { "key": "Cache-Control", "value": "private, no-store" },

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 const files = readdirSync('dist', { recursive: true, withFileTypes: true })
-  .filter((e) => e.isFile() && !['sw.js', 'cloud-region.json'].includes(e.name))
+  .filter((e) => e.isFile() && !['sw.js', 'cloud-region.json', 'release-components.json'].includes(e.name))
   .map((e) =>
     (e.parentPath + '/' + e.name)
       .replaceAll('\\', '/')

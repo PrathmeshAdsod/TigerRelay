@@ -230,7 +230,7 @@ try {
   assert.equal(await page.locator('.decision .pill').innerText(), 'Not checked')
   assert(checkCount > 0)
   assert.deepEqual(unhandled, [])
-  await page.getByRole('link', { name: 'Handoff desk', exact: true }).click()
+  await page.goto(origin + '/#/proofs')
   await button('Try a practice handoff').click()
   await button('Enable on-device briefs').click()
   await page

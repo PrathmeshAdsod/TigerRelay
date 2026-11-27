@@ -186,11 +186,13 @@ export function ReviewForm({
         </button>
       )}
       <p className="hint">
-        {c.origin === 'deployment'
-          ? 'After recording a review, check the live hosting policy against the committed setting.'
-          : c.origin === 'imported'
-            ? 'This records a local decision about a read-only file.'
-            : 'Saving records your decision. You can then update and independently read the synthetic register.'}
+        {c.exposure
+          ? 'Saving records the human decision. A separate read of the vendor advisory and component inventory checks the reviewed condition.'
+          : c.origin === 'deployment'
+            ? 'After recording a review, check the live hosting policy against the committed setting.'
+            : c.origin === 'imported'
+              ? 'This records a local decision about a read-only file.'
+              : 'Saving records your decision. You can then update and independently read the synthetic register.'}
       </p>
       <button
         className="button primary"

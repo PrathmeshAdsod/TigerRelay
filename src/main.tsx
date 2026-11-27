@@ -26,6 +26,10 @@ import type { Op } from './operations.ts'
 import { installed, readWorkspace, commit } from './store.ts'
 import { Brand, Guide, Modal, navigation } from './ui.tsx'
 import Overview from './Overview.tsx'
+import SecurityWatch from './SecurityWatch.tsx'
+import { exposureId, readExposure } from './exposure.ts'
+import { readInstalledExposure } from './store.ts'
+import { connectInventoryFile, readInventoryFile } from './private-inventory.ts'
 import { AccessImport } from './AccessReview.tsx'
 import { accessDemoId } from './access-review.ts'
 import { StoryForm } from './StoryReview.tsx'
@@ -158,7 +162,7 @@ function App() {
   useEffect(() => {
     document.title =
       (route === 'home'
-        ? 'Delivery workspace'
+        ? 'Security watch'
         : route === 'investigate'
           ? routeId && c?.id !== routeId
             ? routeId === accessDemoId
@@ -210,6 +214,56 @@ function App() {
     }
   }
   const act = (a: Action) => run({ kind: 'action', action: a }, overlayCase)
+  const readingExposure = useRef(false)
+  async function inspectExposure(
+    reviewId: string | null = null,
+    targetId = exposureId,
+  ) {
+    if (readingExposure.current || mutation.current || !current.current) return
+    readingExposure.current = true
+    mutation.current = true
+    setBusy(true)
+    setMessage('')
+    try {
+      if (targetId === 'pick') targetId = await connectInventoryFile()
+      const existing = current.current.cases.find(
+        (item) => item.id === targetId,
+      )
+      const revision = existing?.revision ?? 0
+      const updated = installed
+        ? await readInstalledExposure(reviewId, revision)
+        : await commit({
+            generation: current.current.generation,
+            caseId: targetId,
+            revision,
+            operation: {
+              kind: 'action',
+              action: {
+                type: 'exposure-read',
+                reading:
+                  targetId === exposureId
+                    ? await readExposure()
+                    : await readExposure(
+                        () => readInventoryFile(targetId),
+                        'Connected lockfile',
+                      ),
+                reviewId,
+              },
+            },
+          })
+      current.current = updated
+      setWorkspace(updated)
+      location.hash = '/investigate/' + targetId
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === 'AbortError'))
+        setMessage(e instanceof Error ? e.message : 'Source read unavailable.')
+      await refresh()
+    } finally {
+      readingExposure.current = false
+      mutation.current = false
+      setBusy(false)
+    }
+  }
   async function sourceOp(kind: 'write-sample' | 'read-sample') {
     if (!c) return
     const r = currentReview(c)
@@ -276,24 +330,32 @@ function App() {
             </button>
           </div>
           <nav aria-label="Workspace navigation">
-            {navigation.map(({ id, label, Icon }) => (
-              <a
-                key={id}
-                aria-label={label}
-                title={label}
-                aria-current={route === id ? 'page' : undefined}
-                href={
-                  id === 'home'
-                    ? '#/'
-                    : '#/' + id + (id === 'investigate' && c ? '/' + c.id : '')
-                }
-                onClick={() => setMenu(false)}
-                className={route === id ? 'navitem active' : 'navitem'}
-              >
-                <Icon size={20} />
-                <span className="navname">{label}</span>
-              </a>
-            ))}
+            {navigation
+              .filter(
+                (n) =>
+                  !['changes', 'proofs'].includes(n.id) ||
+                  ['changes', 'proofs', 'tools'].includes(route),
+              )
+              .map(({ id, label, Icon }) => (
+                <a
+                  key={id}
+                  aria-label={label}
+                  title={label}
+                  aria-current={route === id ? 'page' : undefined}
+                  href={
+                    id === 'home'
+                      ? '#/'
+                      : '#/' +
+                        id +
+                        (id === 'investigate' && c ? '/' + c.id : '')
+                  }
+                  onClick={() => setMenu(false)}
+                  className={route === id ? 'navitem active' : 'navitem'}
+                >
+                  <Icon size={20} />
+                  <span className="navname">{label}</span>
+                </a>
+              ))}
           </nav>
           <div className="railfoot">
             <button
@@ -339,7 +401,10 @@ function App() {
                 TigerRelay
               </a>
               <ChevronRight size={13} />
-              <strong>{activeNav?.label ?? 'Unknown view'}</strong>
+              <strong>
+                {activeNav?.label ??
+                  (route === 'tools' ? 'Previous workspaces' : 'Workspace')}
+              </strong>
             </div>
             <div className="mast-actions">
               <span className="mode">
@@ -355,13 +420,11 @@ function App() {
               {route === 'home' && (
                 <button
                   className="button primary import-top"
-                  aria-label="New change"
-                  onClick={() => {
-                    location.hash = '/changes/new'
-                  }}
+                  aria-label="Import security event"
+                  onClick={() => open('import')}
                 >
                   <Plus size={16} />
-                  <span>New change</span>
+                  <span>Import security event</span>
                 </button>
               )}
             </div>
@@ -428,6 +491,23 @@ function App() {
                 commit={(command) => run({ kind: 'change', command })}
               />
             ) : route === 'home' ? (
+              <SecurityWatch
+                workspace={workspace}
+                busy={busy}
+                read={() => void inspectExposure()}
+                connect={() => void inspectExposure(null, 'pick')}
+                openFiles={() => open('access-import')}
+                openExample={async () => {
+                  if (
+                    await run({
+                      kind: 'action',
+                      action: { type: 'open-access-example' },
+                    })
+                  )
+                    location.hash = '/investigate/' + accessDemoId
+                }}
+              />
+            ) : route === 'tools' ? (
               <Overview
                 workspace={workspace}
                 openVenue={async () => {
@@ -473,6 +553,9 @@ function App() {
                     remember('evidence:' + c.id, id)
                   }}
                   sourceOp={sourceOp}
+                  inspectExposure={(reviewId) =>
+                    inspectExposure(reviewId, c.id)
+                  }
                   saveAction={(action) => run({ kind: 'action', action }, c)}
                   busy={busy}
                   reachable={reachable}
@@ -485,6 +568,14 @@ function App() {
                       <p>
                         Open the synthetic example in this browser to compare
                         the sources.
+                      </p>
+                    </>
+                  ) : routeId === exposureId ? (
+                    <>
+                      <h1>PDF reader exposure</h1>
+                      <p>
+                        Read the published advisory and component inventory to
+                        open this investigation.
                       </p>
                     </>
                   ) : routeId === accessDemoId ? (
@@ -510,6 +601,14 @@ function App() {
                       }
                     >
                       Open example
+                    </button>
+                  ) : routeId === exposureId ? (
+                    <button
+                      className="button primary"
+                      disabled={busy}
+                      onClick={() => inspectExposure()}
+                    >
+                      Check PDF reader
                     </button>
                   ) : routeId === accessDemoId ? (
                     <button

@@ -1,8 +1,16 @@
 # Release status
 
+## 28 November · Security investigations
+
+The security console leads with an actual advisory for the PDF.js component TigerRelay uses. A live installed-service test, with no open browser, read the public advisory range `<= 4.1.392`, identified `pdfjs-dist 6.5.438` in the repository lockfile and stored both in SQLite. It also read HTTP 200 and `Cache-Control: private, no-store` from the project's Firebase endpoint. Background observations did not create a verified decision. Run `npm run test:security-live` after building to repeat the check. [Mozilla advisory](https://github.com/mozilla/pdf.js/security/advisories/GHSA-wgrm-67xf-hhpq)
+
+The installed monitor checks these two sources every 15 minutes while running. Portable users can inspect the published build inventory or connect a local npm lockfile. Missing inputs remain unresolved. The AWS investigation accepts local files and offers a labelled synthetic exercise. No AWS credentials or live account connection are involved. These checks establish the versions identified in one inventory and the response observed at one endpoint. Customer adoption, time saved and coverage of other systems are unmeasured.
+
 **27 November 2026 · Web / Chrome.** [TigerRelay is live on Firebase Hosting](https://tigerrelay.web.app/). Project `tigerrelay` runs on Spark with billing disabled and optional AI monitoring off. Firebase Console showed the web application registered with App Check enforced for AI Logic.
 
-## Change rooms
+The security release passed 36 Node tests, the 48-case deterministic exercise and 12 evidence controls. The Chrome suite passed 20 workflow groups including a connected inventory, verification after reload and reopening after a file change. That file test substituted the OS picker and the advisory response. The isolated Firebase adapter tests used intercepted responses. These results are separate from the live installed-service check above.
+
+## Previous change-room release
 
 The change-room release tracks a notice across multiple documents and owners, supports a file-based correction exchange between browser profiles, and reopens a review when the source changes. The historical replay uses summaries of Grinnell College’s published commencement schedule and venue revision. A separate venue practice room provides the synthetic supplier-only cloud example. [Change rooms](https://tigerrelay.web.app/#/changes) · [Primary relocation notice](https://www.grinnell.edu/news/commencement-ceremony-monday-may-19-moved-indoors)
 

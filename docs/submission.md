@@ -1,36 +1,31 @@
 # TigerRelay submission draft
 
-**Draft for owner review.** The entry leads with event operations. The archived 2:48 deployment film covers the previous workflow.
+**Target** is #BuildHybridAI 2026, Web / Chrome. The submission deadline is 1 December 2026 at 03:30 IST. The working repository is private pending the owner’s release decision. [Official rules](https://firebasehybridaihackathon.devpost.com/rules)
 
-**Target:** #BuildHybridAI 2026, Web / Chrome. Submit by **1 December 2026 at 03:30 IST** (30 November at 14:00 PST / 22:00 UTC). Judging runs 10–16 December Pacific time. The rules first check eligibility and viability, then score each of four equally weighted criteria from 1 to 5. Ties use the criteria in listed order. Finish the recording and publish the exact judged revision before the deadline. [Official rules, sections 4, 6–8](https://firebasehybridaihackathon.devpost.com/rules)
+## Problem and story
 
-## Description for Devpost
+A customer sends a PDF to a small business. Its developer knows which library opens the file. Its owner knows which customers depend on the workflow. When a security advisory arrives, neither the notice nor an internal note alone establishes whether this release is affected.
 
-A coordinator moves attendee check-in to River Room. Communications still has an invitation sending people to North Hall, volunteers already have the update, and suppliers must keep unloading at North Hall. Even identical copies of yesterday’s invitation give the wrong directions. A blanket replacement sends the trucks to the wrong door.
+TigerRelay brings the vendor’s evidence, the team’s private context, the human decision and a fresh outcome check into one persistent investigation. A second workflow handles access grants and their supporting approvals. The installed service keeps collecting while the browser is closed.
 
-TigerRelay finds materials with affected wording in an ordinary folder and lets the coordinator add documents expressed differently. Firebase AI Logic can compare the full local notice with each audience’s instructions. For the synthetic supplier example, the user can inspect and approve an independent cloud reading of the supplier sheet alone. The room tracks the correction through an owner handoff, requires a human decision linked to a source quote, and reopens when the reviewed material changes.
+## Test the entry
 
-## Testing instructions for the entry form
+1. Open [Security watch](https://tigerrelay.web.app/) in desktop Chrome and choose **Check PDF reader**. This makes fresh requests for a real Mozilla advisory and this build’s inventory. A reviewer can also connect their own authorized npm lockfile.
+2. Inspect the affected range and actual versions. Add a private note about the relevant customer workflow. The device AI can interpret it on supported hardware. A person records the decision. **Verify against fresh sources** reads both sources again and timestamps the result. Changes reopen the case.
+3. Open the explicitly synthetic AWS investigation. Show how a production grant differs from the staging ticket. Inspect the private on-device analysis, preview exactly what is eligible to leave the device, then consent to a cloud reading. Show the real returned sources, citations and any uncertainty. The later ticket can be received after a review. It still begins after the grant.
+4. If either provider is unavailable, show the actual state. Use the signed-out manual flow to inspect records. The public live advisory case and private lockfiles are local-only for inference.
 
-**Open historical replay** provides an independently checkable second case. Grinnell College’s published before-and-after directions give the ceremony and the picnic different new locations. Read the original publications from the room and record a decision citing corresponding passages. Only local inference is available on these public-source materials. [Grinnell relocation notice](https://www.grinnell.edu/news/commencement-ceremony-monday-may-19-moved-indoors)
+## Film outline
 
-1. Open [change rooms](https://tigerrelay.web.app/#/changes) in desktop Chrome and choose **Try the venue change**. Judges need no credentials. All three practice documents use synthetic wording.
-2. Select **Triage on device** on a compatible profile. Select the supplier sheet and inspect its two sources. Choose **Compare cloud view**, inspect the exact request and optionally run the synthetic cloud reading. Device support and cloud region, attestation and quota affect availability.
-3. Select the attendee invitation and request a correction. Tell its owner to change badge pickup to River Room. Open the downloaded request in another browser profile on the [owner return page](https://tigerrelay.web.app/#/changes/respond). Return the corrected text. The coordinator imports it as a new version and reviews the actual words.
-4. Confirm the attendee invitation and volunteer run sheet. Record an **Exception** for the supplier, quoting “Keep vendor unloading at North Hall.” Close the change, download the record, then revise the notice and inspect the reopened reviews.
-5. For an independent job, start a change about a print finish, pickup time or delivery location. Bring your own notice and working folder, check the suggested materials and save an edit in your normal editor. Keep the room open to see the new file version. The separate [handoff desk](https://tigerrelay.web.app/#/proofs) also produces a ZIP of byte-checked files when designated masters exist.
+| Time | Evidence to show |
+| --- | --- |
+| 0:00–0:25 | Open with the business owner’s question. Does the PDF advisory apply to the software that handles our customers’ documents? |
+| 0:25–0:58 | Run the real source check. Show the advisory, inventoried version and observation time. |
+| 0:58–1:45 | Open the labelled access rehearsal. Compare what the private reviewer and consented cloud reviewer can infer about the grant. |
+| 1:45–2:30 | Return to the live case. The person records scope and rationale. Re-read both sources and show exactly what the result covers. |
+| 2:30–2:50 | Show the installed monitor’s last observation and the boundary between background collection and active-console AI. |
 
-## Judging and recording plan
-
-| Time | What the viewer sees | Criterion |
-| --- | --- | --- |
-| 0:00–0:25 | The event lead gives one change to three teams. Show the stale invitation beside the supplier exception. | Potential impact |
-| 0:25–0:55 | Scan the folder and open each audience’s real source wording. | Design |
-| 0:55–1:35 | Run the device reading, inspect citations, then preview and compare the supplier-only cloud reading. Show what each route knew. | Implementation and idea |
-| 1:35–2:15 | A second browser profile receives a correction request and returns revised instructions. Show the changed version beside the decision. | Design and implementation |
-| 2:15–2:45 | Preserve the supplier exception, close the change, then edit a linked file and show which review reopened. | Impact and implementation |
-
-The revised film needs recording and public upload. Independent customer outcomes are unmeasured. [Official judging and submission requirements](https://firebasehybridaihackathon.devpost.com/rules)
+The archived deployment film documents an earlier release. The security film, independent customer evaluation and submission are pending.
 
 ## Owner’s release fields
 

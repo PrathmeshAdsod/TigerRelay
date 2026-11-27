@@ -1,8 +1,12 @@
 import { dataDirectory } from './location.ts'
 import { createServer } from 'node:http'
-import { randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative, extname, resolve } from 'node:path'
+import { open } from 'node:fs/promises'
+import { z } from 'zod'
+import { pdfInventory, readExposure } from '../src/exposure.ts'
+import { measureHosting } from '../src/hosting-evidence.ts'
 import { openCollector } from './service.ts'
 import { openProofDesk } from './proofs.ts'
 import { checkName, scanProofs, sides } from '../src/proofs.ts'
@@ -21,6 +25,37 @@ const port = Number(process.env.TIGERRELAY_PORT ?? 4317)
 const origin = 'http://127.0.0.1:' + port
 const token = randomBytes(32).toString('hex')
 const collector = openCollector(dataDirectory())
+const lockPath = resolve(process.env.TIGERRELAY_LOCKFILE || 'package-lock.json')
+const inventoryScope = createHash('sha256')
+  .update(lockPath)
+  .digest('hex')
+  .slice(0, 16)
+async function localInventory() {
+  const file = await open(lockPath, 'r')
+  try {
+    const info = await file.stat()
+    if (!info.isFile() || info.size > 8_000_000)
+      throw Error('Inventory unavailable.')
+    return pdfInventory(JSON.parse(await file.readFile('utf8')))
+  } finally {
+    await file.close()
+  }
+}
+let sourceRead: Promise<unknown> | undefined
+async function readLocalExposure() {
+  return { ...(await readExposure(localInventory)), scope: inventoryScope }
+}
+function observeSources() {
+  if (sourceRead) return
+  sourceRead = Promise.allSettled([
+    readLocalExposure().then((r) => collector.saveExposure(r, null, 0)),
+    measureHosting().then((r) => collector.observeHosting(r)),
+  ]).finally(() => {
+    sourceRead = undefined
+  })
+}
+observeSources()
+const securityTimer = setInterval(observeSources, 15 * 60 * 1000)
 const desk = await openProofDesk(dataDirectory())
 await desk.collect()
 const proofTimer = setInterval(() => {
@@ -82,6 +117,22 @@ const app = createServer(async (req, res) => {
         pieces.push(chunk)
       }
       const data = JSON.parse(Buffer.concat(pieces).toString())
+      if (path === '/api/exposure/read') {
+        const input = z
+          .strictObject({
+            reviewId: z.uuid().nullable(),
+            revision: z.number().int().nonnegative(),
+          })
+          .parse(data)
+        return json(
+          200,
+          collector.saveExposure(
+            await readLocalExposure(),
+            input.reviewId,
+            input.revision,
+          ),
+        )
+      }
       if (path === '/api/proofs/check' && data && !Object.keys(data).length) {
         await desk.collect()
         return json(200, desk.status())
@@ -115,7 +166,11 @@ const app = createServer(async (req, res) => {
         Object.keys(data).length === 0
       )
         return json(201, { id: collector.emit() })
-      if (path === '/api/workspace') return json(200, collector.run(data))
+      if (path === '/api/workspace') {
+        if (data?.operation?.action?.type === 'exposure-read')
+          return json(400, { error: 'Use the installed source reader.' })
+        return json(200, collector.run(data))
+      }
       return json(404, { error: 'Unknown operation.' })
     }
     if (req.method !== 'GET' && req.method !== 'HEAD')
@@ -152,9 +207,11 @@ app.listen(port, '127.0.0.1', () =>
   console.log('TigerRelay installed workspace ' + origin),
 )
 function stop() {
+  clearInterval(securityTimer)
   clearInterval(timer)
   clearInterval(proofTimer)
-  app.close(() => {
+  app.close(async () => {
+    await sourceRead
     collector.close()
     void desk.close().then(() => process.exit(0))
   })

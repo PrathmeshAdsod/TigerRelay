@@ -20,6 +20,7 @@
     "sample:emit": "node server/emit.ts",
     "test:provider": "node tests/provider-browser.mjs",
     "test:production": "node tests/production.mjs",
+    "test:security-live": "node tests/security-live.mjs",
     "verify:release": "npm test && npm run benchmark && npm run build && npm run test:browser && npm run test:provider"
   },
   "dependencies": {

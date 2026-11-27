@@ -12,10 +12,10 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 export const navigation = [
-  { id: 'home', label: 'Overview', Icon: LayoutGrid },
+  { id: 'home', label: 'Security watch', Icon: LayoutGrid },
   { id: 'changes', label: 'Change rooms', Icon: GitBranch },
   { id: 'proofs', label: 'Handoff desk', Icon: FolderCheck },
-  { id: 'watch', label: 'Watch', Icon: Eye },
+  { id: 'watch', label: 'Case queue', Icon: Eye },
   { id: 'investigate', label: 'Investigate', Icon: ScanLine },
   { id: 'evidence', label: 'Evidence', Icon: Layers3 },
   { id: 'connections', label: 'Connections', Icon: Workflow },
@@ -112,7 +112,8 @@ export function Guide() {
     <div className="guide">
       <p>
         Use the portable workspace for private browser storage, or run the
-        installed profile for a continuously running sample collector.
+        installed profile to monitor the project’s PDF reader inventory and
+        public deployment policy with Chrome closed.
       </p>
       <h3>Install once</h3>
       <p>Use Node 24.13.0 and npm 11.6.2 in the project directory.</p>

@@ -44,7 +44,34 @@ try {
     )
   }
   await open('')
-  await page.getByRole('heading', { name: 'Delivery workspace' }).waitFor()
+  await page.getByRole('heading', { name: 'Security watch' }).waitFor()
+  await button('Check PDF reader').click()
+  await page
+    .getByRole('heading', { name: 'PDF reader exposure', exact: true })
+    .waitFor()
+  await page
+    .getByText('Outside the affected range', { exact: true })
+    .first()
+    .waitFor()
+  await button('Review case').first().click()
+  await page
+    .getByRole('combobox', { name: 'Decision', exact: true })
+    .selectOption('Record review')
+  await page
+    .getByLabel('Rationale')
+    .fill(
+      'Verify the PDF reader version in this release against the published affected range.',
+    )
+  await button('Save decision').click()
+  await button('Verify against fresh sources').click()
+  await page
+    .locator('.verifybox')
+    .getByRole('status')
+    .filter({ hasText: 'Verified' })
+    .waitFor()
+  console.log(
+    'PASS public advisory and published release inventory independently re-read after human review.',
+  )
   await changeWalk(browser, origin, { checkFolder: true })
   console.log(
     'PASS signed-out two-profile change room and linked working folder lifecycle.',
@@ -58,7 +85,6 @@ try {
     'PASS signed-out monitored handoff, fresh ZIP and receipt, late-edit hold, private case and reload.',
   )
   await open('')
-  await page.getByText('Technical investigations', { exact: true }).click()
   await page.getByRole('link', { name: 'Inspect live case' }).click()
   await page
     .getByRole('heading', { name: 'Regional AI cache policy' })
@@ -81,8 +107,7 @@ try {
   assert.equal(await button('Continue with cloud review').count(), 0)
   await button('Close dialog').click()
   await open('')
-  await page.getByText('Technical investigations', { exact: true }).click()
-  await button('Open AWS example').click()
+  await button('Open synthetic AWS case →').click()
   await page.getByRole('heading', { name: 'Scope mismatch' }).first().waitFor()
   await button('Cloud-visible evidence').click()
   await page
@@ -168,7 +193,7 @@ try {
   await button('Save decision').click()
   await button('Reveal follow-up source').click()
   await board.getByText('Same values', { exact: true }).first().waitFor()
-  await open('')
+  await open('tools')
   await button('Start with my evidence').click()
   await page
     .getByLabel('What do you need to find out?')

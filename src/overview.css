@@ -2,6 +2,67 @@
   --card-pad: clamp(20px, 1.85vw, 31px);
   --card-radius: 25px;
 }
+.watch-title .access-eyebrow {
+  margin-bottom: 14px;
+  color: #495647;
+}
+.active-investigation {
+  border-left: 5px solid #91a344;
+}
+.active-investigation h2 {
+  font-size: clamp(1.3rem, 2.1vw, 2rem);
+}
+.active-investigation .button {
+  margin-top: 7px;
+}
+.watch-columns {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 14px;
+}
+.watch-columns .section {
+  margin: 0;
+}
+.watch-case {
+  display: block;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.watch-case small,
+.watch-case span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.watch-case strong,
+.watch-foot span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.watch-case strong {
+  margin: 3px 0;
+}
+.watch-case strong svg {
+  margin-left: auto;
+}
+.watch-foot {
+  margin: 14px 0;
+  padding: 16px;
+  background: white;
+  border-radius: 15px;
+}
+.security-watch .access-front h2 {
+  max-width: 15ch;
+}
+.security-watch .access-specimen strong {
+  font-size: clamp(1.05rem, 2vw, 1.7rem);
+}
+@media (max-width: 760px) {
+  .watch-columns {
+    grid-template-columns: 1fr;
+  }
+}
 .access-front {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);

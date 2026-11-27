@@ -40,6 +40,10 @@ export function privateInput(c: Case) {
   return {
     caseId: c.id,
     revision: c.revision,
+    ...(c.exposure && {
+      investigationQuestion:
+        'Does the private context identify which business workflow uses this PDF reader? Cite the inventory, advisory and any relevant private notes. Distinguish the inventoried version from actual use in other environments. Ask for missing evidence. A model cannot verify remediation.',
+    }),
     ...(c.question && { question: c.question }),
     ...(c.access && {
       investigationQuestion:
@@ -123,7 +127,12 @@ export async function runCloud(
 export async function runLocal(
   c: Case,
   send: (req: ReturnType<typeof contentFor>) => Promise<Report>,
-  prompt = c.question ? comparisonInstruction : instruction,
+  prompt = c.exposure
+    ? comparisonInstruction +
+      ' For a software advisory, compare the inventoried versions with the advisory and use private operator notes to explain which workflow is in scope. An inventory cannot establish customer exposure or approval. Cite the evidence behind your answer.'
+    : c.question
+      ? comparisonInstruction
+      : instruction,
 ) {
   const input = privateInput(c),
     req = contentFor(input, prompt)

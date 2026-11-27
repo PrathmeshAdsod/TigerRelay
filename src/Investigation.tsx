@@ -33,6 +33,12 @@ import type { Case, Action } from './domain.ts'
 import { StoryBoard } from './StoryReview.tsx'
 import { displayDate, displayTime, Pill } from './ui.tsx'
 import { configured } from './config.ts'
+import {
+  advisoryUrl,
+  advisoryId,
+  exposureLabel,
+  exposureOutcome,
+} from './exposure.ts'
 export type Sheet =
   | 'new-story'
   | 'story-source'
@@ -54,6 +60,7 @@ export default function Investigation({
   selected,
   setSelected,
   sourceOp,
+  inspectExposure,
   saveAction,
   busy,
   reachable,
@@ -63,6 +70,7 @@ export default function Investigation({
   selected: string
   setSelected: (v: string) => void
   sourceOp: (which: 'write-sample' | 'read-sample') => Promise<void>
+  inspectExposure: (reviewId?: string | null) => Promise<void>
   saveAction: DoAction
   busy: boolean
   reachable: boolean
@@ -120,13 +128,15 @@ export default function Investigation({
               {stage(c)}
             </Pill>
             <span>
-              {c.origin === 'deployment'
-                ? 'Production configuration'
-                : c.origin === 'sample'
-                  ? 'Synthetic case'
-                  : c.origin === 'collector'
-                    ? 'Connected sample'
-                    : 'Private import'}
+              {c.origin === 'advisory'
+                ? 'Public advisory · private investigation'
+                : c.origin === 'deployment'
+                  ? 'Production configuration'
+                  : c.origin === 'sample'
+                    ? 'Synthetic case'
+                    : c.origin === 'collector'
+                      ? 'Connected sample'
+                      : 'Private import'}
             </span>
             <span>{displayDate(c.records[0].time)}</span>
             <span>Evidence v{c.revision}</span>
@@ -189,6 +199,61 @@ export default function Investigation({
         </section>
       ) : (
         <>
+          {c.exposure && (
+            <section className="access-compare">
+              <div className="access-eyebrow">
+                <ShieldCheck size={16} /> PDF.js security advisory
+              </div>
+              <h2>{exposureLabel[exposureOutcome(c.exposure)]}</h2>
+              <p>
+                {exposureOutcome(c.exposure) === 'Verified'
+                  ? 'Every identified PDF.js version in the inventory falls outside the published affected range.'
+                  : exposureOutcome(c.exposure) === 'Mismatch'
+                    ? 'At least one inventoried PDF.js version falls inside the affected range. Ask the release owner which applications use this copy.'
+                    : 'The available sources cannot establish whether the inventoried copy is affected.'}
+              </p>
+              <div className="access-grid">
+                <div className="access-row">
+                  <strong>Affected versions</strong>
+                  <span>{c.exposure.advisory?.range ?? 'Unavailable'}</span>
+                  <a
+                    className="textlink"
+                    href={advisoryUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Mozilla advisory ↗
+                  </a>
+                </div>
+                <div className="access-row">
+                  <strong>Observed versions</strong>
+                  <span>
+                    {c.exposure.inventory?.versions.join(', ') || 'Unknown'}
+                  </span>
+                  <span>{c.exposure.source}</span>
+                </div>
+              </div>
+              <p>
+                <small>
+                  {advisoryId} · Last read {displayDate(c.exposure.at)} ·{' '}
+                  {displayTime(c.exposure.at)}. Other components and installed
+                  copies are outside this check.
+                </small>
+              </p>
+              <div className="actions">
+                <button
+                  className="button"
+                  disabled={busy}
+                  onClick={() => inspectExposure()}
+                >
+                  Read sources again
+                </button>
+                <button className="textlink" onClick={() => open('annotate')}>
+                  Add private business context →
+                </button>
+              </div>
+            </section>
+          )}
           {c.question && (
             <StoryBoard
               key={c.id}
@@ -462,6 +527,28 @@ export default function Investigation({
                   {review.reviewer} · v{review.revision} ·{' '}
                   {displayTime(review.at)}
                 </small>
+                {review.decision === 'Record review' && c.exposure && (
+                  <div className="verifybox">
+                    <p>
+                      Read both sources again to verify that every identified
+                      copy in this inventory is outside the advisory range. A
+                      changed source reopens review.
+                    </p>
+                    <button
+                      className="button primary"
+                      disabled={busy}
+                      onClick={() => inspectExposure(review.id)}
+                    >
+                      Verify against fresh sources
+                    </button>
+                    {check && (
+                      <p role="status">
+                        {check.outcome} · {check.reference} ·{' '}
+                        {displayDate(check.at)} · {displayTime(check.at)}
+                      </p>
+                    )}
+                  </div>
+                )}
                 {review.decision === 'Record review' &&
                   c.origin === 'deployment' && (
                     <div className="verifybox">

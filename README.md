@@ -1,31 +1,28 @@
 # TigerRelay
 
-A venue move creates three different jobs. Someone must correct the attendee invitation, check the volunteer run sheet and preserve the supplier’s delivery entrance. TigerRelay gives the coordinator a local change room to find the affected documents, request corrections and see exactly which versions have been reviewed.
+TigerRelay is a defensive security investigation workspace for independent developers, startups and small businesses without a security analyst. A vendor warning tells a small team that a component is affected. An audit event tells them that somebody granted access. The person responsible still has to establish whether the warning applies, whether the change was expected and what can be independently checked.
 
-**[Open change rooms](https://tigerrelay.web.app/#/changes)** in desktop Chrome. Choose **Try the venue change** for a signed-out practice room, or **Start a change** to use your own notice and documents.
+## Investigate a real release
 
-![A change room with the current venue decision and materials grouped by owner](docs/screenshots/change-room.png)
+![Security watch with its source checks and investigation queue](docs/screenshots/landing.png)
 
-## Coordinate a change
+Open **Security watch** and choose **Check PDF reader**. TigerRelay uses PDF.js to extract text from uploaded PDFs. The case retrieves Mozilla’s published security advisory and the PDF.js versions recorded in the running release’s build inventory. Each observation has a source and a time. You can also check a local npm v2/v3 lockfile in desktop Chrome. The file stays on your device. [Open TigerRelay](https://tigerrelay.web.app/) · [Mozilla advisory](https://github.com/mozilla/pdf.js/security/advisories/GHSA-wgrm-67xf-hhpq)
 
-For a documented event, choose **Open historical replay**. The May 7, 2025 campus schedule placed the Grinnell College ceremony on Central Campus and the picnic at Cleveland Beach. The May 18 revision gave the ceremony, picnic and graduate assembly different indoor destinations. The room links to both publications and the college’s later report. Its source summaries are retrospective. Your review decisions belong to this local replay. [Original schedule](https://myemail.constantcontact.com/Campus-Memo-for-May-7--2025.html?aid=QkpsZPxHsbU&soid=1101855135914) · [Relocation notice](https://www.grinnell.edu/news/commencement-ceremony-monday-may-19-moved-indoors)
+1. Compare the affected range and the inventory. A missing source, an unrecognized range or an incomplete inventory can leave the result unresolved.
+2. Add a private note identifying the customer workflow, deployment or release owner. Select **Inspect relay** to interpret the private context on a supported, prepared device. Evidence remains available for manual review when the device model is unavailable.
+3. Choose **Review case**, select **Record review**, and explain the scope of the decision. **Verify against fresh sources** independently reads the advisory and inventory again. Changed evidence reopens review. The result applies to this advisory and inventory at the displayed time.
 
-1. Give the room a decision source, its original instructions and the two phrases that changed. Keep any exceptions in the notice.
-2. Under **Track materials**, paste a document, read local files, or choose **Find affected files in a working folder**. The folder reader checks supported top-level documents for the old and new wording, plus shared terms that point to a specific passage in the notice. Review the suggested files and add any that use different words. Each room tracks up to 12 materials.
-3. Select **Triage on device** in a supported Chrome profile. The Firebase model reads the notice and each open material, cites its sources and proposes an interpretation. You can enable ongoing device readings for new versions while the room is open. In the practice room, select the supplier material to compare the device result with an optional, consented cloud reading of the supplier sheet alone.
-4. Choose **Request correction** and edit the instructions for the responsible person. For a pasted or imported material, share the downloaded request through your normal channel. Its recipient opens the [owner return page](https://tigerrelay.web.app/#/changes/respond), supplies revised text or a file and sends back the downloaded response. Use **Receive correction** to inspect it. For a linked material, its owner saves the correction in the actual folder.
-5. Use **Review wording** to confirm a current version or record an exception with an exact quote from the notice. When every material has a decision, close the room and download the record. A changed linked file reopens its review. A revised notice reopens the entire room.
+## Investigate an access grant
 
-Each room belongs to its coordinator’s browser profile or installed workspace. People exchange request and return files themselves. Owner labels identify responsibility, and anyone holding a request can prepare a response. Confirm the sender through your usual channel. Ordinary working folders need no setup or matching originals. Folder discovery reads up to 40 supported files at the top level. Text extraction, English OCR and PDF page limits are described below.
+Choose **Compare AWS files** to import an authorized CloudTrail log and, optionally, an approval ticket. TigerRelay compares the account, IAM role, policy and approval window. A new ticket adds a revision. The file snapshot cannot establish present-day AWS permissions. This path uses no AWS account connection.
 
-## Check an exact-file handoff
+Choose **Open synthetic AWS case** for an explicitly labelled exercise. The on-device model can see the private maintenance context and the grant. With consent, the cloud model receives the previewed synthetic grant alone. Inspect each model’s citations and actual SDK-reported source. The live advisory and private imported records stay outside this cloud route.
 
-1. Start the practice handoff. The venue note matches and the flyer differs. One exception holds the entire delivery.
-2. On supported Chrome, select **Enable on-device briefs** once. The local model explains changed documents as they arrive. **Inspect changed copies** opens the source-linked case. On the curated example, **Inspect AI evidence** also offers a cloud reading of the exact outgoing synthetic excerpt after consent. Personal folders use the device route.
-3. Select **Save corrected flyer**. The practice editor writes a new file. Wait for the watcher to report **Ready to package**. Download the checked ZIP and open `receipt.json` to see the filenames and SHA-256 values alongside the actual outgoing files.
-4. For your own job, put signed-off files in `approved/` and candidate deliveries in `outgoing/` under one folder. Names must match exactly. Browser watches resume with folder permission while the app is open. The installed service watches its designated folder with Chrome closed while the service and computer are running. Both modes read working files without modifying them.
+## Monitoring and storage
 
-The desk checks up to 24 ordinary files per folder, 8 MB per file and 48 MB total. It compares the entire file regardless of format. Semantic readings are available for supported text, PDF and screenshot excerpts. Different encodings or PDF metadata can hold a delivery even if the pages look alike. A person decides which file belongs in the reference folder. The receipt records the checked bytes, without authenticating the approver or proving delivery to a recipient.
+The installed service checks the public advisory against its configured local lockfile and reads TigerRelay’s own Firebase cache policy at startup and every 15 minutes while the service and machine are running. It records changes in SQLite while Chrome is closed. The portable web app reads on demand and stores cases in IndexedDB. The sample journal is a separate rehearsal source. [Setup and source scope](SETUP.md)
+
+In **Settings → Previous document workspaces and saved tools**, earlier document reviews, change rooms and handoff tools remain accessible. Existing case history is preserved.
 
 ## Run the demo
 
@@ -37,23 +34,15 @@ npm run build
 npm start
 ```
 
-Open [change rooms on port 4173](http://127.0.0.1:4173/#/changes) and choose **Try the venue change**. The optional practice library lives in **Connections**. [Full setup and troubleshooting](SETUP.md)
-
-## Additional investigations
-
-1. Open **Creative work → Open example**. The client approved ₹999 and the flyer advertises ₹1,499. Click through to the originals.
-2. Open **Inspect AI evidence**. A prepared Chrome device can consider both sources. For the optional cloud reading, inspect and approve the exact outgoing synthetic flyer. Compare the citations and what each route can establish.
-3. Select **Record next step → Draft a question from these sources**. Edit and save your request, then **Reveal follow-up source**. The new proof lists ₹999. The previous proof and your earlier decision remain in history.
-4. Return home and choose **Start with my evidence**. Enter a question of your own and one or more sources. The text reader accepts TXT, Markdown and CSV. The PDF reader extracts embedded text from the first six pages. English OCR accepts PNG, JPEG and WebP. Review the extracted text before saving. Each file can be up to 8 MB. The app saves a maximum of 5,500 characters per source. Compare arbitrary wording using **Compare specific wording** and keep exact passages linked to both originals. You can add more evidence later.
-5. Try **Family plans** and **Customer support** for different questions. The [specialist AWS investigation](https://tigerrelay.web.app/#/investigate/AR-1842) also checks structured CloudTrail scope and approval time. The [deployment case](https://tigerrelay.web.app/#/investigate/DEP-001) independently reads a live Firebase response. [Judge instructions](docs/submission.md)
+Open [Security watch on port 4173](http://127.0.0.1:4173/) and choose **Check PDF reader**. [Full setup and troubleshooting](SETUP.md)
 
 ## Where the data goes
 
 | Path | Data and authority |
 | --- | --- |
 | Portable workspace | Cases, decisions and the synthetic review register persist in IndexedDB for that browser profile and origin. After the first production load, **Settings → Offline shell ready** indicates that the app can reopen offline. |
-| Installed collector | Run `npm run start:installed` after building. Open [the installed workspace](http://127.0.0.1:4317/). A loopback service reads a fixed local sample journal into SQLite. Run `npm run sample:emit` from a second terminal to append an event with the browser closed. |
-| Imported evidence | **Start with my evidence** reads private material locally. **Compare AWS files** accepts an AWS log and optional ticket. **Evidence → Import observation** also accepts a bounded observation export. Operator text, imported evidence and accepted reviewer responses stay local. [Example observation](public/sample-import.json) |
+| Installed collector | Run `npm run start:installed` after building. Open [the installed workspace](http://127.0.0.1:4317/). The loopback service checks the advisory, local inventory and Hosting source. It also supports a separate synthetic journal. Run `npm run sample:emit` from a second terminal to append an event with the browser closed. |
+| Imported evidence | The previous document workspace reads private material locally. **Compare AWS files** accepts an AWS log and optional ticket. **Evidence → Import observation** also accepts a bounded observation export. Operator text, imported evidence and accepted reviewer responses stay local. [Example observation](public/sample-import.json) |
 | Firebase AI Logic | The device route requires a synthetic probe to return on-device provenance before receiving private context. Cloud review accepts only allowlisted synthetic catalog fields after explicit consent. Real messages, documents, screenshots, AWS imports, tickets, annotations and live Hosting readings stay local. The document and OCR readers download their software from the app’s own origin on first use. The case retains the reported source and validated evidence references. The manual workflow makes no provider requests. |
 
 ## Verify a release

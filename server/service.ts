@@ -9,6 +9,16 @@ import {
 } from '../src/domain.ts'
 import type { Workspace, SourceRecord } from '../src/domain.ts'
 import { execute, operationSchema } from '../src/operations.ts'
+import { applyAction } from '../src/domain.ts'
+import { recordExposure } from '../src/exposure.ts'
+import type { ExposureRead } from '../src/exposure.ts'
+import {
+  hostingId,
+  hostingCase,
+  hostingOutcome,
+  readDescription,
+} from '../src/hosting-evidence.ts'
+import type { HostingRead } from '../src/hosting-evidence.ts'
 
 export function openCollector(directory: string) {
   mkdirSync(directory, { recursive: true })
@@ -139,6 +149,41 @@ export function openCollector(directory: string) {
     }
   }
   return {
+    saveExposure(
+      read: ExposureRead,
+      reviewId: string | null,
+      revision: number,
+    ) {
+      return transaction(() => {
+        const s = state()
+        recordExposure(s, read, reviewId, revision, new Date().toISOString())
+        save(s)
+        return s
+      })
+    },
+    observeHosting(read: HostingRead) {
+      transaction(() => {
+        const s = state()
+        let c = s.cases.find((v) => v.id === hostingId)
+        if (!c) {
+          c = hostingCase()
+          s.cases.unshift(c)
+        }
+        if (c.monitoredHosting && read.at <= c.monitoredHosting.at) return
+        const latest = c.records.findLast((r) => r.kind === 'hosting_read')
+        if (!latest || latest.text !== readDescription(read)) {
+          applyAction(s, c.id, c.revision, {
+            type: 'hosting-read',
+            reading: read,
+            reviewId: null,
+          })
+        } else s.generation++
+        c.monitoredHosting = read
+        c.health =
+          hostingOutcome(read) === 'Unavailable' ? 'unavailable' : 'Observed'
+        save(s)
+      })
+    },
     state,
     run,
     collect,

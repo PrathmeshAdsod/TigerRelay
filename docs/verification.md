@@ -1,5 +1,7 @@
 # Runtime verification and live qualification
 
+**28 November 2026 IST.** The component reader uses the public GitHub global advisory record for Mozilla PDF.js. It reads only the advisory ID, active/withdrawn state, update time and npm affected range. The installed smoke retrieved the live range and compared it with the local project inventory. Cloud inference remains restricted to approved synthetic packets. [Upstream advisory](https://github.com/mozilla/pdf.js/security/advisories/GHSA-wgrm-67xf-hhpq) · [GitHub public advisory API](https://docs.github.com/en/rest/security-advisories/global-advisories#get-a-global-security-advisory) · [Firebase inference routing and provenance](https://firebase.google.com/docs/ai-logic/hybrid/web/configuration-options)
+
 Official sources checked on **27 November 2026 IST**. The dependency lockfile and the local test results in [STATUS](../STATUS.md) describe the actual build. The production Spark project and both genuine inference paths were verified on the deployed app. See the [case-level release evidence](../STATUS.md).
 
 ## Installed versions and SDK spike

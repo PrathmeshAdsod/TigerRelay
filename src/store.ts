@@ -14,14 +14,29 @@ export type Health = {
   error?: string
 }
 let dbPromise: Promise<IDBDatabase> | undefined
-function db() {
+export function openWorkspaceDb() {
   return (dbPromise ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const open = indexedDB.open('tigerrelay-workspace-v1', 1)
+    const open = indexedDB.open('tigerrelay-workspace-v1', 2)
     open.onupgradeneeded = () => {
-      open.result.createObjectStore('workspace')
-      open.result.createObjectStore('register')
+      for (const name of ['workspace', 'register', 'inventoryHandles'])
+        if (!open.result.objectStoreNames.contains(name))
+          open.result.createObjectStore(name)
     }
-    open.onsuccess = () => resolve(open.result)
+    open.onsuccess = () => {
+      open.result.onversionchange = () => {
+        open.result.close()
+        dbPromise = undefined
+      }
+      resolve(open.result)
+    }
+    open.onblocked = () => {
+      dbPromise = undefined
+      reject(
+        Error(
+          'Close older TigerRelay tabs and reload to upgrade local storage.',
+        ),
+      )
+    }
     open.onerror = () => {
       dbPromise = undefined
       reject(
@@ -33,9 +48,12 @@ function db() {
   }))
 }
 async function local(req?: RequestData): Promise<Workspace> {
-  const database = await db()
+  const database = await openWorkspaceDb()
   return new Promise((resolve, reject) => {
-    const tx = database.transaction(['workspace', 'register'], 'readwrite'),
+    const tx = database.transaction(
+        ['workspace', 'register', 'inventoryHandles'],
+        'readwrite',
+      ),
       ws = tx.objectStore('workspace'),
       register = tx.objectStore('register')
     let error: unknown, result: Workspace
@@ -56,9 +74,11 @@ async function local(req?: RequestData): Promise<Workspace> {
                 },
                 remove: (k) => {
                   register.delete(k)
+                  tx.objectStore('inventoryHandles').delete(k)
                 },
                 clear: () => {
                   register.clear()
+                  tx.objectStore('inventoryHandles').clear()
                 },
               })
             : state
@@ -128,6 +148,10 @@ export const readWorkspace = () =>
 export const commit = (req: RequestData) =>
   installed ? api<Workspace>('workspace', req) : local(req)
 export const sourceHealth = () => api<Health>('health')
+export const readInstalledExposure = (
+  reviewId: string | null,
+  revision: number,
+) => api<Workspace>('exposure/read', { reviewId, revision })
 export const produce = () => api<{ id: number }>('sample-event', {})
 export async function readFile(file: File) {
   if (file.size > 64000) throw Error('Files must be 64 KB or smaller.')

@@ -1,6 +1,7 @@
 import { chromium } from 'playwright'
 import axe from 'axe-core'
 import { proofWalk } from './proof-browser.mjs'
+import { exposureWalk } from './exposure-browser.mjs'
 import { changeWalk } from './change-browser.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -133,8 +134,12 @@ try {
   }
   await page.goto(portable)
   await page.evaluate(() => document.fonts.ready)
-  await page.getByRole('heading', { name: 'Delivery workspace' }).waitFor()
+  await page.getByRole('heading', { name: 'Security watch' }).waitFor()
   await audit('home')
+  await exposureWalk(browser, portable)
+  pass(
+    'Connected inventory survives reload, verifies from fresh reads and reopens after the file changes (controlled advisory transport)',
+  )
   await shot('landing')
   await changeWalk(browser, portable, {
     capture: process.env.TIGERRELAY_CAPTURE?.includes('change-room'),
@@ -147,7 +152,10 @@ try {
   const proofPage = await proofContext.newPage()
   proofPage.on('pageerror', (e) => errors.push(e.message))
   await proofWalk(proofPage, portable, async () => {
-    if (process.env.TIGERRELAY_CAPTURE)
+    if (
+      process.env.TIGERRELAY_CAPTURE === '1' ||
+      process.env.TIGERRELAY_CAPTURE?.split(',').includes('handoff-desk')
+    )
       await proofPage.screenshot({ path: join(screens, 'handoff-desk.png') })
     await proofPage.addScriptTag({ content: axe.source })
     const violations = await proofPage.evaluate(async () =>
@@ -268,7 +276,6 @@ try {
     'Real local folder edits, automatic holds, supported private inspections, fresh handoff ZIP and persistent monitoring',
   )
   await goto(portable, '')
-  await page.getByText('Technical investigations', { exact: true }).click()
   await page.getByRole('link', { name: 'Inspect live case' }).click()
   await page
     .getByRole('heading', { name: 'Regional AI cache policy' })
@@ -443,7 +450,7 @@ try {
     }
     if (width === 320) {
       await button('Open navigation').click()
-      await page.getByRole('link', { name: 'Watch', exact: true }).click()
+      await page.getByRole('link', { name: 'Case queue', exact: true }).click()
       await page
         .getByRole('heading', { name: 'What needs your attention?' })
         .waitFor()
@@ -513,8 +520,7 @@ try {
   assert.equal(foreign.status, 403)
   pass('Installed API enforces its origin and per-process access boundary')
   await goto(portable, '')
-  await page.getByText('Technical investigations', { exact: true }).click()
-  await button('Open AWS example').click()
+  await button('Open synthetic AWS case →').click()
   const comparison = page.getByRole('region', { name: 'Approval comparison' })
   await comparison.getByRole('heading', { name: 'Scope mismatch' }).waitFor()
   await shot('access-review')
@@ -537,7 +543,6 @@ try {
   await page.setViewportSize({ width: 320, height: 800 })
   await noOverflow('Access comparison at 320')
   await goto(portable, '')
-  await page.getByText('Technical investigations', { exact: true }).click()
   await button('Compare AWS files').click()
   const attach = {
     eventID: 'bb1e1a91-a6b4-4ea3-89ca-ed96ca31e9ae',
@@ -594,7 +599,7 @@ try {
     ['Family plans', '5:30 PM'],
     ['Customer support', '$40.00'],
   ]) {
-    await goto(portable, '')
+    await goto(portable, 'tools')
     await button(audience).click()
     await button('Open example').click()
     const board = page.getByRole('region', { name: 'Source comparison' })
@@ -614,7 +619,7 @@ try {
   pass(
     'Three different audiences reviewed, requested evidence and compared a later source',
   )
-  await goto(portable, '')
+  await goto(portable, 'tools')
   await button('Start with my evidence').click()
   await page
     .getByLabel('What do you need to find out?')

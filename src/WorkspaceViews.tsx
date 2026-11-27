@@ -36,6 +36,7 @@ import type { Sheet } from './Investigation.tsx'
 const originName = (c: Case) =>
   ({
     sample: 'Sample library',
+    advisory: 'Security advisory',
     deployment: 'Firebase Hosting',
     collector: 'Local collector',
     imported: 'Private import',
@@ -382,10 +383,33 @@ export function Connections({
       </div>
       <section className="settingsrow">
         <div className="featureicon">
+          <ScanLine />
+        </div>
+        <div>
+          <h2>Mozilla PDF.js advisory</h2>
+          <p>
+            {installed
+              ? 'The service reads the published advisory and local npm lockfile on startup and every 15 minutes.'
+              : 'A manual check reads the vendor advisory and this release’s published component inventory.'}{' '}
+            Only the fixed public advisory ID is requested from GitHub.
+          </p>
+          <a className="button" href="#/">
+            Open security watch
+          </a>
+        </div>
+      </section>
+      <section className="settingsrow">
+        <div className="featureicon">
           <Radio />
         </div>
         <div>
           <h2>Production Hosting</h2>
+          {s.cases.find((c) => c.id === 'DEP-001')?.monitoredHosting && (
+            <p>
+              Last background attempt ·{' '}
+              {s.cases.find((c) => c.id === 'DEP-001')!.monitoredHosting!.at}
+            </p>
+          )}
           <p>
             The deployment case pairs a versioned configuration with a public
             HTTPS response. A fresh read checks the policy served by Firebase.
@@ -562,6 +586,11 @@ export function Settings({
           <p>Runtime, privacy and retention for this device.</p>
         </div>
       </div>
+      <p>
+        <a href="#/tools" className="textlink">
+          Previous document workspaces and saved tools →
+        </a>
+      </p>
       <section className="settingsrow">
         <div className="featureicon">
           <HardDrive />

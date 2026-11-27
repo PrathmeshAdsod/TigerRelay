@@ -1,4 +1,11 @@
 import { z } from 'zod'
+import {
+  exposureRead,
+  exposureOutcome,
+  exposureLabel,
+  recordExposure,
+} from './exposure.ts'
+import type { ExposureRead } from './exposure.ts'
 import { assessCase } from './assessment.ts'
 import {
   caseQuestion,
@@ -104,11 +111,13 @@ export type Inference = {
   result: Finding
 }
 export type Case = {
+  exposure?: ExposureRead
+  monitoredHosting?: import('./hosting-evidence.ts').HostingRead
   question?: string
   access?: AccessEvidence
   id: string
   title: string
-  origin: 'sample' | 'imported' | 'collector' | 'deployment'
+  origin: 'sample' | 'imported' | 'collector' | 'deployment' | 'advisory'
   revision: number
   health: string
   records: Evidence[]
@@ -140,6 +149,8 @@ const names: Record<string, string> = {
   'TR-043': 'Unavailable review source',
 }
 const titles: Record<string, string> = {
+  vendor_advisory: 'Vendor advisory',
+  dependency_inventory: 'Component inventory',
   source_excerpt: 'Source excerpt',
   comparison_note: 'Pinned passages',
   access_change: 'Policy attachment',
@@ -270,6 +281,21 @@ export function stage(c: Case) {
         : 'Reviewed'
 }
 export function manualFinding(c: Case) {
+  if (c.exposure) {
+    const ids = ['vendor_advisory', 'dependency_inventory'].flatMap((kind) =>
+      c.records
+        .filter((r) => r.kind === kind)
+        .slice(-1)
+        .map((r) => r.id),
+    )
+    return {
+      title: exposureLabel[exposureOutcome(c.exposure)],
+      text: 'Compare every identified PDF.js version with Mozilla’s published affected range. This reading covers the named inventory and advisory.',
+      question:
+        'Which customer workflow uses this build, and does the inventory cover the copy customers receive?',
+      ids,
+    }
+  }
   if (c.question) {
     const sources = storySources(c)
     return {
@@ -493,6 +519,11 @@ export function validateFinding(value: unknown, allowed: string[]): Finding {
 }
 const decision = z.enum(['Request evidence', 'Record review'])
 export const actionSchema = z.discriminatedUnion('type', [
+  z.strictObject({
+    type: z.literal('exposure-read'),
+    reading: exposureRead,
+    reviewId: z.uuid().nullable(),
+  }),
   z.strictObject({ type: z.literal('open-story'), id }),
   z.strictObject({
     type: z.literal('create-story'),
@@ -597,6 +628,10 @@ export function applyAction(
   at = new Date().toISOString(),
 ) {
   const action = actionSchema.parse(raw)
+  if (action.type === 'exposure-read') {
+    recordExposure(s, action.reading, action.reviewId, revision, at, caseId)
+    return
+  }
   if (action.type === 'create-story' || action.type === 'open-story') {
     const example =
       action.type === 'open-story' ? storyFor(action.id) : undefined
