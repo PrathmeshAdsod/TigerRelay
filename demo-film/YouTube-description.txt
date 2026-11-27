@@ -1,0 +1,15 @@
+TigerRelay | The morning handoff
+
+A production ticket says the change is live. What evidence would you trust? Follow an on-call engineer from a Git commit to a fresh Firebase Hosting response. See the different evidence Gemini Nano and cloud Gemini receive through Firebase AI Logic, then verify the policy yourself.
+
+https://tigerrelay.web.app/#/investigate/DEP-001
+
+00:00 The morning handoff
+00:25 A real regional cache policy
+00:54 Capture a live response
+01:20 What Gemini Nano can see
+01:38 What leaves the device
+02:08 Who makes the decision?
+02:24 Verify against production
+
+The opening portrait is an AI-generated illustration. Product interactions were captured from the deployed app. The on-device result is from a separate prepared Chrome session. English narration was synthesized locally using Kokoro.

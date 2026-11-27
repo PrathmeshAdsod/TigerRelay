@@ -1,0 +1,246 @@
+1
+00:00:00,863 --> 00:00:03,066
+Imagine taking over the morning shift.
+
+2
+00:00:03,359 --> 00:00:05,344
+The last engineer left you a note.
+
+3
+00:00:05,637 --> 00:00:07,000
+“The change is live.”
+
+4
+00:00:07,292 --> 00:00:10,989
+Before you close that ticket, what would
+convince you it actually worked?
+
+5
+00:00:12,933 --> 00:00:15,661
+I’ll show you how I’d answer that in
+TigerRelay.
+
+6
+00:00:15,953 --> 00:00:18,954
+It’s for the engineers who keep a service
+running when
+
+7
+00:00:18,954 --> 00:00:21,343
+the person who made a change has gone
+home.
+
+8
+00:00:21,636 --> 00:00:24,576
+You can follow along in a browser, without
+a login.
+
+9
+00:00:26,033 --> 00:00:27,433
+Here’s our real change.
+
+10
+00:00:27,725 --> 00:00:32,158
+TigerRelay checks whether cloud AI is
+available in a visitor’s region.
+
+11
+00:00:32,451 --> 00:00:35,637
+Two people in different places can get
+different answers.
+
+12
+00:00:35,929 --> 00:00:39,851
+We don’t want one visitor getting a saved
+answer meant for someone else.
+
+13
+00:00:41,300 --> 00:00:43,442
+I’ll open the configuration record.
+
+14
+00:00:43,734 --> 00:00:45,178
+It points to the Git commit.
+
+15
+00:00:45,470 --> 00:00:49,947
+These two instructions, private and no-
+store, are what the server should send.
+
+16
+00:00:50,240 --> 00:00:51,437
+That’s the intention.
+
+17
+00:00:51,730 --> 00:00:53,388
+What actually reached a visitor?
+
+18
+00:00:54,833 --> 00:00:56,769
+I choose Capture live response.
+
+19
+00:00:57,062 --> 00:01:01,985
+TigerRelay asks its production server for
+the headers and timestamps the answer.
+
+20
+00:01:02,278 --> 00:01:03,775
+There’s the new observation.
+
+21
+00:01:04,067 --> 00:01:08,077
+The server responded successfully, and
+both instructions are present.
+
+22
+00:01:09,533 --> 00:01:10,559
+I’ll add a note.
+
+23
+00:01:10,851 --> 00:01:12,628
+I only checked from this connection.
+
+24
+00:01:12,920 --> 00:01:15,592
+A single reading can’t speak for every
+region.
+
+25
+00:01:15,884 --> 00:01:17,648
+That note stays in my browser.
+
+26
+00:01:17,940 --> 00:01:19,538
+Here’s where the AI fits.
+
+27
+00:01:21,000 --> 00:01:24,732
+With Firebase AI Logic, Gemini Nano can
+read the full
+
+28
+00:01:24,732 --> 00:01:28,956
+case in a supported Chrome profile,
+including private notes.
+
+29
+00:01:29,249 --> 00:01:32,447
+In our on-device run, it called this a
+planned change
+
+30
+00:01:32,447 --> 00:01:34,620
+and cited the fresh server response.
+
+31
+00:01:34,912 --> 00:01:37,483
+That citation lets me check its reasoning.
+
+32
+00:01:39,433 --> 00:01:43,131
+For a second opinion, I can ask the cloud
+a narrower question.
+
+33
+00:01:43,424 --> 00:01:44,592
+Look at the preview.
+
+34
+00:01:44,884 --> 00:01:46,659
+The Git record is eligible.
+
+35
+00:01:46,952 --> 00:01:49,175
+My note and live readings are left out.
+
+36
+00:01:49,467 --> 00:01:52,532
+I can inspect the exact request before
+approving it.
+
+37
+00:01:54,000 --> 00:01:55,959
+I’ll approve the request and send it.
+
+38
+00:01:56,252 --> 00:01:58,677
+The cloud says the evidence is
+insufficient.
+
+39
+00:01:58,969 --> 00:02:00,359
+Follow its citation.
+
+40
+00:02:00,651 --> 00:02:02,361
+It points back to the Git record.
+
+41
+00:02:02,653 --> 00:02:04,158
+It can explain the policy.
+
+42
+00:02:04,451 --> 00:02:08,016
+It never saw my live reading, so it can’t
+verify the server.
+
+43
+00:02:09,467 --> 00:02:10,839
+That decision is mine.
+
+44
+00:02:11,132 --> 00:02:14,318
+I choose Record review and explain what I
+compared.
+
+45
+00:02:14,611 --> 00:02:16,844
+Saving it leaves verification open.
+
+46
+00:02:17,137 --> 00:02:19,636
+Check live policy asks the server again.
+
+47
+00:02:19,929 --> 00:02:22,334
+If I’m offline, it shows Unavailable.
+
+48
+00:02:22,627 --> 00:02:23,984
+My review is still here.
+
+49
+00:02:25,433 --> 00:02:27,435
+I’ll reconnect and run the check again.
+
+50
+00:02:27,728 --> 00:02:29,156
+Now it says Verified.
+
+51
+00:02:29,449 --> 00:02:32,016
+Here’s the new response, with the time and
+the
+
+52
+00:02:32,016 --> 00:02:34,081
+instructions that earned that result.
+
+53
+00:02:34,374 --> 00:02:36,799
+That’s the evidence I’d want on my next
+shift.
+
+54
+00:02:38,733 --> 00:02:39,820
+Try it yourself.
+
+55
+00:02:40,112 --> 00:02:42,398
+Open the live case, take your own reading,
+
+56
+00:02:42,398 --> 00:02:44,738
+and see whether the evidence supports
+mine.
