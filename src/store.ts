@@ -111,7 +111,12 @@ export const installedDesk = () =>
   api<import('./proof-folder.ts').History & { folder: string; error: string }>(
     'proofs',
   )
-export const checkInstalledDesk = () => api('proofs/check', {})
+export const checkInstalledDesk = () =>
+  api<Awaited<ReturnType<typeof installedDesk>>>('proofs/check', {})
+export const installedOutgoing = async (name: string) =>
+  new Uint8Array(
+    await (await response('proofs/outgoing', { name })).arrayBuffer(),
+  )
 export const installedPackage = async () =>
   (await response('proofs/package', {})).blob()
 export async function installedPair(name: string) {

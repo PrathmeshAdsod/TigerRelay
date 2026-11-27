@@ -121,6 +121,7 @@ export type Case = {
   lastChanged: string
 }
 export type Workspace = {
+  changeRooms?: import('./change-room.ts').ChangeRoom[]
   schema: 1
   generation: number
   cases: Case[]

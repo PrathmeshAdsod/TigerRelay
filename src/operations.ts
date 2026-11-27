@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { changeCommand, changeWorkspace } from './change-room.ts'
 import {
   actionSchema,
   applyAction,
@@ -14,6 +15,7 @@ export const operationSchema = z.strictObject({
   caseId: z.string().max(110),
   revision: number,
   operation: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('change'), command: changeCommand }),
     z.strictObject({ kind: z.literal('action'), action: actionSchema }),
     z.strictObject({ kind: z.literal('write-sample'), reviewId: z.uuid() }),
     z.strictObject({ kind: z.literal('read-sample'), reviewId: z.uuid() }),
@@ -37,6 +39,10 @@ export function execute(
   if (req.generation !== state.generation)
     throw Error('Workspace changed. Refresh and review the latest version.')
   const op = req.operation
+  if (op.kind === 'change') {
+    changeWorkspace(state, op.command, at)
+    return state
+  }
   if (op.kind === 'reset') {
     source.clear()
     return { ...initialState(), generation: state.generation + 1 }

@@ -15,6 +15,9 @@ import './workspace.css'
 import './overview.css'
 import './stories.css'
 import './proofs.css'
+import './changes.css'
+import ChangeRooms from './ChangeRooms.tsx'
+import { roomDemoId } from './change-room.ts'
 import ProofDesk from './ProofDesk.tsx'
 import type { Workspace, Case, Action } from './domain.ts'
 import { currentReview, samples } from './domain.ts'
@@ -155,7 +158,7 @@ function App() {
   useEffect(() => {
     document.title =
       (route === 'home'
-        ? 'Investigation workspace'
+        ? 'Delivery workspace'
         : route === 'investigate'
           ? routeId && c?.id !== routeId
             ? routeId === accessDemoId
@@ -352,11 +355,13 @@ function App() {
               {route === 'home' && (
                 <button
                   className="button primary import-top"
-                  aria-label="New case"
-                  onClick={() => open('new-story')}
+                  aria-label="New change"
+                  onClick={() => {
+                    location.hash = '/changes/new'
+                  }}
                 >
                   <Plus size={16} />
-                  <span>New case</span>
+                  <span>New change</span>
                 </button>
               )}
             </div>
@@ -414,9 +419,21 @@ function App() {
                   Retry
                 </button>
               </div>
-            ) : route === 'proofs' ? null : route === 'home' ? (
+            ) : route === 'proofs' ? null : route === 'changes' ? (
+              <ChangeRooms
+                key={routeId ?? 'index'}
+                rooms={workspace.changeRooms ?? []}
+                id={routeId}
+                message={message}
+                commit={(command) => run({ kind: 'change', command })}
+              />
+            ) : route === 'home' ? (
               <Overview
                 workspace={workspace}
+                openVenue={async () => {
+                  if (await run({ kind: 'change', command: { type: 'demo' } }))
+                    location.hash = '/changes/' + roomDemoId
+                }}
                 newCase={() => open('new-story')}
                 openStory={async (id) => {
                   if (

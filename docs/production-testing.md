@@ -2,7 +2,9 @@
 
 Use this runbook to qualify the commit that will be shown to judges. The credential-free gate exercises production JavaScript bundles, the real local databases and the real Firebase SDK with intercepted services. The live gate needs the owner’s Firebase project and the recording device. Record the result of each against the same Git revision.
 
-For the current handoff, start at [the delivery desk](https://tigerrelay.web.app/#/proofs). Run the practice job signed out, compare the generated brief and the consented synthetic cloud reading, correct the outgoing file, download the ZIP, and inspect its contents and receipt. Repeat with a folder selected through the desktop picker and an edit made in an external editor. Qualify browser-closed operation separately using the installed service.
+Start in [change rooms](https://tigerrelay.web.app/#/changes). Exercise the historical replay and open the original record for each material. Run the synthetic venue change on a prepared Chrome profile and inspect all three device results against the audience-specific instructions. Run the consented cloud view on the supplier material, which receives only its synthetic sheet. For the signed-out workflow, pass a downloaded request and a revised return between two different browser profiles, close a reviewed change, then amend its notice. Use a separate folder to check read permission, an external edit and a missing file. Desktop folder selection, browser-private file handles, on-device inference and attested cloud inference are separate checks.
+
+For an exact-file handoff, start at [the delivery desk](https://tigerrelay.web.app/#/proofs). Run the practice job signed out, compare the generated brief and the consented synthetic cloud reading, correct the outgoing file, download the ZIP, and inspect its contents and receipt. Repeat with a folder selected through the desktop picker and an edit made in an external editor. Qualify browser-closed operation separately using the installed service.
 
 ## 1. Reproduce the credential-free release
 

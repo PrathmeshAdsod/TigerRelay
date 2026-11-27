@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import {
   X,
   LayoutGrid,
+  GitBranch,
   FolderCheck,
   Eye,
   ScanLine,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react'
 export const navigation = [
   { id: 'home', label: 'Overview', Icon: LayoutGrid },
+  { id: 'changes', label: 'Change rooms', Icon: GitBranch },
   { id: 'proofs', label: 'Handoff desk', Icon: FolderCheck },
   { id: 'watch', label: 'Watch', Icon: Eye },
   { id: 'investigate', label: 'Investigate', Icon: ScanLine },

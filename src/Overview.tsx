@@ -193,12 +193,14 @@ function CaseChart({ cases }: { cases: Case[] }) {
 
 export default function Overview({
   workspace,
+  openVenue,
   openFiles,
   openExample,
   newCase,
   openStory,
 }: {
   workspace: Workspace
+  openVenue: () => void
   openFiles: () => void
   openExample: () => void
   newCase: () => void
@@ -236,43 +238,52 @@ export default function Overview({
           workspace
         </h1>
         <p>
-          Check the files leaving your team against the copies that were signed
-          off.
+          Follow a change from the original decision to the last document your
+          team delivers.
         </p>
       </header>
       <section className="handoff-hero">
         <div>
           <span className="access-eyebrow">
-            <ScanLine size={16} /> Before delivery
+            <ArrowDownUp size={16} /> Change coordination
           </span>
           <h2>
-            Send the version
+            A decision changed.
             <br />
-            they approved.
+            Who needs to act?
           </h2>
           <p>
-            Give TigerRelay a folder. It checks outgoing files against the
-            approved originals, flags changes and prepares a checked handoff
-            ZIP.
+            Trace a new instruction across invitations, crew notes and supplier
+            briefs. Assign corrections and check the words each audience will
+            actually receive.
           </p>
-          <a className="button primary" href="#/proofs">
-            Open handoff desk <ArrowRight size={16} />
-          </a>
+          <div className="actions">
+            <a className="button primary" href="#/changes">
+              Open change rooms <ArrowRight size={16} />
+            </a>
+            <a className="button" href="#/proofs">
+              Open handoff desk
+            </a>
+          </div>
         </div>
         <div className="handoff-preview">
-          <small>Example · Workshop launch</small>
-          <strong>Workshop flyer</strong>
+          <small>Practice room · Event operations</small>
+          <strong>Check-in moved to River Room</strong>
           <div>
-            <span>Approved price</span>
-            <b>₹999</b>
+            <span>Attendee invitation</span>
+            <b>Needs correction</b>
           </div>
           <div>
-            <span>Outgoing price</span>
-            <b>₹1,499</b>
+            <span>Volunteer run sheet</span>
+            <b>Uses new room</b>
           </div>
-          <p>
-            <span aria-hidden="true">●</span> Hold for review
-          </p>
+          <div>
+            <span>Supplier unloading</span>
+            <b>Stays at North Hall</b>
+          </div>
+          <button className="venue-link" onClick={openVenue}>
+            Try the venue change <ArrowRight size={15} />
+          </button>
         </div>
       </section>
       <section className="access-front secondary-review">

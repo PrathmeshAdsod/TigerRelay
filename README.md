@@ -1,12 +1,24 @@
 # TigerRelay
 
-TigerRelay watches the files a team is about to deliver. A client approved a ₹999 workshop flyer. The outgoing folder contains a later ₹1,499 export with the same filename. The desk catches that switch, explains the changed wording on a supported device, and holds the delivery ZIP until every outgoing file matches its reference copy.
+A venue move creates three different jobs. Someone must correct the attendee invitation, check the volunteer run sheet and preserve the supplier’s delivery entrance. TigerRelay gives the coordinator a local change room to find the affected documents, request corrections and see exactly which versions have been reviewed.
 
-**[Open the handoff desk](https://tigerrelay.web.app/#/proofs)** in desktop Chrome. Choose **Try a practice handoff** for a signed-out walkthrough with real local files containing synthetic copy, or **Choose my folder** for your own work. **Download starter folder** gives you an ordinary ZIP to extract and edit in your own tools.
+**[Open change rooms](https://tigerrelay.web.app/#/changes)** in desktop Chrome. Choose **Try the venue change** for a signed-out practice room, or **Start a change** to use your own notice and documents.
 
-![The handoff desk holding a delivery because the outgoing flyer changed](docs/screenshots/handoff-desk.png)
+![A change room with the current venue decision and materials grouped by owner](docs/screenshots/change-room.png)
 
-## Try a handoff
+## Coordinate a change
+
+For a documented event, choose **Open historical replay**. The May 7, 2025 campus schedule placed the Grinnell College ceremony on Central Campus and the picnic at Cleveland Beach. The May 18 revision gave the ceremony, picnic and graduate assembly different indoor destinations. The room links to both publications and the college’s later report. Its source summaries are retrospective. Your review decisions belong to this local replay. [Original schedule](https://myemail.constantcontact.com/Campus-Memo-for-May-7--2025.html?aid=QkpsZPxHsbU&soid=1101855135914) · [Relocation notice](https://www.grinnell.edu/news/commencement-ceremony-monday-may-19-moved-indoors)
+
+1. Give the room a decision source, its original instructions and the two phrases that changed. Keep any exceptions in the notice.
+2. Under **Track materials**, paste a document, read local files, or choose **Find affected files in a working folder**. The folder reader checks supported top-level documents for the old and new wording, plus shared terms that point to a specific passage in the notice. Review the suggested files and add any that use different words. Each room tracks up to 12 materials.
+3. Select **Triage on device** in a supported Chrome profile. The Firebase model reads the notice and each open material, cites its sources and proposes an interpretation. You can enable ongoing device readings for new versions while the room is open. In the practice room, select the supplier material to compare the device result with an optional, consented cloud reading of the supplier sheet alone.
+4. Choose **Request correction** and edit the instructions for the responsible person. For a pasted or imported material, share the downloaded request through your normal channel. Its recipient opens the [owner return page](https://tigerrelay.web.app/#/changes/respond), supplies revised text or a file and sends back the downloaded response. Use **Receive correction** to inspect it. For a linked material, its owner saves the correction in the actual folder.
+5. Use **Review wording** to confirm a current version or record an exception with an exact quote from the notice. When every material has a decision, close the room and download the record. A changed linked file reopens its review. A revised notice reopens the entire room.
+
+Each room belongs to its coordinator’s browser profile or installed workspace. People exchange request and return files themselves. Owner labels identify responsibility, and anyone holding a request can prepare a response. Confirm the sender through your usual channel. Ordinary working folders need no setup or matching originals. Folder discovery reads up to 40 supported files at the top level. Text extraction, English OCR and PDF page limits are described below.
+
+## Check an exact-file handoff
 
 1. Start the practice handoff. The venue note matches and the flyer differs. One exception holds the entire delivery.
 2. On supported Chrome, select **Enable on-device briefs** once. The local model explains changed documents as they arrive. **Inspect changed copies** opens the source-linked case. On the curated example, **Inspect AI evidence** also offers a cloud reading of the exact outgoing synthetic excerpt after consent. Personal folders use the device route.
@@ -25,7 +37,7 @@ npm run build
 npm start
 ```
 
-Open [TigerRelay on port 4173](http://127.0.0.1:4173/) and choose **Open handoff desk**. The optional practice library lives in **Connections**. [Full setup and troubleshooting](SETUP.md)
+Open [change rooms on port 4173](http://127.0.0.1:4173/#/changes) and choose **Try the venue change**. The optional practice library lives in **Connections**. [Full setup and troubleshooting](SETUP.md)
 
 ## Additional investigations
 

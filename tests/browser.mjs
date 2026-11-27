@@ -1,6 +1,7 @@
 import { chromium } from 'playwright'
 import axe from 'axe-core'
 import { proofWalk } from './proof-browser.mjs'
+import { changeWalk } from './change-browser.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import {
@@ -135,6 +136,13 @@ try {
   await page.getByRole('heading', { name: 'Delivery workspace' }).waitFor()
   await audit('home')
   await shot('landing')
+  await changeWalk(browser, portable, {
+    capture: process.env.TIGERRELAY_CAPTURE?.includes('change-room'),
+    checkFolder: true,
+  })
+  pass(
+    'Independent owner return, cited closure, notice revision, private working folder discovery and live invalidation',
+  )
   const proofContext = await browser.newContext()
   const proofPage = await proofContext.newPage()
   proofPage.on('pageerror', (e) => errors.push(e.message))
@@ -215,6 +223,40 @@ try {
   assert.equal(
     strFromU8(received['files/' + filename]),
     'Dinner menus: matte stock',
+  )
+  await servicePage.goto(service + '/#/changes')
+  const serviceButton = (name) =>
+    servicePage.getByRole('button', { name, exact: true })
+  await serviceButton('Try the venue change').click()
+  await serviceButton('Track materials').click()
+  const materials = servicePage.getByRole('dialog')
+  await serviceButton('Choose from watched outgoing folder').click()
+  await materials.getByLabel(filename, { exact: true }).check()
+  await materials
+    .getByRole('button', { name: 'Track materials', exact: true })
+    .click()
+  await servicePage
+    .getByRole('button', { name: /Unassigned.*dinner-menu/ })
+    .click()
+  await servicePage
+    .getByText('Dinner menus: matte stock', { exact: true })
+    .waitFor()
+  writeFileSync(
+    join(proofDir, 'outgoing', filename),
+    'Dinner menus: satin stock',
+  )
+  await servicePage
+    .getByText('Dinner menus: satin stock', { exact: true })
+    .waitFor({ timeout: 25000 })
+  await servicePage.reload()
+  await servicePage
+    .getByRole('button', { name: /Unassigned.*dinner-menu.*v2/ })
+    .click()
+  await servicePage
+    .getByText('Dinner menus: satin stock', { exact: true })
+    .waitFor()
+  pass(
+    'SQLite change room persisted new wording after reading a real edited file in the installed outgoing folder',
   )
   await serviceCtx.close()
   pass(

@@ -94,7 +94,14 @@ try {
       const r =
         mode === 'invalid'
           ? { ...result, evidenceIds: ['introduced-id'] }
-          : result
+          : req.postData().includes('ST-CHANGE-VENDOR-S2')
+            ? {
+                ...result,
+                evidenceIds: ['ST-CHANGE-VENDOR-S2'],
+                explanation:
+                  'Supplier sheet alone cannot establish the protected exception.',
+              }
+            : result
       return route.fulfill({
         json: {
           candidates: [
@@ -131,37 +138,53 @@ try {
   assert(!(await button('Continue with cloud review').isEnabled()))
   await page.getByText('Exact outgoing request body', { exact: true }).click()
   assert.equal(wire.length, 0)
-  await page.evaluate(() => {
-    Object.defineProperty(window, 'LanguageModel', {
-      configurable: true,
-      value: {
-        availability: async () => 'available',
-        create: async () => ({
-          destroy() {},
-          prompt: async (input) => {
-            if (JSON.stringify(input).includes('ST-PREFLIGHT-S1'))
+  async function installDeviceFixture() {
+    await page.evaluate(() => {
+      Object.defineProperty(window, 'LanguageModel', {
+        configurable: true,
+        value: {
+          availability: async () => 'available',
+          create: async () => ({
+            destroy() {},
+            prompt: async (input) => {
+              const matched = JSON.stringify(input).match(
+                /(ST-CHANGE-VENDOR|DOCVIEW-DOC-[12])-S1/,
+              )
+              if (matched)
+                return JSON.stringify({
+                  category: matched[1].endsWith('DOC-1')
+                    ? 'conflicting'
+                    : 'consistent',
+                  evidenceIds: [matched[1] + '-S1', matched[1] + '-S2'],
+                  explanation:
+                    'Device fixture compared the instruction and audience.',
+                  questions: [],
+                })
+              if (JSON.stringify(input).includes('ST-PREFLIGHT-S1'))
+                return JSON.stringify({
+                  category: 'conflicting',
+                  evidenceIds: ['ST-PREFLIGHT-S1', 'ST-PREFLIGHT-S2'],
+                  explanation: 'Fixture comparison of both flyer prices.',
+                  questions: [],
+                })
+              const privateInput = JSON.stringify(input).includes(
+                'I scheduled this maintenance.',
+              )
               return JSON.stringify({
-                category: 'conflicting',
-                evidenceIds: ['ST-PREFLIGHT-S1', 'ST-PREFLIGHT-S2'],
-                explanation: 'Fixture comparison of both flyer prices.',
+                category: privateInput ? 'planned' : 'insufficient',
+                evidenceIds: [privateInput ? 'TR-001-E02' : 'SAMPLE'],
+                explanation: privateInput
+                  ? 'Fixture local note interpretation.'
+                  : 'Synthetic readiness probe.',
                 questions: [],
               })
-            const privateInput = JSON.stringify(input).includes(
-              'I scheduled this maintenance.',
-            )
-            return JSON.stringify({
-              category: privateInput ? 'planned' : 'insufficient',
-              evidenceIds: [privateInput ? 'TR-001-E02' : 'SAMPLE'],
-              explanation: privateInput
-                ? 'Fixture local note interpretation.'
-                : 'Synthetic readiness probe.',
-              questions: [],
-            })
-          },
-        }),
-      },
+            },
+          }),
+        },
+      })
     })
-  })
+  }
+  await installDeviceFixture()
   await button('Prepare device model').click()
   await page.getByText('Device model initialized.', { exact: true }).waitFor()
   await button('Interpret locally').click()
@@ -247,6 +270,51 @@ try {
   assert.equal(wire.length, 3, 'Denied attestation must stop before generation')
   assert.deepEqual(unhandled, [])
   await denied.close()
+  await page.goto(origin + '/#/changes')
+  await installDeviceFixture()
+  await button('Try the venue change').click()
+  await button('Triage on device').click()
+  await page.getByText(/3 device readings saved/).waitFor()
+  assert.equal(wire.length, 3)
+  await page
+    .getByRole('button', { name: /Vendor liaison.*Supplier instructions/ })
+    .click()
+  await page.getByText('Device reading · consistent', { exact: true }).waitFor()
+  await button('Compare cloud view').click()
+  await page.getByText('Exact outgoing request', { exact: true }).click()
+  const supplierPreview = JSON.parse(
+    await page.getByRole('dialog').locator('pre').innerText(),
+  )
+  assert(!(await button('Run cloud reading').isEnabled()))
+  assert(
+    !JSON.stringify(supplierPreview).includes(
+      'Keep vendor unloading at North Hall',
+    ),
+  )
+  await page.getByLabel('I approve this exact synthetic request.').check()
+  await button('Run cloud reading').click()
+  await page
+    .getByText('Cloud reading · insufficient', { exact: true })
+    .waitFor()
+  assert.deepEqual(JSON.parse(wire.at(-1)), supplierPreview)
+  assert.equal(wire.length, 4)
+  assert(!(await button('Close this change').isEnabled()))
+  await page
+    .getByLabel('Read new material versions on device while this room is open')
+    .check()
+  await page
+    .getByRole('button', { name: /Communications.*Attendee invitation/ })
+    .click()
+  await button('Read replacement').click()
+  await page
+    .getByLabel('Revised wording')
+    .fill('Attendee registration opens in River Room.')
+  await button('Save replacement').click()
+  await page.getByText(/1 device readings saved/).waitFor()
+  assert.equal(wire.length, 4)
+  console.log(
+    'PASS three device-routed change readings and byte-equivalent consented supplier payload with intercepted transport.',
+  )
   console.log(
     'PASS production adapter with fixture device, App Check and cloud transport. Missing device and private inference produced zero cloud generations. Three consented request bodies matched the preview. Quota and invalid citations recovered. A denied attestation in a fresh session stopped generation. Live model calls: 0.',
   )

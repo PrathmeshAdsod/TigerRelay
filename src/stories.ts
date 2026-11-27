@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Case, Evidence } from './domain.ts'
 import { approvedCopy, outgoingCopy } from './proofs.ts'
+import { venueNotice, vendorCopy } from './change-room.ts'
 
 export const sourceInput = z.strictObject({
   name: z.string().trim().min(1).max(100),
@@ -90,8 +91,23 @@ export const proofExample: Scenario = {
   ],
   update: { name: 'Corrected flyer', text: approvedCopy },
 }
+export const vendorScenario: Scenario = {
+  id: 'ST-CHANGE-VENDOR',
+  audience: 'Event operations',
+  title: 'Supplier unloading instructions',
+  question:
+    'Do these supplier unloading instructions agree with the current operations notice for this audience?',
+  sources: [
+    { name: venueNotice.source, text: venueNotice.text },
+    { name: 'Supplier instructions', text: vendorCopy },
+  ],
+  update: {
+    name: 'Supplier acknowledgement',
+    text: 'The supplier has the loading instructions.',
+  },
+}
 export const storyFor = (id: string) =>
-  id === proofExample.id ? proofExample : scenarios.find((s) => s.id === id)
+  [proofExample, vendorScenario, ...scenarios].find((s) => s.id === id)
 export function sourceRecord(
   id: string,
   n: number,

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { proofWalk } from './proof-browser.mjs'
+import { changeWalk } from './change-browser.mjs'
 
 const origin = 'https://tigerrelay.web.app'
 const liveCloud = process.argv.includes('--cloud')
@@ -44,6 +45,10 @@ try {
   }
   await open('')
   await page.getByRole('heading', { name: 'Delivery workspace' }).waitFor()
+  await changeWalk(browser, origin, { checkFolder: true })
+  console.log(
+    'PASS signed-out two-profile change room and linked working folder lifecycle.',
+  )
   const proofContext = await browser.newContext()
   const proofPage = await proofContext.newPage()
   proofPage.on('pageerror', (e) => errors.push(e.name))

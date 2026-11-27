@@ -123,9 +123,10 @@ export async function runCloud(
 export async function runLocal(
   c: Case,
   send: (req: ReturnType<typeof contentFor>) => Promise<Report>,
+  prompt = c.question ? comparisonInstruction : instruction,
 ) {
   const input = privateInput(c),
-    req = contentFor(input, c.question ? comparisonInstruction : instruction)
+    req = contentFor(input, prompt)
   if (JSON.stringify(input).length > 30000)
     throw Error(
       'This case exceeds the bounded local analysis window. Continue with manual review.',

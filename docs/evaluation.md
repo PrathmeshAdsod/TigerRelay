@@ -1,5 +1,11 @@
 # Evaluation
 
+## Audience-specific wording
+
+The device comparison takes the entire local notice and one material at a time. The app displays a related notice passage when the material shares sufficient wording with one instruction. For an explicit English “from … to …” change, it also shows which value occurs in the material. These are literal source observations. A generated interpretation can disagree, for instance when a material quotes a previous value for historical context. The human reviews the applicable wording before closing the change.
+
+The venue rehearsal checks three distinct outcomes. The invitation still sends attendees to the old hall, the volunteer sheet already directs them to the new room and the supplier instructions preserve unloading at the old hall. The cloud trial receives only the curated supplier sheet. The separate Grinnell replay tests whether the model can detect a changed picnic destination that never uses the ceremony’s primary venue terms. The historical material is paraphrased and linked to its publications. [College notice](https://www.grinnell.edu/news/commencement-ceremony-monday-may-19-moved-indoors)
+
 On 27 November 2026 the deterministic evidence checks matched both expected fields for all 48 supplied synthetic cases. Thirty-seven cases lacked a matching approval. Only three contained a current matching read of the expected review-record condition. These are fixtures with known labels. The run measures conformance to the record rules on those fixtures.
 
 A separate live Chrome check used an original question about dinner menus. The tester supplied a print order specifying matte and a proof specifying glossy. The on-device model reported the conflicting finishes and linked the two source passages. This single synthetic trial exercised an open-ended comparison with no amounts, dates or times.

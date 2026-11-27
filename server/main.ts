@@ -104,6 +104,11 @@ const app = createServer(async (req, res) => {
         )
         return json(200, { files })
       }
+      if (path === '/api/proofs/outgoing' && typeof data?.name === 'string') {
+        const bytes = await desk.reader.read('outgoing', checkName(data.name))
+        res.writeHead(200, { 'Content-Type': 'application/octet-stream' })
+        return res.end(bytes)
+      }
       if (
         path === '/api/sample-event' &&
         data &&
