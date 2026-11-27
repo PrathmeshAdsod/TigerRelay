@@ -6,6 +6,7 @@ TigerRelay's application code and original spiral artwork are distributed under 
 | --- | --- |
 | React, React DOM, Scheduler | MIT, Meta Platforms, Inc. and affiliates |
 | Firebase JavaScript SDK | Apache-2.0, Google LLC and contributors |
+| fflate | MIT, Arjun Barrett (2023) |
 | Zod | MIT, Colin McDonnell and contributors |
 | Lucide React | ISC, Lucide Contributors, with Feather portions by Cole Bemis under MIT |
 | DM Sans | SIL Open Font License 1.1, DM Sans Project Authors |

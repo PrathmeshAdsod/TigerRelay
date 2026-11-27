@@ -4,6 +4,8 @@ import { randomBytes } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative, extname, resolve } from 'node:path'
 import { openCollector } from './service.ts'
+import { openProofDesk } from './proofs.ts'
+import { checkName, scanProofs, sides } from '../src/proofs.ts'
 const dist = resolve('dist'),
   assets = new Map<string, string>()
 function index(dir: string) {
@@ -19,6 +21,11 @@ const port = Number(process.env.TIGERRELAY_PORT ?? 4317)
 const origin = 'http://127.0.0.1:' + port
 const token = randomBytes(32).toString('hex')
 const collector = openCollector(dataDirectory())
+const desk = await openProofDesk(dataDirectory())
+await desk.collect()
+const proofTimer = setInterval(() => {
+  void desk.collect().catch(() => {})
+}, 4000)
 collector.collect()
 const timer = setInterval(collector.collect, 1500)
 const mime: Record<string, string> = {
@@ -58,6 +65,8 @@ const app = createServer(async (req, res) => {
         return json(200, collector.state())
       if (req.method === 'GET' && path === '/api/health')
         return json(200, collector.health())
+      if (req.method === 'GET' && path === '/api/proofs')
+        return json(200, desk.status())
       if (
         req.method !== 'POST' ||
         req.headers.origin !== origin ||
@@ -73,6 +82,28 @@ const app = createServer(async (req, res) => {
         pieces.push(chunk)
       }
       const data = JSON.parse(Buffer.concat(pieces).toString())
+      if (path === '/api/proofs/check' && data && !Object.keys(data).length) {
+        await desk.collect()
+        return json(200, desk.status())
+      }
+      if (path === '/api/proofs/package' && data && !Object.keys(data).length) {
+        const { archive } = await scanProofs(desk.reader, true)
+        if (!archive)
+          return json(409, {
+            error: 'Handoff held. Recheck the approved and outgoing files.',
+          })
+        res.writeHead(200, { 'Content-Type': 'application/zip' })
+        return res.end(archive)
+      }
+      if (path === '/api/proofs/pair' && typeof data?.name === 'string') {
+        const name = checkName(data.name)
+        const files = await Promise.all(
+          sides.map(async (side) =>
+            Buffer.from(await desk.reader.read(side, name)).toString('base64'),
+          ),
+        )
+        return json(200, { files })
+      }
       if (
         path === '/api/sample-event' &&
         data &&
@@ -117,9 +148,10 @@ app.listen(port, '127.0.0.1', () =>
 )
 function stop() {
   clearInterval(timer)
+  clearInterval(proofTimer)
   app.close(() => {
     collector.close()
-    process.exit(0)
+    void desk.close().then(() => process.exit(0))
   })
 }
 process.on('SIGINT', stop)

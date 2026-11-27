@@ -1,34 +1,34 @@
 # TigerRelay submission draft
 
-**Draft for owner review.** The current entry leads with everyday source comparison. The earlier 2:48 deployment film is archived. The outline below describes the revised demonstration.
+**Draft for owner review.** The current entry leads with the watched delivery folder. The earlier 2:48 deployment film is archived. The outline below describes the revised demonstration.
 
 **Target:** #BuildHybridAI 2026, Web / Chrome. Submit by **1 December 2026 at 03:30 IST** (30 November at 14:00 PST / 22:00 UTC). Judging runs 10–16 December Pacific time. The rules first check eligibility and viability, then score each of four equally weighted criteria from 1 to 5. Ties use the criteria in listed order. Finish the recording and publish the exact judged revision before the deadline. [Official rules, sections 4, 6–8](https://firebasehybridaihackathon.devpost.com/rules)
 
 ## Description for Devpost
 
-The client approved a ₹999 workshop. The flyer going live says ₹1,499. People face the same problem with refund receipts, family messages and handover notes. The facts they need are spread across different sources and the private context can change the answer.
+A small creative team has the signed-off file and the folder it will send to a client or printer. The filenames can match while the contents differ. In the example, a later export advertises a ₹1,499 workshop after the client signed off on ₹999. The job is to catch a switched version before someone sends it and give the reviewer enough context to fix it. Review and approval are established creative workflows. We have not yet independently measured how often teams experience this issue or would pay for this approach. [Adobe's review workflow](https://helpx.adobe.com/express/web/invite-collaborate/review-and-approve.html)
 
-TigerRelay lets someone ask a question in their own words, bring text, PDFs or screenshots, compare the original wording and save a decision with its sources. The file readers run on the device. Firebase AI Logic can interpret private evidence locally. On the synthetic examples, a separately consented cloud reading sees only a fixed public-facing excerpt. Both routes expose their cited sources. New evidence reopens the human review.
+TigerRelay watches a designated pair of folders. Matching files pass automatically. A missing or changed file holds the whole handoff. The optional Firebase on-device model reads the changed documents and explains the difference. On the curated example, a reviewer can send an exact synthetic excerpt to the cloud and see what that excerpt alone establishes. After a person replaces the wrong file, the watcher checks again. Download performs another read and creates a ZIP containing the matching outgoing bytes and their hash receipt.
 
 ## Testing instructions for the entry form
 
-1. Open [the campaign example](https://tigerrelay.web.app/#/investigate/ST-OFFER) in desktop Chrome and choose **Open example**. A fresh judge can try it without credentials. Compare the client approval with the flyer.
-2. Choose **Inspect AI evidence**. On a prepared Chrome profile, prepare the device model and interpret locally. In an eligible region, preview and approve the synthetic flyer for a separate cloud reading. Inspect both sets of citations.
-3. Record a next step, draft a question, and save the decision. Reveal the corrected flyer. Compare it to the original approval and inspect the prior revision under **Activity**.
-4. Choose **Start with my evidence** from the overview. Enter any question and add your own text, text PDF or screenshot. Review and edit the extracted words. For a nonnumeric detail, use **Compare specific wording** to pin two exact passages. Add another source later to reopen review. Personal uploads stay on the device.
-5. Family plans and customer support are alternative synthetic examples. The AWS access case and first-party deployment check are additional specialist workflows.
+1. Open the [handoff desk](https://tigerrelay.web.app/#/proofs) in desktop Chrome, signed out. Choose **Try a practice handoff**. One of the two documents differs. Static synthetic wording lives in real browser-local files.
+2. On a compatible device, **Enable on-device briefs** starts automatic private readings for this session. **Inspect changed copies** opens the two sources. For the curated flyer, use **Inspect AI evidence** to preview and consent to a separate cloud reading. Read its citations. Private jobs have no cloud generation path.
+3. Return to **Handoff desk** and choose **Save corrected flyer**. Wait for the next scheduled scan. **Download checked ZIP** reads the files again. Open the ZIP, inspect the flyer and compare its receipt. Save the alternate flyer to reopen the exception.
+4. For an independent test, extract **Download starter folder** or provide your own folder with matching filenames under `approved` and `outgoing`. Choose it using the native picker and change an outgoing file in your ordinary editor. Keep the tab open for the hosted watch.
+5. For browser-closed collection, follow the [installed setup](../SETUP.md#3-run-the-installed-collector). Close the service tab, edit a file in its designated local folder, let the service run, then reopen the desk and inspect the history.
 
 ## Judging and recording plan
 
-The four judging criteria have equal weight. Aim for 2:40 with English narration and captions. The earlier 2:48 film covers an archived deployment workflow. [Official rules](https://firebasehybridaihackathon.devpost.com/rules)
-
-| Time | Footage | Criterion |
+| Time | What the viewer sees | Criterion |
 | --- | --- | --- |
-| 0:00–0:25 | A campaign manager is about to publish. The received approval says ₹999 and the scheduled flyer says ₹1,499. | Impact |
-| 0:25–0:55 | Bring an actual screenshot or PDF to the running app. Review the readback and click through to the original wording. | Design |
-| 0:55–1:40 | Run the device on the example. Preview the exact synthetic cloud excerpt, run the cloud model, then inspect the two actual conclusions and citations. | Implementation and idea |
-| 1:40–2:15 | Save the evidence request. Reveal the correction, follow the new comparison and revisit the old decision. | Design and implementation |
-| 2:15–2:40 | Open a different, unrehearsed question in the same app. Show where the human decides. Report independent user results only when measured. | Impact |
+| 0:00–0:25 | A producer is about to send two files to a printer. The approved and outgoing flyers have the same filename. Show the two prices and the consequence of sending the wrong one. | Potential impact |
+| 0:25–0:55 | Connect the folder and show the two real file states. The venue note passes. The flyer holds the whole package. | Design |
+| 0:55–1:40 | Show a live device brief and its source wording. Preview the fixed synthetic cloud excerpt, run it, and compare the conclusions. Show the model provenance. | Technological implementation and quality of the idea |
+| 1:40–2:15 | Save the corrected proof. Wait for an actual check. Open the resulting ZIP and receipt. | Design and implementation |
+| 2:15–2:40 | Show the installed service history after files changed while its tab was closed. State the service and file-permission requirements. | Impact and implementation |
+
+The previous 2:48 film documents a deployment check. The revised film still needs recording and publication. [Official judging criteria and submission requirements](https://firebasehybridaihackathon.devpost.com/rules)
 
 ## Owner’s release fields
 

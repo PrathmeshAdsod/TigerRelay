@@ -228,7 +228,7 @@ export default function Overview({
     <div className="overview">
       <header className="overview-heading">
         <h1>
-          Investigation{' '}
+          Delivery{' '}
           <span className="title-signal" aria-hidden="true">
             <Activity />
           </span>
@@ -236,19 +236,51 @@ export default function Overview({
           workspace
         </h1>
         <p>
-          A private place to compare what people said, what the records show and
-          what still needs an answer.
+          Check the files leaving your team against the copies that were signed
+          off.
         </p>
       </header>
-      <section className="access-front">
+      <section className="handoff-hero">
+        <div>
+          <span className="access-eyebrow">
+            <ScanLine size={16} /> Before delivery
+          </span>
+          <h2>
+            Send the version
+            <br />
+            they approved.
+          </h2>
+          <p>
+            Give TigerRelay a folder. It checks outgoing files against the
+            approved originals, flags changes and prepares a checked handoff
+            ZIP.
+          </p>
+          <a className="button primary" href="#/proofs">
+            Open handoff desk <ArrowRight size={16} />
+          </a>
+        </div>
+        <div className="handoff-preview">
+          <small>Example · Workshop launch</small>
+          <strong>Workshop flyer</strong>
+          <div>
+            <span>Approved price</span>
+            <b>₹999</b>
+          </div>
+          <div>
+            <span>Outgoing price</span>
+            <b>₹1,499</b>
+          </div>
+          <p>
+            <span aria-hidden="true">●</span> Hold for review
+          </p>
+        </div>
+      </section>
+      <section className="access-front secondary-review">
         <div>
           <span className="access-eyebrow">
             <LockKeyhole size={16} /> Private source review
           </span>
-          <h2>
-            What needs
-            <br />a second look?
-          </h2>
+          <h2>Review other evidence</h2>
           <p>
             Bring a message, a receipt or a screenshot. Put the original words
             side by side and decide what to check next.

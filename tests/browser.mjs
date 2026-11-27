@@ -1,8 +1,17 @@
 import { chromium } from 'playwright'
 import axe from 'axe-core'
+import { proofWalk } from './proof-browser.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { mkdtempSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { DatabaseSync } from 'node:sqlite'
+import { unzipSync, strFromU8 } from 'fflate'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { once } from 'node:events'
@@ -112,7 +121,10 @@ try {
     )
   }
   async function shot(name) {
-    if (process.env.TIGERRELAY_CAPTURE === '1')
+    if (
+      process.env.TIGERRELAY_CAPTURE === '1' ||
+      process.env.TIGERRELAY_CAPTURE?.split(',').includes(name)
+    )
       await page.screenshot({
         path: join(screens, name + '.png'),
         animations: 'disabled',
@@ -120,9 +132,100 @@ try {
   }
   await page.goto(portable)
   await page.evaluate(() => document.fonts.ready)
-  await page.getByRole('heading', { name: 'Investigation workspace' }).waitFor()
+  await page.getByRole('heading', { name: 'Delivery workspace' }).waitFor()
   await audit('home')
   await shot('landing')
+  const proofContext = await browser.newContext()
+  const proofPage = await proofContext.newPage()
+  proofPage.on('pageerror', (e) => errors.push(e.message))
+  await proofWalk(proofPage, portable, async () => {
+    if (process.env.TIGERRELAY_CAPTURE)
+      await proofPage.screenshot({ path: join(screens, 'handoff-desk.png') })
+    await proofPage.addScriptTag({ content: axe.source })
+    const violations = await proofPage.evaluate(async () =>
+      (
+        await window.axe.run(document, {
+          runOnly: {
+            type: 'tag',
+            values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+          },
+        })
+      ).violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+    )
+    assert.deepEqual(violations, [])
+    await proofPage.setViewportSize({ width: 320, height: 760 })
+    assert(
+      await proofPage.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    )
+    await proofPage.setViewportSize({ width: 1280, height: 800 })
+  })
+  await proofContext.close()
+  const filename = 'dinner-menu.txt',
+    proofDir = join(temp, 'proof-desk')
+  writeFileSync(
+    join(proofDir, 'approved', filename),
+    'Dinner menus: matte stock',
+  )
+  writeFileSync(
+    join(proofDir, 'outgoing', filename),
+    'Dinner menus: glossy stock',
+  )
+  const observer = new DatabaseSync(join(temp, 'proof-desk.sqlite'), {
+    readOnly: true,
+  })
+  async function collected(wanted) {
+    for (let n = 0; n < 45; n++) {
+      const saved = observer.prepare('SELECT data FROM desk WHERE id=1').get()
+      if (
+        saved &&
+        JSON.parse(saved.data).scan?.rows.some(
+          (r) => r.name === filename && r.status === wanted,
+        )
+      )
+        return
+      await delay(200)
+    }
+    assert.fail('Background service did not record ' + wanted)
+  }
+  try {
+    await collected('Changed')
+    writeFileSync(
+      join(proofDir, 'outgoing', filename),
+      'Dinner menus: matte stock',
+    )
+    await collected('Matches')
+  } finally {
+    observer.close()
+  }
+  const serviceCtx = await browser.newContext()
+  const servicePage = await serviceCtx.newPage()
+  await servicePage.goto(service + '/#/proofs')
+  await servicePage.getByRole('heading', { name: 'Ready to package' }).waitFor()
+  await servicePage.getByText(/Check history \(/).click()
+  await servicePage
+    .getByText(filename + ' · Changed', { exact: true })
+    .waitFor()
+  const zipped = servicePage.waitForEvent('download')
+  await servicePage
+    .getByRole('button', { name: 'Download checked ZIP' })
+    .click()
+  const received = unzipSync(readFileSync(await (await zipped).path()))
+  assert.equal(
+    strFromU8(received['files/' + filename]),
+    'Dinner menus: matte stock',
+  )
+  await serviceCtx.close()
+  pass(
+    'Running installed service collected two external file versions with no service tab open, persisted the exception, and delivered the correct bytes after reopening',
+  )
+  await goto(portable, 'proofs')
+  await audit('handoff desk')
+  pass(
+    'Real local folder edits, automatic holds, supported private inspections, fresh handoff ZIP and persistent monitoring',
+  )
+  await goto(portable, '')
   await page.getByText('Technical investigations', { exact: true }).click()
   await page.getByRole('link', { name: 'Inspect live case' }).click()
   await page
@@ -282,6 +385,7 @@ try {
     for (const route of [
       '',
       'watch',
+      'proofs',
       'investigate/DEP-001',
       'investigate/TR-001',
       'evidence',
@@ -304,7 +408,7 @@ try {
     }
   }
   pass(
-    'All six views, including production and practice investigations, fit four widths; compact menu navigates',
+    'All workspace views, including the desk and investigation cases, fit four widths; compact menu navigates',
   )
   await page.setViewportSize({ width: 1440, height: 900 })
   await goto(portable, 'connections')

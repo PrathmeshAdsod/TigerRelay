@@ -85,7 +85,7 @@ async function local(req?: RequestData): Promise<Workspace> {
       )
   })
 }
-async function api<T>(path: string, body?: unknown): Promise<T> {
+async function response(path: string, body?: unknown): Promise<Response> {
   let r: Response
   try {
     r = await fetch('/api/' + path, {
@@ -101,9 +101,22 @@ async function api<T>(path: string, body?: unknown): Promise<T> {
   } catch {
     throw Error('Local service unavailable. Restart the collector and refresh.')
   }
-  const data = await r.json()
-  if (!r.ok) throw Error(data.error ?? 'Service request failed.')
-  return data
+  if (!r.ok) throw Error((await r.json()).error ?? 'Service request failed.')
+  return r
+}
+async function api<T>(path: string, body?: unknown): Promise<T> {
+  return (await response(path, body)).json()
+}
+export const installedDesk = () =>
+  api<import('./proof-folder.ts').History & { folder: string; error: string }>(
+    'proofs',
+  )
+export const checkInstalledDesk = () => api('proofs/check', {})
+export const installedPackage = async () =>
+  (await response('proofs/package', {})).blob()
+export async function installedPair(name: string) {
+  const { files } = await api<{ files: string[] }>('proofs/pair', { name })
+  return files.map((f) => Uint8Array.from(atob(f), (c) => c.charCodeAt(0)))
 }
 export const readWorkspace = () =>
   installed ? api<Workspace>('workspace') : local()

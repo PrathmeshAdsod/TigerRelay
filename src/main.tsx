@@ -14,6 +14,8 @@ import './styles.css'
 import './workspace.css'
 import './overview.css'
 import './stories.css'
+import './proofs.css'
+import ProofDesk from './ProofDesk.tsx'
 import type { Workspace, Case, Action } from './domain.ts'
 import { currentReview, samples } from './domain.ts'
 import { hostingId } from './hosting-evidence.ts'
@@ -360,6 +362,39 @@ function App() {
             </div>
           </header>
           <main id="main" className="canvas" tabIndex={-1}>
+            {workspace && (
+              <ProofDesk
+                visible={route === 'proofs'}
+                openCase={async (action, id, analysis) => {
+                  if (!(await run({ kind: 'action', action }))) return false
+                  const target = current.current?.cases.find(
+                    (item) => item.id === id,
+                  )
+                  if (
+                    analysis &&
+                    target &&
+                    target.revision === analysis.revision &&
+                    !target.analyses.some(
+                      (item) =>
+                        item.route === 'local' && item.input === analysis.input,
+                    )
+                  ) {
+                    if (
+                      !(await run(
+                        {
+                          kind: 'action',
+                          action: { type: 'analysis', analysis },
+                        },
+                        target,
+                      ))
+                    )
+                      return false
+                  }
+                  location.hash = '/investigate/' + id
+                  return true
+                }}
+              />
+            )}
             {!sheet && message && (
               <div className="notice" role="status">
                 {message}
@@ -379,7 +414,7 @@ function App() {
                   Retry
                 </button>
               </div>
-            ) : route === 'home' ? (
+            ) : route === 'proofs' ? null : route === 'home' ? (
               <Overview
                 workspace={workspace}
                 newCase={() => open('new-story')}

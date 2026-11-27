@@ -23,7 +23,7 @@ npm run build
 npm start
 ```
 
-Open [the portable workspace](http://127.0.0.1:4173/) and choose **Start with my evidence**. Enter a question, paste a message or read a file, and add another source to compare. Screenshot OCR and PDF reading download their bundled readers from this origin when first used. **Open example** starts a labelled rehearsal. **Compare AWS files** opens the separate structured audit tool. [Walkthrough](README.md#a-case-to-try)
+Open [the handoff desk](http://127.0.0.1:4173/#/proofs) and choose **Try a practice handoff** or **Choose my folder**. An ordinary work folder needs two direct subfolders named `approved` and `outgoing`. The browser reads them on a four-second polling schedule subject to browser throttling. Permission loss or a missing folder holds packaging. For a separate investigation choose **Start with my evidence** from the overview. Enter a question, paste a message or read a file, and add another source to compare. Screenshot OCR and PDF reading download their bundled readers from this origin when first used. **Open example** starts a labelled rehearsal. **Compare AWS files** opens the separate structured audit tool. [Walkthrough](README.md#a-case-to-try)
 
 Keep using the same browser profile and origin to retain the workspace. The browser stores cases and the sample register in IndexedDB. For an offline rehearsal, wait for **Settings → Offline shell ready**, disconnect the browser, reload the same URL and add a private annotation. Restore the connection and confirm the annotation remains. This tests the offline app and its storage. Offline model execution has a separate device test.
 
@@ -37,7 +37,7 @@ After building, start the installed profile in its own terminal from the reposit
 npm run start:installed
 ```
 
-Open [the installed workspace](http://127.0.0.1:4317/). Under **Connections → Local sample journal**, check the reader status and last-read time. Run the sample emitter in a second terminal to append a benign event.
+Open [the installed handoff desk](http://127.0.0.1:4317/#/proofs). It shows the full path of its `proof-desk` folder under the local data directory. Copy the signed-off versions into `approved` and the files for delivery into `outgoing`. Leave the collector running and close Chrome. It compares the folders every four seconds, saves observed changes in SQLite and shows the history when you reopen the desk. Sleeping, powering off or stopping the service pauses checks. On restart it observes the files then present. For the separate sample journal, open [the installed workspace](http://127.0.0.1:4317/). Under **Connections → Local sample journal**, check the reader status and last-read time. Run the sample emitter in a second terminal to append a benign event.
 
 ```sh
 npm run sample:emit

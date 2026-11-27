@@ -139,6 +139,13 @@ try {
         create: async () => ({
           destroy() {},
           prompt: async (input) => {
+            if (JSON.stringify(input).includes('ST-PREFLIGHT-S1'))
+              return JSON.stringify({
+                category: 'conflicting',
+                evidenceIds: ['ST-PREFLIGHT-S1', 'ST-PREFLIGHT-S2'],
+                explanation: 'Fixture comparison of both flyer prices.',
+                questions: [],
+              })
             const privateInput = JSON.stringify(input).includes(
               'I scheduled this maintenance.',
             )
@@ -200,6 +207,23 @@ try {
   assert.equal(await page.locator('.decision .pill').innerText(), 'Not checked')
   assert(checkCount > 0)
   assert.deepEqual(unhandled, [])
+  await page.getByRole('link', { name: 'Handoff desk', exact: true }).click()
+  await button('Try a practice handoff').click()
+  await button('Enable on-device briefs').click()
+  await page
+    .getByText(/Fixture comparison of both flyer prices.*Approved flyer/)
+    .waitFor()
+  await button('Inspect changed copies').click()
+  await page
+    .getByText('Fixture comparison of both flyer prices.', { exact: true })
+    .first()
+    .waitFor()
+  await page.reload()
+  await page
+    .getByText('Fixture comparison of both flyer prices.', { exact: true })
+    .first()
+    .waitFor()
+  assert.equal(wire.length, 3, 'The automatic brief must stay on the device')
   // A fresh context has no cached App Check token from the successful review.
   denyAttestation = true
   const denied = await browser.newContext({ serviceWorkers: 'block' })

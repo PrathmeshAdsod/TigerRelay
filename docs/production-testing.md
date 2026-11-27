@@ -2,6 +2,8 @@
 
 Use this runbook to qualify the commit that will be shown to judges. The credential-free gate exercises production JavaScript bundles, the real local databases and the real Firebase SDK with intercepted services. The live gate needs the owner’s Firebase project and the recording device. Record the result of each against the same Git revision.
 
+For the current handoff, start at [the delivery desk](https://tigerrelay.web.app/#/proofs). Run the practice job signed out, compare the generated brief and the consented synthetic cloud reading, correct the outgoing file, download the ZIP, and inspect its contents and receipt. Repeat with a folder selected through the desktop picker and an edit made in an external editor. Qualify browser-closed operation separately using the installed service.
+
 ## 1. Reproduce the credential-free release
 
 Start in a fresh clone of the private repository. Use Node 24.13.0, npm 11.6.2 and Google Chrome. Leave Firebase configuration empty. The browser jobs create their own profiles, loopback ports and temporary databases. [Clone and browser setup](../SETUP.md)

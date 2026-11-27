@@ -2,6 +2,14 @@
 
 **27 November 2026 · Web / Chrome.** [TigerRelay is live on Firebase Hosting](https://tigerrelay.web.app/). Project `tigerrelay` runs on Spark with billing disabled and optional AI monitoring off. Firebase Console showed the web application registered with App Check enforced for AI Logic.
 
+## Handoff desk
+
+The [handoff desk](https://tigerrelay.web.app/#/proofs) checks the files in a designated outgoing folder against the team's reference copies. The browser reads the connected folder while the application is open. The installed service records observed changes with Chrome closed while its process runs. The source folders are read-only. AI briefs run in supported open Chrome sessions. They have no authority over packaging.
+
+The release passed 29 Node tests, 17 Chrome workflow groups and the isolated Firebase adapter tests. A separate SQLite reader observed a changed file and its correction before any service tab opened. Reopening the desk exposed the history and a ZIP containing the corrected bytes. In the browser test, a late external edit after a matching scan held packaging. The archive test inspected the bytes and matched the receipt against independent SHA-256 calculations. The 48 labelled security fixtures and 12 controls remain a separate regression benchmark.
+
+On the live practice job, Chrome generated an automatic on-device brief that named the ₹999 and ₹1,499 prices and cited both flyers. The separate consented cloud reading returned `in_cloud / insufficient` and identified the missing approved copy. The signed-out Hosting walkthrough also passed the late-edit hold and archive-content checks. The hosted practice run used the browser’s private file system. The installed test used ordinary external files. The Windows folder-selection dialog was not controllable in the hosted manual test, so granting a real desktop folder to the hosted site remains an unverified gesture. Customer demand and time saved remain unmeasured.
+
 ## Everyday source review
 
 The [live workspace](https://tigerrelay.web.app/) accepts a question in the user’s own words, pasted messages, plain-text files, embedded text in PDFs and English screenshot OCR. The file readers run locally. Personal sources stay on the device. An author can track literal amounts and times, pin a pair of exact passages for any subject and revisit a decision after more evidence arrives.

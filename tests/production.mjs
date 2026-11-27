@@ -1,6 +1,7 @@
 // Production acceptance on the project's public origin, using a disposable browser profile.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
+import { proofWalk } from './proof-browser.mjs'
 
 const origin = 'https://tigerrelay.web.app'
 const liveCloud = process.argv.includes('--cloud')
@@ -42,7 +43,16 @@ try {
     )
   }
   await open('')
-  await page.getByRole('heading', { name: 'Investigation workspace' }).waitFor()
+  await page.getByRole('heading', { name: 'Delivery workspace' }).waitFor()
+  const proofContext = await browser.newContext()
+  const proofPage = await proofContext.newPage()
+  proofPage.on('pageerror', (e) => errors.push(e.name))
+  await proofWalk(proofPage, origin)
+  await proofContext.close()
+  console.log(
+    'PASS signed-out monitored handoff, fresh ZIP and receipt, late-edit hold, private case and reload.',
+  )
+  await open('')
   await page.getByText('Technical investigations', { exact: true }).click()
   await page.getByRole('link', { name: 'Inspect live case' }).click()
   await page

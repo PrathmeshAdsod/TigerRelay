@@ -1,10 +1,19 @@
 # TigerRelay
 
-TigerRelay helps people settle a question when the records tell different stories. Bring the client’s message and the flyer proof, a refund promise and a receipt, or two conflicting pickup instructions. Ask your own question, compare the original passages and record what you need to confirm. Adding a new subject takes no code or template.
+TigerRelay watches the files a team is about to deliver. A client approved a ₹999 workshop flyer. The outgoing folder contains a later ₹1,499 export with the same filename. The desk catches that switch, explains the changed wording on a supported device, and holds the delivery ZIP until every outgoing file matches its reference copy.
 
-**[Open the workspace](https://tigerrelay.web.app/)** and choose **Start with my evidence**. Paste text, paste a screenshot, or read an ordinary file on your device. Judges can try the [campaign example](https://tigerrelay.web.app/#/investigate/ST-OFFER) without a login. The examples are synthetic and use the same workspace as private cases.
+**[Open the handoff desk](https://tigerrelay.web.app/#/proofs)** in desktop Chrome. Choose **Try a practice handoff** for a signed-out walkthrough with real local files containing synthetic copy, or **Choose my folder** for your own work. **Download starter folder** gives you an ordinary ZIP to extract and edit in your own tools.
 
-![Two independently supplied documents being compared in TigerRelay](docs/screenshots/source-review.png)
+![The handoff desk holding a delivery because the outgoing flyer changed](docs/screenshots/handoff-desk.png)
+
+## Try a handoff
+
+1. Start the practice handoff. The venue note matches and the flyer differs. One exception holds the entire delivery.
+2. On supported Chrome, select **Enable on-device briefs** once. The local model explains changed documents as they arrive. **Inspect changed copies** opens the source-linked case. On the curated example, **Inspect AI evidence** also offers a cloud reading of the exact outgoing synthetic excerpt after consent. Personal folders use the device route.
+3. Select **Save corrected flyer**. The practice editor writes a new file. Wait for the watcher to report **Ready to package**. Download the checked ZIP and open `receipt.json` to see the filenames and SHA-256 values alongside the actual outgoing files.
+4. For your own job, put signed-off files in `approved/` and candidate deliveries in `outgoing/` under one folder. Names must match exactly. Browser watches resume with folder permission while the app is open. The installed service watches its designated folder with Chrome closed while the service and computer are running. Both modes read working files without modifying them.
+
+The desk checks up to 24 ordinary files per folder, 8 MB per file and 48 MB total. It compares the entire file regardless of format. Semantic readings are available for supported text, PDF and screenshot excerpts. Different encodings or PDF metadata can hold a delivery even if the pages look alike. A person decides which file belongs in the reference folder. The receipt records the checked bytes, without authenticating the approver or proving delivery to a recipient.
 
 ## Run the demo
 
@@ -16,9 +25,9 @@ npm run build
 npm start
 ```
 
-Open [TigerRelay on port 4173](http://127.0.0.1:4173/) and choose **Start with my evidence**. The optional practice library lives in **Connections**. [Full setup and troubleshooting](SETUP.md)
+Open [TigerRelay on port 4173](http://127.0.0.1:4173/) and choose **Open handoff desk**. The optional practice library lives in **Connections**. [Full setup and troubleshooting](SETUP.md)
 
-## A case to try
+## Additional investigations
 
 1. Open **Creative work → Open example**. The client approved ₹999 and the flyer advertises ₹1,499. Click through to the originals.
 2. Open **Inspect AI evidence**. A prepared Chrome device can consider both sources. For the optional cloud reading, inspect and approve the exact outgoing synthetic flyer. Compare the citations and what each route can establish.

@@ -10,7 +10,12 @@ import {
 } from 'lucide-react'
 import type { Case, Evidence } from './domain.ts'
 import type { DoAction, Sheet } from './Investigation.tsx'
-import { compareSources, storyFor, storySources } from './stories.ts'
+import {
+  compareSources,
+  proofExample,
+  storyFor,
+  storySources,
+} from './stories.ts'
 import type { SourceInput } from './stories.ts'
 import { acceptedFiles, readSource } from './read-source.ts'
 
@@ -488,7 +493,13 @@ export function StoryBoard({
         >
           Record next step <ArrowRight size={15} />
         </button>
+        {example?.id === proofExample.id && (
+          <a className="button" href="#/proofs">
+            Return to watched files <ArrowRight size={15} />
+          </a>
+        )}
         {example &&
+          example.id !== proofExample.id &&
           !sources.some(
             (r) =>
               r.source === example.update.name &&

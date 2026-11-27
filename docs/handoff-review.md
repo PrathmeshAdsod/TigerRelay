@@ -4,6 +4,12 @@ Historical review of the archived deployment film and private release `6a1113f`.
 
 27 November 2026. This review compares the supplied `PRODUCT_ARCHITECTURE.md` sections 1, 2 and 5, the acceptance gates and the proposed film in `SUBMISSION_PLAN.md` with the private release and its [recorded walkthrough](../demo-film/Watch.html).
 
+## Product direction after the source-review release
+
+The original assignment scoped an installed collector for small technical teams and a browser investigation console. The `0be78e6` source-review release brought arbitrary documents into the console, but its lead workflow waited for someone to ask a question. The handoff desk broadens the workflow by giving creative and operations teams an ongoing job: compare the files they will send against the copies they designated as approved, surface exceptions, and prepare a freshly checked package. The standalone source-review and original technical investigations remain available. The installed watcher collects with Chrome closed while its local service runs. Model inference operates in an open compatible browser.
+
+Devpost requires a working hybrid app and scores implementation, design, potential impact and quality of the idea equally. Continuous operation is our product choice. The file hash check determines the release state. The model explains costly differences to the person who can fix them. This design still requires a team to supply reliable signed-off copies, and independent user impact is unmeasured. [Official rules](https://firebasehybridaihackathon.devpost.com/rules)
+
 ## The product the handoff describes
 
 An independent developer or small team receives a security observation from an existing audit tool. Someone changed an access-review record. One colleague remembers scheduled maintenance. Another says they never requested the change. What can the operator conclude, which approval covers this exact change, and what should they do while that evidence is missing?
