@@ -22,3 +22,5 @@
 ## Reproduction notes
 
 Use the [README commands](README.md) for the portable and installed profiles. The SDK interception checks make zero live model calls. The no-credential release uses six opening cases and can load the remaining curated cases from Connections. Source control excludes runtime databases, downloaded handoffs, personal settings, debug tokens, dependency folders, builds and the supplied planning archive.
+
+On 27 November, a fresh local Git clone of c47a80c passed npm ci, type checking, all 14 Node tests, the 48-case benchmark and 12 additional controls, the production build, all 12 browser groups, the intercepted provider suite and the standalone sample producer. The clone finished with a clean Git worktree. npm reported zero known vulnerabilities. npm emitted an optional peer-resolution warning for Vite's Node types, Rollup discarded two upstream optimization comments, and Node labelled its bundled SQLite API experimental. All commands exited successfully.
