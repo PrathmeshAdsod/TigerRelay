@@ -1,0 +1,50 @@
+{
+  "name": "tigerrelay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.13.0 <25"
+  },
+  "packageManager": "npm@11.6.2",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build && node scripts/cache-shell.mjs",
+    "start": "vite preview --host 127.0.0.1 --port 4173",
+    "start:installed": "node server/main.ts",
+    "test": "node --test tests/*.test.ts",
+    "benchmark": "node tests/benchmark.ts",
+    "test:browser": "node tests/browser.mjs",
+    "sample:emit": "node server/emit.ts",
+    "test:provider": "node tests/provider-browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.2.8",
+    "@fontsource/instrument-serif": "5.2.7",
+    "firebase": "13.4.0",
+    "lucide-react": "0.563.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.10",
+    "@types/react-dom": "19.2.3",
+    "axe-core": "4.11.1",
+    "playwright": "1.58.2",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  },
+  "overrides": {
+    "vite": {
+      "esbuild": "0.28.1"
+    },
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.13.6"
+    }
+  }
+}

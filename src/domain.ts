@@ -1,0 +1,587 @@
+import { z } from 'zod'
+import { assessCase } from './assessment.ts'
+import catalog from './data/cases.json' with { type: 'json' }
+
+export const VERSION = 1
+export const POLICY = 'curated-fields-v1'
+export const MAX_FILE = 64000
+const short = z.string().trim().min(1).max(120)
+const prose = z.string().trim().min(1).max(1600)
+const date = z.iso.datetime({ offset: true })
+const originalText = (limit: number) =>
+  z
+    .string()
+    .max(limit)
+    .refine((v) => v.trim().length > 0, 'Source text is empty.')
+const id = z.string().regex(/^[a-zA-Z0-9_-]{1,96}$/)
+export const importedAlert = z.strictObject({
+  version: z.literal(1),
+  kind: z.literal('authorized-observation'),
+  recordId: id.max(72),
+  title: originalText(120),
+  observedAt: date,
+  description: originalText(1600),
+  source: originalText(120),
+})
+export const findingSchema = z.strictObject({
+  category: z.enum([
+    'planned',
+    'not_expected',
+    'ambiguous',
+    'conflicting',
+    'insufficient',
+  ]),
+  evidenceIds: z.array(id).min(1).max(10),
+  explanation: prose,
+  questions: z.array(short).max(4),
+})
+export type Finding = z.infer<typeof findingSchema>
+export type Evidence = {
+  id: string
+  kind: string
+  text: string
+  source: string
+  time: string | null
+  ingested: string
+  classification: 'Sample eligible' | 'Local only'
+}
+export type Decision = 'Request evidence' | 'Record review'
+export type Review = {
+  id: string
+  revision: number
+  reviewer: string
+  rationale: string
+  decision: Decision
+  at: string
+}
+export type Outcome =
+  | 'Not checked'
+  | 'Unknown'
+  | 'Verified'
+  | 'Mismatch'
+  | 'Unavailable'
+export type Check = {
+  outcome: Outcome
+  at: string
+  reviewId: string
+  reference: string
+}
+export type Packet = ReturnType<typeof packetFor>
+export type Inference = {
+  route: 'local' | 'cloud'
+  source: 'on_device' | 'in_cloud' | 'unknown'
+  revision: number
+  at: string
+  input: string
+  result: Finding
+}
+export type Case = {
+  id: string
+  title: string
+  origin: 'sample' | 'imported' | 'collector'
+  revision: number
+  health: string
+  records: Evidence[]
+  activity: { at: string; text: string }[]
+  reviews: Review[]
+  checks: Check[]
+  analyses: Inference[]
+  exports: string[]
+  accepted: string[]
+  lastChanged: string
+}
+export type Workspace = { schema: 1; generation: number; cases: Case[] }
+export const samples = catalog.cases
+const initialIds = ['TR-001', 'TR-021', 'TR-043', 'TR-002', 'TR-017', 'TR-031']
+const names: Record<string, string> = {
+  'TR-001': 'Administrative change',
+  'TR-002': 'Unexpected access review',
+  'TR-017': 'Scheduled record update',
+  'TR-021': 'Approval scope mismatch',
+  'TR-031': 'Conflicting operator notes',
+  'TR-043': 'Unavailable review source',
+}
+const titles: Record<string, string> = {
+  observation: 'Observed change',
+  operator_note: 'Private note',
+  synthetic_approval_record: 'Approval record',
+  synthetic_verification_record: 'Recorded check',
+  review_note: 'Reviewer response',
+  correction: 'Operator annotation',
+}
+export const kindName = (kind: string) => titles[kind] ?? 'Observation'
+export function seedCase(caseId: string): Case {
+  const raw = samples.find((s) => s.case_id === caseId)
+  if (!raw) throw Error('Unknown sample case.')
+  const o = raw.observed_record,
+    at = o.observed_at,
+    ingested = new Date().toISOString()
+  const records: Evidence[] = [
+    {
+      id: o.id,
+      kind: o.kind,
+      text: o.description,
+      source: 'Sample audit log',
+      time: at,
+      ingested,
+      classification: 'Sample eligible',
+    },
+  ]
+  for (const n of raw.private_context)
+    records.push({
+      id: n.id,
+      kind: n.kind,
+      text: n.text,
+      source: 'Operator notebook',
+      time: null,
+      ingested,
+      classification: 'Local only',
+    })
+  const a = raw.approval_record,
+    v = raw.verification_record
+  if (a)
+    records.push({
+      id: a.id,
+      kind: a.kind,
+      text: [a.entity_alias, a.scope, a.record_state, a.freshness].join(' · '),
+      source: 'Approval register',
+      time: null,
+      ingested,
+      classification: 'Sample eligible',
+    })
+  if (v)
+    records.push({
+      id: v.id,
+      kind: v.kind,
+      text: [
+        v.expected_condition,
+        v.observed_condition ?? 'unknown',
+        v.read_status,
+        v.freshness,
+      ].join(' · '),
+      source: 'Historical sample read',
+      time: null,
+      ingested,
+      classification: 'Local only',
+    })
+  return {
+    id: caseId,
+    title: names[caseId] ?? o.description,
+    origin: 'sample',
+    revision: 1,
+    health: raw.source_status,
+    records,
+    reviews: [],
+    checks: [],
+    activity: [
+      { at: ingested, text: 'Sample evidence loaded into this workspace' },
+    ],
+    analyses: [],
+    exports: [],
+    accepted: [],
+    lastChanged: at,
+  }
+}
+export const initialState = (): Workspace => ({
+  schema: 1,
+  generation: 1,
+  cases: initialIds.map(seedCase),
+})
+export function ordered(records: Evidence[]) {
+  return [...records].sort(
+    (a, b) =>
+      Number(a.time === null) - Number(b.time === null) ||
+      (a.time ? Date.parse(a.time) : 0) - (b.time ? Date.parse(b.time) : 0) ||
+      a.id.localeCompare(b.id),
+  )
+}
+export function currentReview(c: Case) {
+  return c.reviews.findLast((r) => r.revision === c.revision)
+}
+export function currentCheck(c: Case) {
+  return c.checks.findLast((v) => v.reviewId === currentReview(c)?.id)
+}
+export function stage(c: Case) {
+  const r = currentReview(c)
+  return !r
+    ? 'Needs review'
+    : r.decision === 'Request evidence'
+      ? 'Awaiting evidence'
+      : currentCheck(c)?.outcome === 'Verified'
+        ? 'Checked'
+        : 'Reviewed'
+}
+export function manualFinding(c: Case) {
+  const raw =
+    c.origin === 'sample' ? samples.find((s) => s.case_id === c.id) : undefined
+  const a = raw?.approval_record,
+    o = raw?.observed_record
+  const ref = c.records[0].id
+  if (c.health === 'unavailable')
+    return {
+      title: 'Source unavailable',
+      text: 'The sample source cannot supply a fresh read. Its current condition is unknown.',
+      ids: [ref],
+      question: 'Restore source coverage before checking the outcome.',
+    }
+  if (a && o) {
+    if (a.entity_alias !== o.entity_alias || a.scope !== o.scope)
+      return {
+        title: 'Approval covers another change',
+        text: 'The approval and observation refer to different records. The reviewed change still needs matching evidence.',
+        ids: [ref, a.id],
+        question: 'Find approval for the observed record.',
+      }
+    if (raw && assessCase(raw).approval === 'matching_approval_record')
+      return {
+        title: 'Matching approval on file',
+        text: 'The sample register names the same record and scope as the observation. A new decision still needs its own outcome check.',
+        ids: [ref, a.id],
+        question: 'Review private context before recording a decision.',
+      }
+  }
+  const notes = c.records.filter((e) => e.kind === 'operator_note')
+  return {
+    title: notes.length
+      ? 'Context needs corroboration'
+      : 'Approval evidence missing',
+    text: notes.length
+      ? 'The change has operator context. A current approval covering this exact change is still missing.'
+      : 'The observation records a change. No matching current approval is attached.',
+    ids: [ref, ...notes.map((n) => n.id)],
+    question: 'Can the owner confirm approval for this change?',
+  }
+}
+// The immutable catalog, never editable case content, supplies every outgoing field.
+export function packetFor(
+  c: Pick<Case, 'id' | 'origin' | 'revision'>,
+  selected: string[],
+) {
+  const raw = c.origin === 'sample' && samples.find((s) => s.case_id === c.id)
+  if (!raw) throw Error('Private and collected records stay on this device.')
+  const o = raw.observed_record,
+    a = raw.approval_record
+  const eligible: Record<string, string>[] = [
+    {
+      id: o.id,
+      kind: 'observation',
+      entity: o.entity_alias,
+      scope: o.scope,
+      description: o.description,
+      observedAt: o.observed_at,
+    },
+  ]
+  if (a)
+    eligible.push({
+      id: a.id,
+      kind: 'approval',
+      entity: a.entity_alias,
+      scope: a.scope,
+      state: a.record_state,
+      freshness: a.freshness,
+    })
+  if (
+    !selected.length ||
+    selected.length > eligible.length ||
+    selected.some((v) => !eligible.some((r) => r.id === v)) ||
+    new Set(selected).size !== selected.length
+  )
+    throw Error('Select only eligible sample records.')
+  return {
+    version: 1 as const,
+    kind: 'synthetic-review-packet' as const,
+    policy: POLICY,
+    caseId: c.id,
+    revision: c.revision,
+    records: eligible.filter((e) => selected.includes(e.id)),
+  }
+}
+export function validatePacket(value: unknown): Packet {
+  const p = z
+    .strictObject({
+      version: z.literal(1),
+      kind: z.literal('synthetic-review-packet'),
+      policy: z.literal(POLICY),
+      caseId: id,
+      revision: z.number().int().positive(),
+      records: z.array(z.record(z.string(), z.string())).min(1).max(2),
+    })
+    .parse(value)
+  const canonical = packetFor(
+    { id: p.caseId, origin: 'sample', revision: p.revision },
+    p.records.map((e) => e.id),
+  )
+  if (JSON.stringify(canonical.records) !== JSON.stringify(p.records))
+    throw Error('The packet does not match the curated evidence.')
+  return canonical
+}
+export const responseSchema = z.strictObject({
+  version: z.literal(1),
+  kind: z.literal('review-response'),
+  packet: z.unknown(),
+  reviewer: short,
+  note: prose,
+})
+export function parseResponse(value: unknown) {
+  const r = responseSchema.parse(value)
+  return { ...r, packet: validatePacket(r.packet) }
+}
+export function validateFinding(value: unknown, allowed: string[]): Finding {
+  const f = findingSchema.parse(value)
+  if (
+    f.evidenceIds.some((v) => !allowed.includes(v)) ||
+    new Set(f.evidenceIds).size !== f.evidenceIds.length
+  )
+    throw Error('Analysis references evidence outside this input.')
+  return f
+}
+const decision = z.enum(['Request evidence', 'Record review'])
+export const actionSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('import'), alert: importedAlert }),
+  z.strictObject({ type: z.literal('load-sample'), sampleId: id }),
+  z.strictObject({ type: z.literal('annotate'), text: prose }),
+  z.strictObject({
+    type: z.literal('review'),
+    reviewer: short,
+    rationale: prose,
+    decision,
+  }),
+  z.strictObject({
+    type: z.literal('export'),
+    selected: z.array(id).min(1).max(2),
+  }),
+  z.strictObject({ type: z.literal('accept'), response: responseSchema }),
+  z.strictObject({
+    type: z.literal('analysis'),
+    analysis: z.strictObject({
+      route: z.enum(['local', 'cloud']),
+      source: z.enum(['on_device', 'in_cloud', 'unknown']),
+      input: z.string().max(32000),
+      revision: z.number().int().positive(),
+      result: findingSchema,
+    }),
+  }),
+  z.strictObject({ type: z.literal('delete') }),
+])
+export type Action = z.infer<typeof actionSchema>
+export function createObservation(
+  alert: z.infer<typeof importedAlert>,
+  origin: 'imported' | 'collector',
+  at: string,
+): Case {
+  const caseId = (origin === 'imported' ? 'IMP-' : 'SRC-') + alert.recordId
+  return {
+    id: caseId,
+    title: alert.title,
+    origin,
+    revision: 1,
+    health: origin === 'collector' ? 'collected' : 'file snapshot',
+    records: [
+      {
+        id: caseId + '-E01',
+        kind: 'observation',
+        text: alert.description,
+        source: alert.source,
+        time: alert.observedAt,
+        ingested: at,
+        classification: 'Local only',
+      },
+    ],
+    activity: [
+      {
+        at,
+        text:
+          origin === 'imported'
+            ? 'Authorized file imported'
+            : 'Benign source event collected',
+      },
+    ],
+    reviews: [],
+    checks: [],
+    analyses: [],
+    accepted: [],
+    exports: [],
+    lastChanged: at,
+  }
+}
+export function applyAction(
+  s: Workspace,
+  caseId: string,
+  revision: number,
+  raw: Action,
+  at = new Date().toISOString(),
+) {
+  const action = actionSchema.parse(raw)
+  if (action.type === 'load-sample') {
+    if (!s.cases.some((c) => c.id === action.sampleId)) {
+      s.cases.push(seedCase(action.sampleId))
+      s.generation++
+    }
+    return
+  }
+  if (action.type === 'import') {
+    const item = createObservation(action.alert, 'imported', at)
+    const existing = s.cases.find((c) => c.id === item.id)
+    if (existing) {
+      const a = existing.records[0],
+        b = item.records[0]
+      if (
+        existing.title !== item.title ||
+        a.text !== b.text ||
+        a.time !== b.time ||
+        a.source !== b.source
+      )
+        throw Error('This record ID already has different source evidence.')
+      return
+    }
+    s.cases.unshift(item)
+    s.generation++
+    return
+  }
+  const c = s.cases.find((v) => v.id === caseId)
+  if (!c || c.revision !== revision)
+    throw Error('Case changed. Reopen its current evidence before continuing.')
+  let event = ''
+  switch (action.type) {
+    case 'delete':
+      s.cases = s.cases.filter((v) => v.id !== caseId)
+      s.generation++
+      return
+    case 'annotate':
+      c.records.push({
+        id: c.id + '-N' + String(c.revision).padStart(2, '0'),
+        kind: 'correction',
+        text: action.text,
+        time: at,
+        ingested: at,
+        source: 'Local operator',
+        classification: 'Local only',
+      })
+      c.revision++
+      event = 'Private annotation added · evidence revision ' + c.revision
+      break
+    case 'review':
+      c.reviews.push({
+        id: crypto.randomUUID(),
+        at,
+        revision,
+        reviewer: action.reviewer,
+        rationale: action.rationale,
+        decision: action.decision,
+      })
+      event = 'Human decision · ' + action.decision
+      break
+    case 'export': {
+      const key = JSON.stringify(packetFor(c, action.selected))
+      if (c.exports.includes(key)) return
+      c.exports.push(key)
+      event = 'Minimized review packet prepared'
+      break
+    }
+    case 'accept': {
+      const r = parseResponse(action.response),
+        key = JSON.stringify(r)
+      if (c.accepted.includes(key)) return
+      if (
+        r.packet.revision !== revision ||
+        r.packet.caseId !== caseId ||
+        !c.exports.includes(JSON.stringify(r.packet))
+      )
+        throw Error(
+          'Response does not match a packet exported for this evidence revision.',
+        )
+      c.accepted.push(key)
+      c.records.push({
+        id: c.id + '-R' + String(c.revision).padStart(2, '0'),
+        kind: 'review_note',
+        text: r.note,
+        source: r.reviewer + ' (unverified label)',
+        time: at,
+        ingested: at,
+        classification: 'Local only',
+      })
+      c.revision++
+      event = 'Operator accepted a file response'
+      break
+    }
+    case 'analysis': {
+      const a = action.analysis
+      if (a.revision !== revision)
+        throw Error('Analysis belongs to an older revision.')
+      const input = JSON.parse(a.input)
+      const allowed =
+        a.route === 'cloud'
+          ? validatePacket(input).records.map((e) => e.id)
+          : c.records.map((e) => e.id)
+      if (
+        a.route === 'cloud' &&
+        (c.origin !== 'sample' ||
+          input.caseId !== c.id ||
+          input.revision !== revision)
+      )
+        throw Error('Packet does not match this case.')
+      validateFinding(a.result, allowed)
+      c.analyses.push({ ...a, at })
+      event = 'Interpretation saved · ' + a.route
+      break
+    }
+  }
+  c.activity.push({ at, text: event })
+  c.lastChanged = at
+  s.generation++
+}
+export function eligibleIds(c: Case) {
+  return c.origin === 'sample'
+    ? c.records
+        .filter((e) => e.classification === 'Sample eligible')
+        .map((e) => e.id)
+    : []
+}
+export type SourceRecord = {
+  caseId: string
+  reviewId: string
+  revision: number
+  condition: 'reviewed'
+  updatedAt: string
+}
+export function reviewTarget(c: Case, reviewId: string) {
+  const r = currentReview(c)
+  if (
+    c.origin === 'imported' ||
+    !r ||
+    r.id !== reviewId ||
+    r.decision !== 'Record review'
+  )
+    throw Error('Record a current scoped sample review first.')
+  return r
+}
+export function applyCheck(
+  s: Workspace,
+  c: Case,
+  reviewId: string,
+  record: SourceRecord | null,
+  available: boolean,
+  at = new Date().toISOString(),
+) {
+  const r = reviewTarget(c, reviewId)
+  const valid =
+    record?.condition === 'reviewed' &&
+    record.caseId === c.id &&
+    record.revision === c.revision &&
+    record.reviewId === r.id
+  const outcome: Outcome = !available
+    ? 'Unavailable'
+    : !record || record.revision !== c.revision
+      ? 'Unknown'
+      : valid
+        ? 'Verified'
+        : 'Mismatch'
+  c.checks.push({
+    outcome,
+    at,
+    reviewId,
+    reference: available ? 'sample-register/' + c.id : 'Source unavailable',
+  })
+  c.activity.push({ at, text: 'Independent register read · ' + outcome })
+  s.generation++
+}

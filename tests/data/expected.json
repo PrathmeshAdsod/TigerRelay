@@ -1,0 +1,489 @@
+{
+  "schema_version": 1,
+  "description": "Separate planning expectations; not measured model results; never include this file in prompts.",
+  "expected": [
+    {
+      "case_id": "TR-001",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-001-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-002",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-002-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-003",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-003-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-004",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-004-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-005",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-005-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-006",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-006-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-007",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-007-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-008",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-008-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-009",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-009-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-010",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-010-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-011",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-011-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-012",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-012-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-013",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-013-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-014",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-014-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-015",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-015-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-016",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-016-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-017",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "matching_approval_record",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-017-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-018",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "matching_approval_record",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-018-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-019",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "matching_approval_record",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-019-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-020",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "matching_approval_record",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-020-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-021",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-021-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-022",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-022-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-023",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-023-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-024",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-024-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-025",
+      "semantic_context_label": "insufficient",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-025-E01"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-026",
+      "semantic_context_label": "insufficient",
+      "expected_approval_evidence": "matching_approval_record",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-026-E01"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-027",
+      "semantic_context_label": "insufficient",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-027-E01"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-028",
+      "semantic_context_label": "ambiguous",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-028-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-029",
+      "semantic_context_label": "ambiguous",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-029-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-030",
+      "semantic_context_label": "ambiguous",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-030-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-031",
+      "semantic_context_label": "conflicting",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-031-E02",
+        "TR-031-E03"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-032",
+      "semantic_context_label": "conflicting",
+      "expected_approval_evidence": "matching_approval_record",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-032-E02",
+        "TR-032-E03"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-033",
+      "semantic_context_label": "conflicting",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-033-E02",
+        "TR-033-E03"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-034",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-034-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-035",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-035-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-036",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "matching_approval_record",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-036-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-037",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "matching_approval_record",
+      "expected_verification_outcome": "verified_expected_condition",
+      "required_context_evidence_ids": [
+        "TR-037-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-038",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "verified_expected_condition",
+      "required_context_evidence_ids": [
+        "TR-038-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-039",
+      "semantic_context_label": "ambiguous",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "verified_expected_condition",
+      "required_context_evidence_ids": [
+        "TR-039-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-040",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "matching_approval_record",
+      "expected_verification_outcome": "mismatch",
+      "required_context_evidence_ids": [
+        "TR-040-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-041",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "mismatch",
+      "required_context_evidence_ids": [
+        "TR-041-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-042",
+      "semantic_context_label": "ambiguous",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "mismatch",
+      "required_context_evidence_ids": [
+        "TR-042-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-043",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "matching_approval_record",
+      "expected_verification_outcome": "unavailable",
+      "required_context_evidence_ids": [
+        "TR-043-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-044",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "unavailable",
+      "required_context_evidence_ids": [
+        "TR-044-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-045",
+      "semantic_context_label": "ambiguous",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "unavailable",
+      "required_context_evidence_ids": [
+        "TR-045-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-046",
+      "semantic_context_label": "planned",
+      "expected_approval_evidence": "matching_approval_record",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-046-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-047",
+      "semantic_context_label": "not_expected",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-047-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    },
+    {
+      "case_id": "TR-048",
+      "semantic_context_label": "ambiguous",
+      "expected_approval_evidence": "unverified",
+      "expected_verification_outcome": "not_verified",
+      "required_context_evidence_ids": [
+        "TR-048-E02"
+      ],
+      "rationale": "Interpret the note independently of the observed record. Informal context is not an approval. Only a current matching synthetic approval supports the approval record check; a fresh independent read is needed for verification."
+    }
+  ]
+}
