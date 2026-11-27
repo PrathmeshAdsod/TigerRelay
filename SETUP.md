@@ -37,7 +37,7 @@ After building, start the installed profile in its own terminal from the reposit
 npm run start:installed
 ```
 
-Open [http://127.0.0.1:4317/](http://127.0.0.1:4317/). Under **Connections → Local sample journal**, check the reader status and last-read time. In a second terminal, append a benign event:
+Open [the installed workspace](http://127.0.0.1:4317/). Under **Connections → Local sample journal**, check the reader status and last-read time. Run the sample emitter in a second terminal to append a benign event.
 
 ```sh
 npm run sample:emit
@@ -51,7 +51,7 @@ The 1.5-second collector picks it up and adds a case to **Watch**. The emitter c
 | macOS | `~/Library/Application Support/TigerRelay` |
 | Linux | `$XDG_DATA_HOME/tigerrelay`, falling back to `~/.local/share/tigerrelay` |
 
-To isolate a rehearsal, set `TIGERRELAY_DATA_DIR` to the **same private directory** before running each terminal’s command. Choose a directory outside cloud-sync folders. On Windows, for example, run this in both PowerShell windows:
+To isolate a rehearsal, set `TIGERRELAY_DATA_DIR` to the **same private directory** before running each terminal’s command. Choose a directory outside cloud-sync folders. On Windows, the following PowerShell command selects a rehearsal directory under your local application data. Run it in both terminal windows.
 
 ```powershell
 $env:TIGERRELAY_DATA_DIR = Join-Path $env:LOCALAPPDATA 'TigerRelay-Rehearsal'
@@ -61,7 +61,7 @@ On macOS or Linux, set `export TIGERRELAY_DATA_DIR="$HOME/.tigerrelay-rehearsal"
 
 ## 4. Run the release checks
 
-Install Google Chrome on the test machine. From a fresh credential-free checkout run:
+Install Google Chrome on the test machine. Run the complete release gate from a fresh credential-free checkout.
 
 ```sh
 npm run verify:release

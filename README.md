@@ -8,7 +8,7 @@ The portable workspace runs on your computer without an account. The installed p
 
 ## Run the demo
 
-Use **Node.js 24.13.0**, **npm 11.6.2** and desktop Chrome. From the repository root:
+Use **Node.js 24.13.0**, **npm 11.6.2** and desktop Chrome. Install the dependencies and start the production preview from the repository root.
 
 ```sh
 npm ci
