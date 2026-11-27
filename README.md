@@ -4,7 +4,9 @@ TigerRelay helps an on-call engineer decide whether an administrative change has
 
 **[Open the live demo](https://tigerrelay.web.app/)** in desktop Chrome and choose **Explore demo**. No sign-in is required. The public workspace stores each visitor’s cases in their browser. The optional installed profile adds a persistent SQLite collector. [Verified release status](STATUS.md)
 
-![TigerRelay investigation showing the administrative change, its source timeline and the human review](docs/screenshots/investigation.png)
+![TigerRelay workspace overview showing case files, local evidence, a featured investigation and the review queue](docs/screenshots/landing.png)
+
+The overview shows counts from your workspace. Select a column in **Evidence by case** to open the underlying investigation, or choose **Open Watch** to filter the full queue. [Case view](docs/screenshots/investigation.png) | [Mobile overview](docs/screenshots/overview-mobile.png)
 
 ## Run the demo
 

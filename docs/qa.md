@@ -1,10 +1,10 @@
 # Interaction and accessibility QA
 
-Local production build, 27 November 2026. The recording target is the Web application in desktop Chrome. The four captures below come from the functioning credential-free interface.
+Local production build, 27 November 2026. The recording target is the web application in desktop Chrome. The captures below use the credential-free configuration.
 
 | Step | Observed behavior | Capture |
 | --- | --- | --- |
-| 1. Open the workspace | Explore demo enters the administrative-change case directly. The installation guide remains accessible without an account. | [Landing](screenshots/landing.png) |
+| 1. Open the workspace | The overview shows six seeded cases and 17 evidence records. Selecting the TR-002 chart column opens its source case. **Explore demo** opens the featured administrative change. | [Desktop overview](screenshots/landing.png) · [Mobile overview](screenshots/overview-mobile.png) |
 | 2. Inspect the evidence | The horizontal sequence becomes a vertical list on small screens. Arrow keys change the selected source record. Finding citations take the reader to the original excerpt. The private note has no invented source timestamp. | [Investigation at 1440 px](screenshots/investigation.png) |
 | 3. Review the relay | Checkboxes limit the catalog records. The human-readable field summary accompanies the full outgoing JSON. Unconfigured cloud and device actions show their availability. Escape closes the native dialog. | [Relay inspection](screenshots/relay.png) |
 | 4. Continue from another session | A response accepted from a second browser profile becomes a private case record. The evidence revision advances. After going offline, the prepared shell reloads and a local annotation persists. | [Mobile case after handoff](screenshots/mobile.png) |

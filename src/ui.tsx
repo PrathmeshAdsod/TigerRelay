@@ -2,8 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import {
   X,
-  BookOpen,
-  ArrowUpRight,
+  LayoutGrid,
   Eye,
   ScanLine,
   Layers3,
@@ -11,6 +10,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react'
 export const navigation = [
+  { id: 'home', label: 'Overview', Icon: LayoutGrid },
   { id: 'watch', label: 'Watch', Icon: Eye },
   { id: 'investigate', label: 'Investigate', Icon: ScanLine },
   { id: 'evidence', label: 'Evidence', Icon: Layers3 },
@@ -34,10 +34,15 @@ export const displayTime = (at: string | null) =>
         timeZone: 'UTC',
       }).format(new Date(at)) + ' UTC'
     : 'Time unspecified'
-export function Brand() {
+export function Brand({ navigate }: { navigate: () => void }) {
   return (
-    <a className="brand" href="#/" aria-label="TigerRelay home">
-      <img alt="" src="/brand/mark.svg" />
+    <a
+      className="brand"
+      href="#/"
+      aria-label="TigerRelay home"
+      onClick={navigate}
+    >
+      <img alt="" src="/brand/spiral.svg" />
       <span>TigerRelay</span>
     </a>
   )
@@ -117,118 +122,6 @@ export function Guide() {
         The two origins keep separate histories. See the project README for the
         review file format and optional Firebase setup.
       </p>
-    </div>
-  )
-}
-export function Landing({
-  guide,
-  first,
-}: {
-  guide: () => void
-  first: string
-}) {
-  return (
-    <div className="landing">
-      <header className="landnav">
-        <Brand />
-        <nav aria-label="Home navigation">
-          <button className="quiet" onClick={guide}>
-            <BookOpen size={16} />
-            Installation guide
-          </button>
-          <a href="#/watch" className="button small">
-            Open workspace
-          </a>
-        </nav>
-      </header>
-      <main id="main">
-        <section className="hero">
-          <div className="herocopy">
-            <div className="eyebrow">
-              <span className="line" />
-              Local-first investigation workspace
-            </div>
-            <h1>
-              Follow the evidence.
-              <br />
-              <em>Protect what matters.</em>
-            </h1>
-            <p>
-              Trace an administrative change, bring in private context, and
-              check what actually happened. One case, from observation to
-              outcome.
-            </p>
-            <div className="actions">
-              <a className="button primary" href={'#/investigate/' + first}>
-                <ScanLine size={17} />
-                Explore demo
-              </a>
-              <button className="quiet" onClick={guide}>
-                Read installation guide <BookOpen size={15} />
-              </button>
-            </div>
-          </div>
-          <figure className="tigerstudy">
-            <img
-              src="/brand/relay-study.svg"
-              alt="Violet contour lines form the profile of a tiger."
-            />
-            <figcaption>
-              <span className="line" />
-              TigerRelay · Signal study
-            </figcaption>
-          </figure>
-        </section>
-        <section className="landingcase">
-          <div className="landingintro">
-            <div className="eyebrow">Inside the sample workspace</div>
-            <h2>
-              A change on record.
-              <br />
-              <em>A question of context.</em>
-            </h2>
-            <p>
-              A maintenance note explains why a change might be expected. Follow
-              its evidence trail to see what still needs approval.
-            </p>
-            <a className="textlink" href="#/watch">
-              Browse the case queue <ArrowUpRight size={16} />
-            </a>
-          </div>
-          <a className="dossier" href={'#/investigate/' + first}>
-            <div className="dossiertop">
-              <span className="eyebrow">
-                <span className="signal" />
-                Sample case study
-              </span>
-              <ScanLine size={22} />
-            </div>
-            <h3>Administrative change</h3>
-            <div className="miniflow">
-              <span>
-                <i />
-                Observation
-              </span>
-              <span>
-                <i />
-                Private context
-              </span>
-              <span>
-                <i />
-                Review
-              </span>
-            </div>
-            <div className="dossierfoot">
-              <span>Explore the investigation</span>
-              <ArrowUpRight size={17} />
-            </div>
-          </a>
-        </section>
-      </main>
-      <footer className="landfooter">
-        <Brand />
-        <span>Local evidence · Human review</span>
-      </footer>
     </div>
   )
 }

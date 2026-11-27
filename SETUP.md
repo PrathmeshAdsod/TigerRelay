@@ -78,7 +78,7 @@ This command stops on the first failed stage. The browser suites start their own
 | `npm run test:browser` | Portable and installed production UI, independent handoff sessions, offline editing, responsive behavior and automated accessibility |
 | `npm run test:provider` | Separately built production app with test-only configuration, real Firebase SDK and intercepted responses |
 
-To intentionally refresh the four checked-in screenshots, set `TIGERRELAY_CAPTURE=1` for `npm run test:browser` after building. Leave it unset for routine verification. The private repository also includes an on-demand **Actions → Release check** workflow. It uses Ubuntu and Playwright Chromium. The [release runbook](docs/production-testing.md) describes what each pass establishes.
+To intentionally refresh the checked-in screenshots, set `TIGERRELAY_CAPTURE=1` for `npm run test:browser` after building. Leave it unset for routine verification. The private repository also includes an on-demand **Actions → Release check** workflow. It uses Ubuntu and Playwright Chromium. The [release runbook](docs/production-testing.md) describes what each pass establishes.
 
 ## Manage evidence and rehearsal data
 

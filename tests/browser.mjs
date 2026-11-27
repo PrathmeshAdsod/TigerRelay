@@ -120,8 +120,21 @@ try {
   }
   await page.goto(portable)
   await page.evaluate(() => document.fonts.ready)
+  await page.getByRole('heading', { name: 'Investigation workspace' }).waitFor()
   await audit('home')
   await shot('landing')
+  assert.equal(await page.locator('.plot-column').count(), 6)
+  await page
+    .getByRole('link', { name: /TR-002 .*Unexpected access review .*sample eligible/ })
+    .click()
+  await page
+    .getByRole('heading', { name: 'Unexpected access review' })
+    .waitFor()
+  await goto(portable, '')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await shot('overview-mobile')
+  await noOverflow('Mobile overview')
+  await page.setViewportSize({ width: 1440, height: 1000 })
   await page.getByRole('link', { name: 'Explore demo', exact: true }).click()
   await page
     .getByRole('heading', { name: 'Administrative change', exact: true })
@@ -200,13 +213,11 @@ try {
   const peer = await reviewer.newPage()
   await peer.goto(portable + '/#/investigate/TR-001')
   await peer.getByRole('button', { name: 'Review handoff' }).click()
-  await peer
-    .getByLabel('Review file')
-    .setInputFiles({
-      name: 'packet.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(packet)),
-    })
+  await peer.getByLabel('Review file').setInputFiles({
+    name: 'packet.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(packet)),
+  })
   await peer.getByLabel('Your reviewer label').fill('Second session')
   await peer
     .getByLabel('Response note')
@@ -216,13 +227,11 @@ try {
   const response = readFileSync(await (await waitResponse).path())
   await reviewer.close()
   await button('Review handoff').click()
-  await page
-    .getByLabel('Review file')
-    .setInputFiles({
-      name: 'response.json',
-      mimeType: 'application/json',
-      buffer: response,
-    })
+  await page.getByLabel('Review file').setInputFiles({
+    name: 'response.json',
+    mimeType: 'application/json',
+    buffer: response,
+  })
   await button('Accept response into case').click()
   await page.getByText('Evidence v2', { exact: true }).waitFor()
   assert.match(await page.locator('.decision').innerText(), /Not checked/)

@@ -42,6 +42,12 @@ try {
     )
   }
   await open('')
+  await page.getByRole('heading', { name: 'Investigation workspace' }).waitFor()
+  const chartCase = page.getByRole('link', { name: /TR-002 .*Unexpected access review .*sample eligible/ })
+  await chartCase.click()
+  await page.getByRole('heading', { name: 'Unexpected access review' }).waitFor()
+  await open('')
+  console.log('PASS public overview and evidence chart navigation.')
   await page.getByRole('link', { name: 'Explore demo', exact: true }).click()
   await page.getByRole('heading', { name: 'Administrative change' }).waitFor()
   if (liveCloud) {

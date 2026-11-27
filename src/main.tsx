@@ -5,19 +5,20 @@ import {
   ChevronRight,
   HardDrive,
   Menu,
-  Shield,
+  Plus,
   LockKeyhole,
   X,
 } from 'lucide-react'
 import '@fontsource-variable/dm-sans/wght.css'
-import '@fontsource/instrument-serif/latin-400.css'
-import '@fontsource/instrument-serif/latin-400-italic.css'
 import './styles.css'
+import './workspace.css'
+import './overview.css'
 import type { Workspace, Case, Action } from './domain.ts'
 import { currentReview } from './domain.ts'
 import type { Op } from './operations.ts'
 import { installed, readWorkspace, commit } from './store.ts'
-import { Brand, Guide, Landing, Modal, navigation } from './ui.tsx'
+import { Brand, Guide, Modal, navigation } from './ui.tsx'
+import Overview from './Overview.tsx'
 import Investigation from './Investigation.tsx'
 import type { Sheet } from './Investigation.tsx'
 import {
@@ -145,7 +146,7 @@ function App() {
   useEffect(() => {
     document.title =
       (route === 'home'
-        ? 'Follow the evidence'
+        ? 'Investigation workspace'
         : route === 'investigate'
           ? (c?.title ?? 'Investigation')
           : (navigation.find((n) => n.id === route)?.label ?? 'Workspace')) +
@@ -202,10 +203,6 @@ function App() {
           : 'Independent read recorded. See Decision & verification.',
       )
   }
-  const first =
-    workspace?.cases.find((v) => v.id === 'TR-001')?.id ??
-    workspace?.cases[0]?.id ??
-    'TR-001'
   const activeNav = navigation.find((n) => n.id === route)
   const sheetTitle: Record<Exclude<Sheet, null>, string> = {
     guide: 'Installation guide',
@@ -231,107 +228,99 @@ function App() {
       >
         Skip to content
       </a>
-      {route === 'home' ? (
-        <Landing guide={() => open('guide')} first={first} />
-      ) : (
-        <div className="shell">
-          {menu && (
+      <div className="shell">
+        {menu && (
+          <button
+            aria-label="Dismiss navigation"
+            className="scrim"
+            onClick={() => setMenu(false)}
+          />
+        )}
+        <aside
+          id="workspace-rail"
+          ref={railRef}
+          role={menu ? 'dialog' : undefined}
+          aria-label={menu ? 'Workspace menu' : undefined}
+          aria-modal={menu || undefined}
+          className={menu ? 'rail shown' : 'rail'}
+        >
+          <div className="railbrand">
+            <Brand navigate={() => setMenu(false)} />
             <button
-              aria-label="Dismiss navigation"
-              className="scrim"
+              className="mobile iconbtn"
+              aria-label="Close navigation"
               onClick={() => setMenu(false)}
-            />
-          )}
-          <aside
-            id="workspace-rail"
-            ref={railRef}
-            role={menu ? 'dialog' : undefined}
-            aria-label={menu ? 'Workspace menu' : undefined}
-            aria-modal={menu || undefined}
-            className={menu ? 'rail shown' : 'rail'}
-          >
-            <div className="railbrand">
-              <Brand />
-              <button
-                className="mobile iconbtn"
-                aria-label="Close navigation"
+            >
+              <X size={18} />
+            </button>
+          </div>
+          <nav aria-label="Workspace navigation">
+            {navigation.map(({ id, label, Icon }) => (
+              <a
+                key={id}
+                aria-label={label}
+                title={label}
+                aria-current={route === id ? 'page' : undefined}
+                href={
+                  id === 'home'
+                    ? '#/'
+                    : '#/' + id + (id === 'investigate' && c ? '/' + c.id : '')
+                }
                 onClick={() => setMenu(false)}
+                className={route === id ? 'navitem active' : 'navitem'}
               >
-                <X size={18} />
-              </button>
+                <Icon size={20} />
+                <span className="navname">{label}</span>
+              </a>
+            ))}
+          </nav>
+          <div className="railfoot">
+            <button
+              className="navitem"
+              aria-label="Installation guide"
+              title="Installation guide"
+              onClick={() => {
+                setMenu(false)
+                open('guide')
+              }}
+            >
+              <BookOpen size={17} />
+              <span className="navname">Installation guide</span>
+            </button>
+            <a
+              className="devicebadge"
+              href="#/settings"
+              onClick={() => setMenu(false)}
+              aria-label="Device storage settings"
+              title={
+                installed ? 'SQLite device storage' : 'Browser device storage'
+              }
+            >
+              <LockKeyhole size={16} />
+            </a>
+          </div>
+        </aside>
+        <div className="work" inert={menu}>
+          <header className="topbar">
+            <button
+              className="mobile iconbtn"
+              onClick={() => setMenu(true)}
+              ref={menuTrigger}
+              aria-controls="workspace-rail"
+              aria-expanded={menu}
+              aria-label="Open navigation"
+            >
+              <Menu size={20} />
+            </button>
+            <div className="crumb">
+              <a className="wordmark" href="#/">
+                <img src="/brand/spiral.svg" alt="" width="27" height="27" />
+                TigerRelay
+              </a>
+              <ChevronRight size={13} />
+              <strong>{activeNav?.label ?? 'Unknown view'}</strong>
             </div>
-            <div className="spaceid">
-              <span className="workspaceglyph">
-                <LayersIcon />
-              </span>
-              <div>
-                <strong>
-                  {installed ? 'Installed workspace' : 'Local workspace'}
-                </strong>
-                <small>
-                  {installed ? 'SQLite profile' : 'Browser profile'}
-                </small>
-              </div>
-            </div>
-            <div className="navlabel">Workspace</div>
-            <nav aria-label="Workspace navigation">
-              {navigation.map(({ id, label, Icon }) => (
-                <a
-                  key={id}
-                  aria-current={route === id ? 'page' : undefined}
-                  href={
-                    '#/' + id + (id === 'investigate' && c ? '/' + c.id : '')
-                  }
-                  onClick={() => setMenu(false)}
-                  className={route === id ? 'navitem active' : 'navitem'}
-                >
-                  <Icon size={18} />
-                  {label}
-                  {id === 'investigate' && route === id && (
-                    <span className="navmarker" />
-                  )}
-                </a>
-              ))}
-            </nav>
-            <div className="railfoot">
-              <button
-                className="navitem"
-                onClick={() => {
-                  setMenu(false)
-                  open('guide')
-                }}
-              >
-                <BookOpen size={17} />
-                Installation guide
-              </button>
-              <div className="localfoot">
-                <span className="featureicon tiny">
-                  <LockKeyhole size={15} />
-                </span>
-                <div>
-                  <strong>Device storage</strong>
-                  <small>{installed ? 'SQLite' : 'IndexedDB'}</small>
-                </div>
-              </div>
-            </div>
-          </aside>
-          <div className="work" inert={menu}>
-            <header className="topbar">
-              <button
-                className="mobile iconbtn"
-                onClick={() => setMenu(true)}
-                ref={menuTrigger}
-                aria-controls="workspace-rail"
-                aria-expanded={menu}
-                aria-label="Open navigation"
-              >
-                <Menu size={20} />
-              </button>
-              <div className="crumb">
-                <span>Workspace</span>
-                <ChevronRight size={13} />
-                <strong>{activeNav?.label ?? 'Unknown view'}</strong>
-              </div>
+            <div className="mast-actions">
               <span className="mode">
                 <i />
                 {installed && !reachable
@@ -342,100 +331,114 @@ function App() {
                       ? 'Installed profile'
                       : 'Portable profile'}
               </span>
-            </header>
-            <main id="main" className="canvas" tabIndex={-1}>
-              {!sheet && message && (
-                <div className="notice" role="status">
-                  {message}
-                  <button
-                    aria-label="Dismiss message"
-                    onClick={() => setMessage('')}
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
+              {route === 'home' && (
+                <button
+                  className="button primary import-top"
+                  aria-label="Import observation"
+                  onClick={() => open('import')}
+                >
+                  <Plus size={16} />
+                  <span>
+                    Import<span className="import-object"> observation</span>
+                  </span>
+                </button>
               )}
-              {!workspace ? (
-                <div className="empty">
-                  <HardDrive />
-                  <h2>Opening local storage</h2>
-                  <button className="button" onClick={refresh}>
-                    Retry
-                  </button>
-                </div>
-              ) : route === 'watch' ? (
-                <Watch s={workspace} />
-              ) : route === 'investigate' ? (
-                c && (!routeId || routeId === c.id) ? (
-                  <Investigation
-                    key={c.id}
-                    c={c}
-                    open={open}
-                    selected={
-                      c.records.some((v) => v.id === selected)
-                        ? selected
-                        : recall('evidence:' + c.id)
-                    }
-                    setSelected={(id) => {
-                      setSelected(id)
-                      remember('evidence:' + c.id, id)
-                    }}
-                    sourceOp={sourceOp}
-                    busy={busy}
-                    reachable={reachable}
-                  />
-                ) : (
-                  <div className="empty">
-                    <h2>Case unavailable</h2>
-                    <a className="button" href="#/watch">
-                      Open Watch
-                    </a>
-                  </div>
-                )
-              ) : route === 'evidence' ? (
-                <EvidenceView
-                  s={workspace}
-                  open={open}
-                  pick={(caseId, id) => {
-                    setSelected(id)
-                    remember('evidence:' + caseId, id)
-                    location.hash = '/investigate/' + caseId
-                  }}
-                />
-              ) : route === 'connections' ? (
-                <Connections
-                  s={workspace}
-                  open={open}
-                  refresh={refresh}
-                  loadSample={async (id) => {
-                    if (
-                      await run({
-                        kind: 'action',
-                        action: { type: 'load-sample', sampleId: id },
-                      })
-                    )
-                      location.hash = '/investigate/' + id
-                  }}
-                />
-              ) : route === 'settings' ? (
-                <Settings
-                  s={workspace}
+            </div>
+          </header>
+          <main id="main" className="canvas" tabIndex={-1}>
+            {!sheet && message && (
+              <div className="notice" role="status">
+                {message}
+                <button
+                  aria-label="Dismiss message"
+                  onClick={() => setMessage('')}
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            )}
+            {!workspace ? (
+              <div className="empty">
+                <HardDrive />
+                <h2>Opening local storage</h2>
+                <button className="button" onClick={refresh}>
+                  Retry
+                </button>
+              </div>
+            ) : route === 'home' ? (
+              <Overview workspace={workspace} />
+            ) : route === 'watch' ? (
+              <Watch s={workspace} />
+            ) : route === 'investigate' ? (
+              c && (!routeId || routeId === c.id) ? (
+                <Investigation
+                  key={c.id}
                   c={c}
                   open={open}
-                  offlineReady={offlineReady}
+                  selected={
+                    c.records.some((v) => v.id === selected)
+                      ? selected
+                      : recall('evidence:' + c.id)
+                  }
+                  setSelected={(id) => {
+                    setSelected(id)
+                    remember('evidence:' + c.id, id)
+                  }}
+                  sourceOp={sourceOp}
+                  busy={busy}
+                  reachable={reachable}
                 />
               ) : (
                 <div className="empty">
-                  <h2>View unavailable</h2>
+                  <h2>Case unavailable</h2>
                   <a className="button" href="#/watch">
                     Open Watch
                   </a>
                 </div>
-              )}
-            </main>
-          </div>
+              )
+            ) : route === 'evidence' ? (
+              <EvidenceView
+                s={workspace}
+                open={open}
+                pick={(caseId, id) => {
+                  setSelected(id)
+                  remember('evidence:' + caseId, id)
+                  location.hash = '/investigate/' + caseId
+                }}
+              />
+            ) : route === 'connections' ? (
+              <Connections
+                s={workspace}
+                open={open}
+                refresh={refresh}
+                loadSample={async (id) => {
+                  if (
+                    await run({
+                      kind: 'action',
+                      action: { type: 'load-sample', sampleId: id },
+                    })
+                  )
+                    location.hash = '/investigate/' + id
+                }}
+              />
+            ) : route === 'settings' ? (
+              <Settings
+                s={workspace}
+                c={c}
+                open={open}
+                offlineReady={offlineReady}
+              />
+            ) : (
+              <div className="empty">
+                <h2>View unavailable</h2>
+                <a className="button" href="#/watch">
+                  Open Watch
+                </a>
+              </div>
+            )}
+          </main>
         </div>
-      )}
+      </div>
       {sheet && (
         <Modal title={sheetTitle[sheet]} close={close}>
           {message && (
@@ -503,8 +506,5 @@ function App() {
       )}
     </>
   )
-}
-function LayersIcon() {
-  return <Shield size={19} strokeWidth={1.6} />
 }
 createRoot(document.getElementById('root')!).render(<App />)
