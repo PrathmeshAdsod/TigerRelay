@@ -1,6 +1,14 @@
 import { z } from 'zod'
 import { assessCase } from './assessment.ts'
 import {
+  caseQuestion,
+  makeStory,
+  sourceInput,
+  sourceRecord,
+  storyFor,
+  storySources,
+} from './stories.ts'
+import {
   accessDemoId,
   accessEvidence,
   compareAccess,
@@ -43,6 +51,7 @@ export const importedAlert = z.strictObject({
 })
 export const findingSchema = z.strictObject({
   category: z.enum([
+    'consistent',
     'planned',
     'not_expected',
     'ambiguous',
@@ -55,6 +64,7 @@ export const findingSchema = z.strictObject({
 })
 export type Finding = z.infer<typeof findingSchema>
 export type Evidence = {
+  passages?: { id: string; quote: string }[]
   id: string
   kind: string
   text: string
@@ -94,6 +104,7 @@ export type Inference = {
   result: Finding
 }
 export type Case = {
+  question?: string
   access?: AccessEvidence
   id: string
   title: string
@@ -128,6 +139,8 @@ const names: Record<string, string> = {
   'TR-043': 'Unavailable review source',
 }
 const titles: Record<string, string> = {
+  source_excerpt: 'Source excerpt',
+  comparison_note: 'Pinned passages',
   access_change: 'Policy attachment',
   approval_ticket: 'Change ticket',
   observation: 'Observed change',
@@ -256,6 +269,18 @@ export function stage(c: Case) {
         : 'Reviewed'
 }
 export function manualFinding(c: Case) {
+  if (c.question) {
+    const sources = storySources(c)
+    return {
+      title: 'Source review',
+      text:
+        sources.length === 1
+          ? 'One source is available. Add another account to compare.'
+          : 'Compare the original wording and record what you can establish.',
+      question: c.question,
+      ids: sources.slice(-2).map((r) => r.id),
+    }
+  }
   if (c.access) {
     const result = compareAccess(c.access)
     const latestTicket = c.records.findLast((r) => r.kind === 'approval_ticket')
@@ -327,6 +352,28 @@ export function packetFor(
   selected: string[],
 ) {
   const raw = c.origin === 'sample' && samples.find((s) => s.case_id === c.id)
+  const story = c.origin === 'sample' && storyFor(c.id)
+  if (story) {
+    const recordId = c.id + '-S2'
+    if (selected.length !== 1 || selected[0] !== recordId)
+      throw Error('Only the curated example excerpt is eligible.')
+    return {
+      version: 1 as const,
+      kind: 'synthetic-review-packet' as const,
+      policy: POLICY,
+      caseId: c.id,
+      revision: c.revision,
+      records: [
+        {
+          id: recordId,
+          kind: 'source_excerpt',
+          source: story.sources[1].name,
+          question: story.question,
+          text: story.sources[1].text,
+        } as Record<string, string>,
+      ],
+    }
+  }
   if (c.origin === 'sample' && c.id === accessDemoId) {
     const event = demoAccess.event,
       id = accessDemoId + '-E01'
@@ -445,6 +492,23 @@ export function validateFinding(value: unknown, allowed: string[]): Finding {
 }
 const decision = z.enum(['Request evidence', 'Record review'])
 export const actionSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('open-story'), id }),
+  z.strictObject({
+    type: z.literal('create-story'),
+    id: z.uuid(),
+    question: caseQuestion,
+    sources: z.array(sourceInput).min(1).max(3),
+  }),
+  z.strictObject({ type: z.literal('add-source'), source: sourceInput }),
+  z.strictObject({
+    type: z.literal('pin-passages'),
+    label: short,
+    passages: z.tuple([
+      z.strictObject({ id, quote: z.string().trim().min(1).max(240) }),
+      z.strictObject({ id, quote: z.string().trim().min(1).max(240) }),
+    ]),
+  }),
+  z.strictObject({ type: z.literal('story-update') }),
   z.strictObject({ type: z.literal('open-access-example') }),
   z.strictObject({ type: z.literal('receive-example-ticket') }),
   z.strictObject({
@@ -532,6 +596,33 @@ export function applyAction(
   at = new Date().toISOString(),
 ) {
   const action = actionSchema.parse(raw)
+  if (action.type === 'create-story' || action.type === 'open-story') {
+    const example =
+      action.type === 'open-story' ? storyFor(action.id) : undefined
+    if (action.type === 'open-story' && !example)
+      throw Error('Unknown example.')
+    const next =
+      action.type === 'create-story'
+        ? makeStory('CASE-' + action.id, action.question, action.sources, at)
+        : makeStory(example!.id, example!.question, example!.sources, at, true)
+    const existing = s.cases.find((v) => v.id === next.id)
+    if (existing) {
+      if (
+        action.type === 'open-story' ||
+        (existing.question === next.question &&
+          next.records.every(
+            (r, i) =>
+              r.text === existing.records[i]?.text &&
+              r.source === existing.records[i]?.source,
+          ))
+      )
+        return
+      throw Error('This case ID already contains different evidence.')
+    }
+    s.cases.unshift(next)
+    s.generation++
+    return
+  }
   if (
     action.type === 'open-access-example' ||
     action.type === 'import-access'
@@ -606,6 +697,72 @@ export function applyAction(
     throw Error('Case changed. Reopen its current evidence before continuing.')
   let event = ''
   switch (action.type) {
+    case 'pin-passages': {
+      if (
+        !c.question ||
+        action.passages[0].id === action.passages[1].id ||
+        !action.passages.every((p) =>
+          c.records.some(
+            (r) =>
+              r.id === p.id &&
+              r.kind === 'source_excerpt' &&
+              r.text.includes(p.quote),
+          ),
+        )
+      )
+        throw Error(
+          'Choose an exact excerpt from each of two different sources.',
+        )
+      const pins = c.records.filter((r) => r.kind === 'comparison_note')
+      if (
+        pins.some(
+          (r) =>
+            r.source === action.label &&
+            JSON.stringify(r.passages) === JSON.stringify(action.passages),
+        )
+      )
+        return
+      if (pins.length >= 16)
+        throw Error('This case already has 16 pinned comparisons.')
+      c.revision++
+      c.records.push({
+        id: c.id + '-P' + c.revision,
+        kind: 'comparison_note',
+        source: action.label,
+        passages: action.passages,
+        text: action.passages.map((p) => p.id + ' · ' + p.quote).join('\n'),
+        time: null,
+        ingested: at,
+        classification: 'Local only',
+      })
+      event = 'Pinned two source passages for ' + action.label
+      break
+    }
+    case 'add-source':
+    case 'story-update': {
+      if (!c.question) throw Error('Open a source review first.')
+      const example =
+        action.type === 'story-update' && c.origin === 'sample'
+          ? storyFor(c.id)
+          : undefined
+      if (action.type === 'story-update' && !example)
+        throw Error('This example update is unavailable.')
+      const source =
+        action.type === 'add-source' ? action.source : example!.update
+      const sources = storySources(c)
+      if (
+        sources.some((r) => r.source === source.name && r.text === source.text)
+      )
+        return
+      if (sources.length >= 16)
+        throw Error(
+          'This case already contains 16 sources. Start a new case for more evidence.',
+        )
+      c.records.push(sourceRecord(c.id, sources.length + 1, source, at))
+      c.revision++
+      event = 'Added ' + source.name + ' and reopened the evidence review'
+      break
+    }
     case 'receive-example-ticket': {
       if (c.id !== accessDemoId || c.origin !== 'sample' || !c.access)
         throw Error(

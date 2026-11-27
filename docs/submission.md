@@ -1,36 +1,34 @@
 # TigerRelay submission draft
 
-**Draft for owner review.** The current entry leads with AWS access review. The earlier 2:48 deployment film is archived. The outline below describes the revised demonstration.
+**Draft for owner review.** The current entry leads with everyday source comparison. The earlier 2:48 deployment film is archived. The outline below describes the revised demonstration.
 
 **Target:** #BuildHybridAI 2026, Web / Chrome. Submit by **1 December 2026 at 03:30 IST** (30 November at 14:00 PST / 22:00 UTC). Judging runs 10–16 December Pacific time. The rules first check eligibility and viability, then score each of four equally weighted criteria from 1 to 5. Ties use the criteria in listed order. Finish the recording and publish the exact judged revision before the deadline. [Official rules, sections 4, 6–8](https://firebasehybridaihackathon.devpost.com/rules)
 
 ## Description for Devpost
 
-A platform engineer sees that a policy was attached to a production role. Someone points to an approved ticket. Before closing the review, the engineer needs to know what the ticket actually covered and whether approval existed at the time. TigerRelay compares the AWS CloudTrail event with the supplied ticket, keeps the private explanation on the device and preserves what the engineer knew at each decision.
+The client approved a ₹999 workshop. The flyer going live says ₹1,499. People face the same problem with refund receipts, family messages and handover notes. The facts they need are spread across different sources and the private context can change the answer.
 
-The judge case is explicitly synthetic. Engineers can also import their own authorized CloudTrail logs and tickets into the same comparison. Firebase AI Logic lets the device interpret private context. A reviewer may authorize a separate cloud interpretation of a fixed synthetic event. Each model result identifies its source and cites the evidence it received. Field comparison and human review work independently of model availability.
+TigerRelay lets someone ask a question in their own words, bring text, PDFs or screenshots, compare the original wording and save a decision with its sources. The file readers run on the device. Firebase AI Logic can interpret private evidence locally. On the synthetic examples, a separately consented cloud reading sees only a fixed public-facing excerpt. Both routes expose their cited sources. New evidence reopens the human review.
 
 ## Testing instructions for the entry form
 
-1. Open the [access investigation](https://tigerrelay.web.app/#/investigate/AR-1842) in desktop Chrome. Choose **Open synthetic investigation**. Each browser profile has its own workspace. No login is required.
-2. Select **Differences only**. Compare the production role with the staging role. Open each source. Switch to **Cloud-visible evidence** to inspect the scope of the prospective cloud request.
-3. Choose **Inspect AI evidence**. On a prepared Chrome profile, select **Prepare device model** and **Interpret locally**. Where unpaid Gemini is available, preview the exact synthetic request and approve one cloud review. Inspect both interpretations and their citations.
-4. Select **Prepare a decision → Draft request from evidence**, edit the request and save. Choose **Receive the follow-up ticket (synthetic)**. The corrected ticket names production, but it was approved ten minutes after access was granted. Inspect **Activity** to see the earlier decision.
-5. The home screen also supports real AWS log and ticket files via **Compare my files**. The form links a ticket template. For a live source check without private customer data, open the supporting Firebase Hosting case and capture the public response.
+1. Open [the campaign example](https://tigerrelay.web.app/#/investigate/ST-OFFER) in desktop Chrome and choose **Open example**. A fresh judge can try it without credentials. Compare the client approval with the flyer.
+2. Choose **Inspect AI evidence**. On a prepared Chrome profile, prepare the device model and interpret locally. In an eligible region, preview and approve the synthetic flyer for a separate cloud reading. Inspect both sets of citations.
+3. Record a next step, draft a question, and save the decision. Reveal the corrected flyer. Compare it to the original approval and inspect the prior revision under **Activity**.
+4. Choose **Start with my evidence** from the overview. Enter any question and add your own text, text PDF or screenshot. Review and edit the extracted words. For a nonnumeric detail, use **Compare specific wording** to pin two exact passages. Add another source later to reopen review. Personal uploads stay on the device.
+5. Family plans and customer support are alternative synthetic examples. The AWS access case and first-party deployment check are additional specialist workflows.
 
 ## Judging and recording plan
 
-The viability screen comes first. The four judging criteria carry equal weight. Judges may evaluate the submitted materials without opening the app. Aim for 2:40 with English narration, captions and the actual model output from the recording session. [Official judging rules](https://firebasehybridaihackathon.devpost.com/rules)
+The four judging criteria have equal weight. Aim for 2:40 with English narration and captions. The earlier 2:48 film covers an archived deployment workflow. [Official rules](https://firebasehybridaihackathon.devpost.com/rules)
 
-| Time | What the viewer sees | Judging criterion |
+| Time | Footage | Criterion |
 | --- | --- | --- |
-| 0:00–0:25 | A production grant and the approved staging ticket. Introduce the engineer who must decide if the change was covered. | Potential impact |
-| 0:25–0:55 | Compare the role, account, policy and time. Click through to the two sources. | Design |
-| 0:55–1:45 | Read the private maintenance note on device. Show a genuine cited interpretation, the exact outgoing synthetic event and what the cloud can infer from it. | Technological implementation and quality of the idea |
-| 1:45–2:25 | Draft the evidence request and receive the second ticket. Reveal its timestamp. Reopen the decision history. | Design and technological implementation |
-| 2:25–2:40 | Show where a team brings its own authorized files. Close on what evidence is still needed to clear the grant. | Potential impact |
-
-The archived deployment film demonstrates a different workflow. Customer demand, time saved and independent user success rates are unmeasured. [Release evidence](../STATUS.md)
+| 0:00–0:25 | A campaign manager is about to publish. The received approval says ₹999 and the scheduled flyer says ₹1,499. | Impact |
+| 0:25–0:55 | Bring an actual screenshot or PDF to the running app. Review the readback and click through to the original wording. | Design |
+| 0:55–1:40 | Run the device on the example. Preview the exact synthetic cloud excerpt, run the cloud model, then inspect the two actual conclusions and citations. | Implementation and idea |
+| 1:40–2:15 | Save the evidence request. Reveal the correction, follow the new comparison and revisit the old decision. | Design and implementation |
+| 2:15–2:40 | Open a different, unrehearsed question in the same app. Show where the human decides. Report independent user results only when measured. | Impact |
 
 ## Owner’s release fields
 

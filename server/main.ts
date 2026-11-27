@@ -24,6 +24,7 @@ const timer = setInterval(collector.collect, 1500)
 const mime: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'application/javascript',
+  '.mjs': 'application/javascript',
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
@@ -67,7 +68,8 @@ const app = createServer(async (req, res) => {
       const pieces: Buffer[] = []
       for await (const chunk of req) {
         size += chunk.length
-        if (size > 65536) return json(413, { error: 'Request exceeds 64 KB.' })
+        if (size > 131072)
+          return json(413, { error: 'Request exceeds 128 KB.' })
         pieces.push(chunk)
       }
       const data = JSON.parse(Buffer.concat(pieces).toString())

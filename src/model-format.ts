@@ -1,5 +1,6 @@
 import type { GenerationConfig } from 'firebase/ai'
 export const modelCategories = [
+  'consistent',
   'planned',
   'not_expected',
   'ambiguous',

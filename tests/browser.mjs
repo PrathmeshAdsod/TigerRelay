@@ -123,6 +123,7 @@ try {
   await page.getByRole('heading', { name: 'Investigation workspace' }).waitFor()
   await audit('home')
   await shot('landing')
+  await page.getByText('Technical investigations', { exact: true }).click()
   await page.getByRole('link', { name: 'Inspect live case' }).click()
   await page
     .getByRole('heading', { name: 'Regional AI cache policy' })
@@ -366,7 +367,8 @@ try {
   assert.equal(foreign.status, 403)
   pass('Installed API enforces its origin and per-process access boundary')
   await goto(portable, '')
-  await button('Investigate example').click()
+  await page.getByText('Technical investigations', { exact: true }).click()
+  await button('Open AWS example').click()
   const comparison = page.getByRole('region', { name: 'Approval comparison' })
   await comparison.getByRole('heading', { name: 'Scope mismatch' }).waitFor()
   await shot('access-review')
@@ -389,7 +391,8 @@ try {
   await page.setViewportSize({ width: 320, height: 800 })
   await noOverflow('Access comparison at 320')
   await goto(portable, '')
-  await button('Compare my files').click()
+  await page.getByText('Technical investigations', { exact: true }).click()
+  await button('Compare AWS files').click()
   const attach = {
     eventID: 'bb1e1a91-a6b4-4ea3-89ca-ed96ca31e9ae',
     eventSource: 'iam.amazonaws.com',
@@ -438,6 +441,109 @@ try {
     .waitFor()
   pass(
     'Access mismatch, late approval, private file import and new ticket persisted; no cloud control for real records',
+  )
+  await page.setViewportSize({ width: 1440, height: 980 })
+  for (const [audience, expected] of [
+    ['Creative work', '₹1,499'],
+    ['Family plans', '5:30 PM'],
+    ['Customer support', '$40.00'],
+  ]) {
+    await goto(portable, '')
+    await button(audience).click()
+    await button('Open example').click()
+    const board = page.getByRole('region', { name: 'Source comparison' })
+    await board.getByText('Different values', { exact: true }).waitFor()
+    assert((await board.innerText()).includes(expected))
+    await button('Record next step').click()
+    await button('Draft a question from these sources').click()
+    assert((await page.getByLabel('Rationale').inputValue()).includes(expected))
+    await button('Save decision').click()
+    await button('Reveal follow-up source').click()
+    await board.getByText('Same values', { exact: true }).first().waitFor()
+    assert.equal(
+      await board.getByText('Different values', { exact: true }).count(),
+      0,
+    )
+  }
+  pass(
+    'Three different audiences reviewed, requested evidence and compared a later source',
+  )
+  await goto(portable, '')
+  await button('Start with my evidence').click()
+  await page
+    .getByLabel('What do you need to find out?')
+    .fill('Which delivery fee did we agree?')
+  const mediaPage = await browser.newPage({
+    viewport: { width: 850, height: 130 },
+  })
+  await mediaPage.setContent(
+    '<p style="font:32px Arial">Written quote. Delivery fee is $17.</p>',
+  )
+  const pdf = await mediaPage.pdf()
+  await mediaPage.setContent(
+    '<p style="font:36px Arial">Receipt: delivery fee is $29.</p>',
+  )
+  const png = await mediaPage.screenshot()
+  await mediaPage.close()
+  await page.getByLabel('Read source 1 file').setInputFiles({
+    name: 'quote.pdf',
+    mimeType: 'application/pdf',
+    buffer: pdf,
+  })
+  await page
+    .getByRole('status')
+    .filter({ hasText: 'Extracted embedded text' })
+    .waitFor({ timeout: 45000 })
+  assert(
+    (await page.getByLabel('Source 1 excerpt').inputValue()).includes('$17'),
+  )
+  await button('Add another source').click()
+  await page
+    .getByLabel('Read source 2 file')
+    .setInputFiles({ name: 'receipt.png', mimeType: 'image/png', buffer: png })
+  await page
+    .getByRole('status')
+    .filter({ hasText: 'Read with English OCR' })
+    .waitFor({ timeout: 90000 })
+  assert(
+    (await page.getByLabel('Source 2 excerpt').inputValue()).includes('$29'),
+  )
+  await button('Open my case').click()
+  const privateBoard = page.getByRole('region', { name: 'Source comparison' })
+  await privateBoard.getByText('Different values', { exact: true }).waitFor()
+  await page.getByText('Compare specific wording', { exact: true }).click()
+  await page.getByLabel('Detail to track').fill('Delivery terms')
+  await page.getByLabel('Passage from quote.pdf').fill('Delivery fee')
+  await page.getByLabel('Passage from receipt.png').fill('delivery fee')
+  await button('Pin both passages').click()
+  await privateBoard.getByRole('heading', { name: 'Delivery terms' }).waitFor()
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await shot('source-review')
+  await audit('general source comparison')
+  await button('Inspect AI evidence').click()
+  assert.equal(await button('Continue with cloud review').count(), 0)
+  await button('Close dialog').click()
+  await page.setViewportSize({ width: 320, height: 800 })
+  await noOverflow('Private source review at 320px')
+  await ctx.setOffline(true)
+  await page.reload()
+  await privateBoard.getByText('Different values', { exact: true }).waitFor()
+  await button('Add evidence').click()
+  await page.getByLabel('Read source 1 file').setInputFiles({
+    name: 'follow-up.png',
+    mimeType: 'image/png',
+    buffer: png,
+  })
+  await page
+    .getByRole('status')
+    .filter({ hasText: 'Read with English OCR' })
+    .waitFor({ timeout: 90000 })
+  await page.getByLabel('Source 1 excerpt').fill('Final delivery fee is $17.')
+  await button('Save source').click()
+  await privateBoard.getByText('Same values', { exact: true }).waitFor()
+  await ctx.setOffline(false)
+  pass(
+    'Fresh PDF and screenshot read locally, corrected text accepted offline, persisted case, no real-data cloud route',
   )
   assert.deepEqual(errors, [])
   assert.deepEqual(outside, [])

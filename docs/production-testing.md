@@ -27,21 +27,21 @@ The repository’s **Actions → Release check → Run workflow** can repeat the
 
 ## 2. Rehearse the judge’s path
 
-Open the [AWS access investigation](https://tigerrelay.web.app/#/investigate/AR-1842) in a fresh desktop Chrome profile. No sign-in is required.
+Open the [campaign example](https://tigerrelay.web.app/#/investigate/ST-OFFER) in a fresh desktop Chrome profile. No credentials are required.
 
-1. Open the synthetic example. Compare the production role with its staging ticket. Check the cloud-visible view, then return to the local comparison.
-2. Open **Inspect AI evidence**. Run the device model on a prepared profile. Preview the cloud request and verify that only AR-1842-E01 is included. Approve once if eligible.
-3. Draft a request, save a decision and receive the synthetic follow-up. It names the correct role but its approval window begins ten minutes after the grant. Verify that the new evidence reopens review.
-4. Use **Compare my files** with a permitted AWS log and ticket to exercise the local import. Separately exercise the supporting DEP-001 case: capture a live response, save a decision, check while offline, reconnect and take a new reading.
+1. Compare the original client message with the flyer proof. Inspect the device and cloud evidence and follow the citations on supported hardware.
+2. Draft the next question, record it, then reveal the corrected proof. Verify that the original decision remains in Activity.
+3. Create a new private case from a previously unseen PDF and screenshot. Confirm the readback, compare the wording and pin two exact passages. Check that private cases have no cloud generation control.
+4. Exercise the separate AWS scope mismatch and late ticket under **Technical investigations**. The first-party deployment case supports independent reads, including offline failure and recovery.
 
 ## 3. Qualify live Firebase on the recording device
 
-The [public Spark deployment](https://tigerrelay.web.app/) is active. Repeat the signed-out offline workflow with `npm run test:production`. Add `-- --cloud` to send the consented synthetic event from AR-1842 to the cloud once, compare the whole generation body to the UI preview, and verify the attestation header and SDK provenance. The test reports timing without writing prompts or tokens to disk. For recording-device checks use the [Firebase and Chrome protocol](verification.md) and the measured outcomes in [STATUS](../STATUS.md).
+The [public Spark deployment](https://tigerrelay.web.app/) is active. Repeat the signed-out offline workflow with `npm run test:production`. Add `-- --cloud` to send the consented synthetic flyer from ST-OFFER to the cloud once, compare the whole generation body to the UI preview, and verify the attestation header and SDK provenance. The test reports timing without writing prompts or tokens to disk. For recording-device checks use the [Firebase and Chrome protocol](verification.md) and the measured outcomes in [STATUS](../STATUS.md).
 
 | Test | Evidence required to pass |
 | --- | --- |
-| Prepared device | Record Chrome version and actual model readiness. Run **Prepare device model** and **Interpret locally** on AR-1842. Capture genuine SDK `on_device` provenance and inspect each citation against the evidence the model received. Preserve the uncertainty stated in each result. |
-| Attested cloud | On AR-1842, preview the selected records and deliberately approve. Compare the generation body with that preview and confirm exclusion of the private test note. Record genuine `in_cloud` provenance, elapsed time and evidence that the registered origin’s request was attested under enforcement. Confirm anonymous sign-in if the project requires it. |
+| Prepared device | Record Chrome version and actual model readiness. Run **Prepare device model** and **Interpret locally** on ST-OFFER. Capture genuine SDK `on_device` provenance and inspect each citation against the evidence the model received. Preserve the uncertainty stated in each result. |
+| Attested cloud | On ST-OFFER, preview the selected records and deliberately approve. Compare the generation body with that preview and confirm exclusion of the private test note. Record genuine `in_cloud` provenance, elapsed time and evidence that the registered origin’s request was attested under enforcement. Confirm anonymous sign-in if the project requires it. |
 | Independent review | Check that saving an interpretation leaves the outcome unchecked. Record a human decision. A fresh production read verifies only the observed regional cache policy. The unavailable-source case must still show an unresolved outcome. |
 | Offline model | Prepare the shell and model online. Take the browser offline, reload, then run a fresh local interpretation on a case/input with no existing result. Record the returned source. Restore network and check that no cloud generation is replayed automatically. |
 | Result quality | Review each cited ID and the text it supports. Count attempted, successful, failed, skipped and abstained cases for each mode. Report latency and quality only for the inputs actually evaluated. [Scoring protocol](evaluation.md) |

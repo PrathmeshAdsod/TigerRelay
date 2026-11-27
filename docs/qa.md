@@ -4,7 +4,7 @@ Local production build, 27 November 2026. The recording target is the web applic
 
 | Step | Observed behavior | Capture |
 | --- | --- | --- |
-| 1. Open the workspace | A fresh workspace offers the AWS approval investigation and private file import. The supporting deployment case is also available. **Capture live response** reads the production endpoint. | [Desktop overview](screenshots/landing.png) · [Mobile overview](screenshots/overview-mobile.png) |
+| 1. Open the workspace | A fresh workspace offers freeform questions, private file intake and three examples. Technical investigations are available separately. The supporting deployment case is also available. **Capture live response** reads the production endpoint. | [Desktop overview](screenshots/landing.png) · [Mobile overview](screenshots/overview-mobile.png) |
 | 2. Inspect the evidence | The horizontal sequence becomes a vertical list on small screens. Arrow keys change the selected source record. Finding citations take the reader to the original excerpt. The private note has no invented source timestamp. | [Production case](screenshots/release-case.png) · [Practice investigation](screenshots/investigation.png) |
 | 3. Review the relay | Checkboxes limit the catalog records. The human-readable field summary accompanies the full outgoing JSON. Unconfigured cloud and device actions show their availability. Escape closes the native dialog. | [Relay inspection](screenshots/relay.png) |
 | 4. Continue from another session | A response accepted from a second browser profile becomes a private case record. The evidence revision advances. After going offline, the prepared shell reloads and a local annotation persists. | [Mobile case after handoff](screenshots/mobile.png) |
@@ -15,6 +15,10 @@ Local production build, 27 November 2026. The recording target is the web applic
 - The initial full request preview scrolled without an accessible focus target. The JSON region now accepts keyboard focus. The drawer also shows the included fields without requiring the operator to read transport JSON.
 - Long generated record IDs squeezed the case timeline into broken words on mobile. Revision-scoped annotation IDs, a bounded metadata column and a separate full-ID detail view keep labels readable.
 - The mobile menu takes keyboard focus, keeps navigation inside the open menu and supports Escape. On desktop the left rail stays visible as the content scrolls.
+
+## Everyday source comparison
+
+Fresh Chrome tests exercised the price, pickup and refund examples through review and follow-up. The suite created independent PDF and PNG inputs, extracted both locally, compared amounts and pinned two exact phrases. After disconnecting, Chrome reopened the saved case, ran the prepared English OCR reader again and accepted an edited excerpt. The source board passed the selected axe checks and the 320-pixel overflow check. The credential-free run observed zero off-origin requests. [Private source comparison](screenshots/source-review.png)
 
 ## AWS access investigation
 

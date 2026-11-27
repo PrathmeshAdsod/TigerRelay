@@ -2,6 +2,8 @@
 
 On 27 November 2026 the deterministic evidence checks matched both expected fields for all 48 supplied synthetic cases. Thirty-seven cases lacked a matching approval. Only three contained a current matching read of the expected review-record condition. These are fixtures with known labels. The run measures conformance to the record rules on those fixtures.
 
+A separate live Chrome check used an original question about dinner menus. The tester supplied a print order specifying matte and a proof specifying glossy. The on-device model reported the conflicting finishes and linked the two source passages. This single synthetic trial exercised an open-ended comparison with no amounts, dates or times.
+
 ## Reproduce the run
 
 From the repository root, use Node 24.13.0 or the pinned project runtime.
@@ -24,6 +26,10 @@ The runner computes results from the inputs in `src/data/cases.json`, then reads
 The test observed zero false matching approvals and zero false verified conditions against the answer key. It also passed 12 independently authored controls. These include an unrelated entity, a record reused as its own independent check, a missing read value, a stale source and an unexpected verification condition. The command exited with code 0.
 
 A fixture's recorded read describes its synthetic snapshot. An operator who records a new decision still needs a new check. For example, TR-043 retains a matching approval record while verification is unavailable. In TR-038 the review record had the expected value even though no matching approval was supplied.
+
+## Everyday source comparison
+
+The creative, household and customer-service examples each used the same code path to compare two sources, request clarification and receive a follow-up. On the creative example the published device route reported conflicting prices, cited both source IDs and identified ₹999 and ₹1,499 correctly. The cloud saw the question and fixed flyer excerpt, cited only ST-OFFER-S2 and returned insufficient. The local file regression generated a fresh quote PDF and receipt PNG and exercised the real readers on different values. These checks establish the demonstrated behavior on their inputs. They do not measure business demand or population-level accuracy.
 
 ## AWS access case on the public release
 

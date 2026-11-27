@@ -43,6 +43,7 @@ try {
   }
   await open('')
   await page.getByRole('heading', { name: 'Investigation workspace' }).waitFor()
+  await page.getByText('Technical investigations', { exact: true }).click()
   await page.getByRole('link', { name: 'Inspect live case' }).click()
   await page
     .getByRole('heading', { name: 'Regional AI cache policy' })
@@ -65,61 +66,14 @@ try {
   assert.equal(await button('Continue with cloud review').count(), 0)
   await button('Close dialog').click()
   await open('')
-  await button('Investigate example').click()
+  await page.getByText('Technical investigations', { exact: true }).click()
+  await button('Open AWS example').click()
   await page.getByRole('heading', { name: 'Scope mismatch' }).first().waitFor()
   await button('Cloud-visible evidence').click()
   await page
     .getByRole('heading', { name: 'Can this record establish approval?' })
     .waitFor()
   await button('Full local case').click()
-  if (liveCloud) {
-    await button('Inspect relay').click()
-    await dialog.locator('summary').click()
-    const approved = JSON.parse(await dialog.locator('pre').innerText())
-    for (const excluded of [
-      'CHG-1842',
-      'billing-export-stage',
-      'maintenance window',
-      'AR-1842-N00',
-    ])
-      assert(!JSON.stringify(approved).includes(excluded))
-    assert(JSON.stringify(approved).includes('AR-1842-E01'))
-    assert.equal(generations.length, 0)
-    await page.getByLabel('I approve this exact synthetic request.').check()
-    const started = Date.now()
-    await button('Continue with cloud review').click()
-    await text('Validated interpretation saved to the case file.').waitFor({
-      timeout: 75000,
-    })
-    const elapsed = Date.now() - started
-    assert.equal(generations.length, 1)
-    assert.deepEqual(generations[0].postDataJSON(), approved)
-    assert(await generations[0].headerValue('x-firebase-appcheck'))
-    await button('Close dialog').click()
-    const displayed = page.locator('section.section').filter({
-      has: text('cloud interpretation · SDK source in_cloud · v1'),
-    })
-    await displayed
-      .getByRole('button', { name: 'AR-1842-E01', exact: true })
-      .waitFor()
-    assert.equal(
-      await page.locator('.decision .pill').innerText(),
-      'Not checked',
-    )
-    console.log(
-      'Synthetic cloud interpretation: ' +
-        (await displayed.innerText())
-          .split('\n')
-          .slice(0, 7)
-          .join(' ')
-          .slice(0, 650),
-    )
-    console.log(
-      'PASS AR-1842: one attested synthetic generation matched the approved body; SDK in_cloud; E01 cited. Click to saved result: ' +
-        elapsed +
-        ' ms.',
-    )
-  }
   await button('Prepare a decision').click()
   await button('Draft request from evidence').click()
   assert.match(
@@ -135,6 +89,121 @@ try {
   await text('Evidence v2').waitFor()
   console.log(
     'PASS scope mismatch, cited human request, later ticket and reopened decision.',
+  )
+  await open('investigate/ST-OFFER')
+  await button('Open example').click()
+  const board = page.getByRole('region', { name: 'Source comparison' })
+  await board.getByText('Different values', { exact: true }).waitFor()
+  if (liveCloud) {
+    await button('Inspect relay').click()
+    await dialog.locator('summary').click()
+    const approved = JSON.parse(await dialog.locator('pre').innerText())
+    for (const excluded of [
+      'Client approval',
+      '₹999',
+      'Revised flyer proof',
+      'ST-OFFER-S1',
+    ])
+      assert(!JSON.stringify(approved).includes(excluded))
+    assert(JSON.stringify(approved).includes('ST-OFFER-S2'))
+    assert.equal(generations.length, 0)
+    await page.getByLabel('I approve this exact synthetic request.').check()
+    const started = Date.now()
+    await button('Continue with cloud review').click()
+    const feedback = dialog.locator('.feedback')
+    await feedback
+      .filter({ hasText: /^(?!Waiting for the cloud response).+/ })
+      .waitFor({ timeout: 75000 })
+    assert.equal(
+      await feedback.innerText(),
+      'Validated interpretation saved to the case file.',
+    )
+    const elapsed = Date.now() - started
+    assert.equal(generations.length, 1)
+    assert.deepEqual(generations[0].postDataJSON(), approved)
+    assert(await generations[0].headerValue('x-firebase-appcheck'))
+    await button('Close dialog').click()
+    const displayed = page.locator('section.section').filter({
+      has: text('cloud interpretation · SDK source in_cloud · v1'),
+    })
+    await displayed
+      .getByRole('button', { name: 'ST-OFFER-S2', exact: true })
+      .waitFor()
+    assert.equal(
+      await page.locator('.decision .pill').innerText(),
+      'Not checked',
+    )
+    console.log(
+      'Synthetic cloud interpretation: ' +
+        (await displayed.innerText())
+          .split('\n')
+          .slice(0, 7)
+          .join(' ')
+          .slice(0, 650),
+    )
+    console.log(
+      'PASS ST-OFFER: one attested synthetic generation matched the approved body; SDK in_cloud; E01 cited. Click to saved result: ' +
+        elapsed +
+        ' ms.',
+    )
+  }
+  await button('Record next step').click()
+  await button('Draft a question from these sources').click()
+  assert((await page.getByLabel('Rationale').inputValue()).includes('₹1,499'))
+  await button('Save decision').click()
+  await button('Reveal follow-up source').click()
+  await board.getByText('Same values', { exact: true }).first().waitFor()
+  await open('')
+  await button('Start with my evidence').click()
+  await page
+    .getByLabel('What do you need to find out?')
+    .fill('Which entrance should visitors use?')
+  const assetPage = await browser.newPage({
+    viewport: { width: 850, height: 140 },
+  })
+  await assetPage.setContent(
+    '<p style="font:34px Arial">Meet at the east entrance.</p>',
+  )
+  const pdf = await assetPage.pdf()
+  await assetPage.setContent(
+    '<p style="font:34px Arial">Meet at the west entrance.</p>',
+  )
+  const png = await assetPage.screenshot()
+  await assetPage.close()
+  await page.getByLabel('Read source 1 file').setInputFiles({
+    name: 'notice.pdf',
+    mimeType: 'application/pdf',
+    buffer: pdf,
+  })
+  await page
+    .getByRole('status')
+    .filter({ hasText: 'Extracted embedded text' })
+    .waitFor({ timeout: 45000 })
+  await button('Add another source').click()
+  await page
+    .getByLabel('Read source 2 file')
+    .setInputFiles({ name: 'sign.png', mimeType: 'image/png', buffer: png })
+  await page
+    .getByRole('status')
+    .filter({ hasText: 'Read with English OCR' })
+    .waitFor({ timeout: 90000 })
+  assert(
+    (await page.getByLabel('Source 2 excerpt').inputValue()).includes(
+      'west entrance',
+    ),
+  )
+  await button('Open my case').click()
+  await page.getByText('Compare specific wording', { exact: true }).click()
+  await page.getByLabel('Detail to track').fill('Meeting entrance')
+  await page.getByLabel('Passage from notice.pdf').fill('east entrance')
+  await page.getByLabel('Passage from sign.png').fill('west entrance')
+  await button('Pin both passages').click()
+  await board.getByRole('heading', { name: 'Meeting entrance' }).waitFor()
+  await button('Inspect AI evidence').click()
+  assert.equal(await button('Continue with cloud review').count(), 0)
+  await button('Close dialog').click()
+  console.log(
+    'PASS production PDF and screenshot OCR on previously unseen wording, exact quoted passages, local-only route.',
   )
   await open('settings')
   await text('Offline shell ready').waitFor()

@@ -13,6 +13,7 @@ import '@fontsource-variable/dm-sans/wght.css'
 import './styles.css'
 import './workspace.css'
 import './overview.css'
+import './stories.css'
 import type { Workspace, Case, Action } from './domain.ts'
 import { currentReview, samples } from './domain.ts'
 import { hostingId } from './hosting-evidence.ts'
@@ -22,6 +23,8 @@ import { Brand, Guide, Modal, navigation } from './ui.tsx'
 import Overview from './Overview.tsx'
 import { AccessImport } from './AccessReview.tsx'
 import { accessDemoId } from './access-review.ts'
+import { StoryForm } from './StoryReview.tsx'
+import { storyFor } from './stories.ts'
 import Investigation from './Investigation.tsx'
 import type { Sheet } from './Investigation.tsx'
 import {
@@ -46,6 +49,7 @@ function App() {
     [selected, setSelected] = useState(''),
     [sheet, setSheet] = useState<Sheet>(null),
     [overlayCase, setOverlayCase] = useState<Case | undefined>(),
+    [reviewSources, setReviewSources] = useState<string[]>(),
     [message, setMessage] = useState(''),
     [busy, setBusy] = useState(false),
     [menu, setMenu] = useState(false),
@@ -159,7 +163,8 @@ function App() {
           : (navigation.find((n) => n.id === route)?.label ?? 'Workspace')) +
       ' · TigerRelay'
   }, [route, routeId, c?.id, c?.title])
-  function open(which: Sheet) {
+  function open(which: Sheet, pair?: string[]) {
+    setReviewSources(pair)
     setMessage('')
     setOverlayCase(c)
     setSheet(which)
@@ -212,6 +217,8 @@ function App() {
   }
   const activeNav = navigation.find((n) => n.id === route)
   const sheetTitle: Record<Exclude<Sheet, null>, string> = {
+    'new-story': 'Start a private case',
+    'story-source': 'Add evidence to this case',
     'access-import': 'Compare access records',
     'access-ticket': 'Compare another ticket',
     guide: 'Installation guide',
@@ -343,13 +350,11 @@ function App() {
               {route === 'home' && (
                 <button
                   className="button primary import-top"
-                  aria-label="Import observation"
-                  onClick={() => open('import')}
+                  aria-label="New case"
+                  onClick={() => open('new-story')}
                 >
                   <Plus size={16} />
-                  <span>
-                    Import<span className="import-object"> observation</span>
-                  </span>
+                  <span>New case</span>
                 </button>
               )}
             </div>
@@ -377,6 +382,16 @@ function App() {
             ) : route === 'home' ? (
               <Overview
                 workspace={workspace}
+                newCase={() => open('new-story')}
+                openStory={async (id) => {
+                  if (
+                    await run({
+                      kind: 'action',
+                      action: { type: 'open-story', id },
+                    })
+                  )
+                    location.hash = '/investigate/' + id
+                }}
                 openFiles={() => open('access-import')}
                 openExample={async () => {
                   if (
@@ -412,7 +427,15 @@ function App() {
                 />
               ) : (
                 <div className="empty">
-                  {routeId === accessDemoId ? (
+                  {routeId && storyFor(routeId) ? (
+                    <>
+                      <h1>{storyFor(routeId)!.question}</h1>
+                      <p>
+                        Open the synthetic example in this browser to compare
+                        the sources.
+                      </p>
+                    </>
+                  ) : routeId === accessDemoId ? (
                     <>
                       <h1>Was this production access approved?</h1>
                       <p>
@@ -424,7 +447,19 @@ function App() {
                   ) : (
                     <h2>Case unavailable</h2>
                   )}
-                  {routeId === accessDemoId ? (
+                  {routeId && storyFor(routeId) ? (
+                    <button
+                      className="button primary"
+                      onClick={() =>
+                        run({
+                          kind: 'action',
+                          action: { type: 'open-story', id: routeId },
+                        })
+                      }
+                    >
+                      Open example
+                    </button>
+                  ) : routeId === accessDemoId ? (
                     <button
                       className="button primary"
                       onClick={() =>
@@ -518,7 +553,16 @@ function App() {
               {message}
             </div>
           )}
-          {sheet === 'access-import' || sheet === 'access-ticket' ? (
+          {sheet === 'new-story' || sheet === 'story-source' ? (
+            <StoryForm
+              save={act}
+              existing={sheet === 'story-source' ? overlayCase : undefined}
+              done={(id) => {
+                close()
+                location.hash = '/investigate/' + id
+              }}
+            />
+          ) : sheet === 'access-import' || sheet === 'access-ticket' ? (
             <AccessImport
               save={act}
               event={
@@ -578,7 +622,12 @@ function App() {
             </>
           ) : overlayCase ? (
             sheet === 'review' ? (
-              <ReviewForm c={overlayCase} act={act} done={close} />
+              <ReviewForm
+                c={overlayCase}
+                act={act}
+                done={close}
+                pair={reviewSources}
+              />
             ) : sheet === 'annotate' ? (
               <Annotation c={overlayCase} act={act} done={close} />
             ) : sheet === 'relay' ? (

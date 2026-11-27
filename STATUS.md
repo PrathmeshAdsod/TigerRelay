@@ -2,7 +2,19 @@
 
 **27 November 2026 · Web / Chrome.** [TigerRelay is live on Firebase Hosting](https://tigerrelay.web.app/). Project `tigerrelay` runs on Spark with billing disabled and optional AI monitoring off. Firebase Console showed the web application registered with App Check enforced for AI Logic.
 
-## AWS access review
+## Everyday source review
+
+The [live workspace](https://tigerrelay.web.app/) accepts a question in the user’s own words, pasted messages, plain-text files, embedded text in PDFs and English screenshot OCR. The file readers run locally. Personal sources stay on the device. An author can track literal amounts and times, pin a pair of exact passages for any subject and revisit a decision after more evidence arrives.
+
+The production build, 26 Node tests, 15 local Chrome workflow groups, isolated Firebase tests and the 48-case fixture benchmark with 12 additional controls passed. Chrome read a newly produced PDF and screenshot, compared their $17 and $29 delivery fees, and ran the prepared image reader again while disconnected. The everyday source board passed the selected automated accessibility checks and a 320-pixel viewport check.
+
+On the published [campaign example](https://tigerrelay.web.app/#/investigate/ST-OFFER), the prepared device returned **conflicting** and linked both the ₹999 client approval and ₹1,499 flyer. The cloud returned **insufficient**, cited the synthetic flyer and stated that the price in that flyer could not establish readiness to publish. Both calls ran through Firebase AI Logic on the same case revision. This is one observed example. Independent usability, willingness to pay and time savings remain unmeasured.
+
+A disposable signed-out Chrome profile on the production origin created an unrelated venue question from a new PDF and a new PNG, read both on the device, and linked “east entrance” and “west entrance” to the two originals. The private case exposed no cloud action. The same signed-out test passed offline persistence, fresh first-party reads after reloading, and reconnect without replay. The optional automated cloud check timed out once and returned a provider access denial on a second attempt. The interactive Chrome profile completed the real cloud reading. An automated exact-wire pass on this particular production revision is unverified. The isolated SDK tests compared three approved bodies successfully.
+
+In a separate production session, a reviewer typed a new question about a paper finish and supplied a signed-order excerpt specifying matte and a proof specifying glossy. The local model reported a conflict and cited each excerpt correctly. Both inputs were invented for this check. Personal cases offered only the on-device route.
+
+## Previous AWS access release
 
 The [signed-out access investigation](https://tigerrelay.web.app/#/investigate/AR-1842) compares a CloudTrail policy attachment with the supplied ticket. Reviewers can use a labelled example or import their own authorized records. The example exposes a staging/production mismatch and a second approval that begins ten minutes after the grant. This revision restricts cloud inference to curated synthetic records. AWS imports, tickets and live deployment readings stay local.
 
@@ -37,7 +49,7 @@ Hosting version `2facdba015020aa3` passed the signed-out production check, inclu
 ## Remaining competition gates
 
 1. If the recording claims disconnected Nano inference, verify a fresh generation on the prepared recording profile with its tab offline. The app’s offline manual review already passed.
-2. Have a platform engineer review an authorized historical case locally. Record the verdict, the evidence they still needed and the time taken using their current workflow and TigerRelay. [Scope and recommended sequence](docs/handoff-review.md)
+2. Observe independent users bringing their own everyday evidence. Record whether they spot the material discrepancy, can cite the relevant source, and can decide what to ask next. Measure time against their usual workflow.
 3. Keep the repository private until the owner releases the licensed judged revision before the deadline. Record and publish the English demonstration, verify the public links signed out, and complete the participant’s Devpost attestations. The deadline is **1 December 2026 at 03:30 IST**. [Submission plan and official sources](docs/submission.md)
 
 ## Reproduction notes

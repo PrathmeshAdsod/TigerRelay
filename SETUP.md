@@ -23,7 +23,7 @@ npm run build
 npm start
 ```
 
-Open [the portable workspace](http://127.0.0.1:4173/) and choose **Investigate example**. Compare the AWS role with its ticket, draft a request, then open the follow-up evidence. **Compare my files** accepts an authorized CloudTrail JSON log and an optional approval file using the downloadable ticket template. [Walkthrough](README.md#a-case-to-try)
+Open [the portable workspace](http://127.0.0.1:4173/) and choose **Start with my evidence**. Enter a question, paste a message or read a file, and add another source to compare. Screenshot OCR and PDF reading download their bundled readers from this origin when first used. **Open example** starts a labelled rehearsal. **Compare AWS files** opens the separate structured audit tool. [Walkthrough](README.md#a-case-to-try)
 
 Keep using the same browser profile and origin to retain the workspace. The browser stores cases and the sample register in IndexedDB. For an offline rehearsal, wait for **Settings → Offline shell ready**, disconnect the browser, reload the same URL and add a private annotation. Restore the connection and confirm the annotation remains. This tests the offline app and its storage. Offline model execution has a separate device test.
 
@@ -115,4 +115,4 @@ firebase deploy --only hosting --project tigerrelay
 npm run test:production
 ```
 
-To repeat the exact-request comparison with one real cloud generation using only the allowlisted synthetic AWS event, run `npm run test:production -- --cloud`. The default hosted smoke test uses no model calls. The repo contains the static hosting rules in [firebase.json](firebase.json). Rebuild after any change to Vite settings. Keep Firebase CLI login credentials and App Check debug tokens out of Vite settings.
+To repeat the exact-request comparison with one real cloud generation using only the allowlisted synthetic flyer excerpt, run `npm run test:production -- --cloud`. The default hosted smoke test uses no model calls. The repo contains the static hosting rules in [firebase.json](firebase.json). Rebuild after any change to Vite settings. Keep Firebase CLI login credentials and App Check debug tokens out of Vite settings.

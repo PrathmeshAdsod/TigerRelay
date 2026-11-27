@@ -29,6 +29,7 @@ import {
 import { readFile, download, readWorkspace } from './store.ts'
 import { Pill } from './ui.tsx'
 import { compareAccess } from './access-review.ts'
+import { storyRequest, storySources } from './stories.ts'
 
 function useDraft(key: string) {
   const [draft, set] = useState(() => {
@@ -53,10 +54,12 @@ export function ReviewForm({
   c,
   act,
   done,
+  pair,
 }: {
   c: Case
   act: DoAction
   done: () => void
+  pair?: string[]
 }) {
   const [reviewer, setReviewer] = useState('Local operator'),
     [decision, setDecision] = useState<Decision>('Request evidence')
@@ -113,6 +116,22 @@ export function ReviewForm({
           maxLength={1600}
         />
       </label>
+      {c.question && decision === 'Request evidence' && (
+        <button
+          className="textlink"
+          type="button"
+          onClick={() => {
+            const sources = storySources(c)
+            const left = sources.find((r) => r.id === pair?.[0]) ?? sources[0]
+            const right =
+              sources.find((r) => r.id === pair?.[1]) ??
+              sources.findLast((r) => r.id !== left.id)
+            setText(storyRequest(c, left, right))
+          }}
+        >
+          Draft a question from these sources
+        </button>
+      )}
       {c.access && decision === 'Request evidence' && (
         <button
           className="textlink"

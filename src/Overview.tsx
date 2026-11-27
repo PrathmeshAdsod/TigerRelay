@@ -16,6 +16,7 @@ import {
 import type { Case, Workspace } from './domain.ts'
 import { stage, isPracticeCase } from './domain.ts'
 import { hostingId } from './hosting-evidence.ts'
+import { scenarios } from './stories.ts'
 
 function Meter({ part, total }: { part: number; total: number }) {
   const active = total ? Math.round((part / total) * 12) : 0
@@ -194,16 +195,26 @@ export default function Overview({
   workspace,
   openFiles,
   openExample,
+  newCase,
+  openStory,
 }: {
   workspace: Workspace
   openFiles: () => void
   openExample: () => void
+  newCase: () => void
+  openStory: (id: string) => void
 }) {
-  const cases = workspace.cases.filter((c) => !isPracticeCase(c))
+  const [exampleIndex, setExampleIndex] = useState(0)
+  const example = scenarios[exampleIndex]
+  const cases = workspace.cases.filter(
+    (c) => !isPracticeCase(c) && c.origin !== 'deployment',
+  )
   const records = cases.flatMap((c) => c.records)
   const awaiting = cases.filter((c) => stage(c) === 'Needs review')
   const local = records.filter((r) => r.classification === 'Local only').length
-  const featured = cases.find((c) => c.id === hostingId) ?? cases[0]
+  const featured = [...cases].sort((a, b) =>
+    b.lastChanged.localeCompare(a.lastChanged),
+  )[0]
   const queue = [...cases]
     .sort(
       (a, b) =>
@@ -225,150 +236,181 @@ export default function Overview({
           workspace
         </h1>
         <p>
-          Investigate access changes against the approvals that were meant to
-          cover them.
+          A private place to compare what people said, what the records show and
+          what still needs an answer.
         </p>
       </header>
       <section className="access-front">
         <div>
           <span className="access-eyebrow">
-            <LockKeyhole size={16} /> Private access review
+            <LockKeyhole size={16} /> Private source review
           </span>
           <h2>
-            Did this ticket cover
-            <br />
-            the production change?
+            What needs
+            <br />a second look?
           </h2>
           <p>
-            Compare an AWS audit event with its approval. See what differs, keep
-            operator notes local, and record the evidence you still need.
+            Bring a message, a receipt or a screenshot. Put the original words
+            side by side and decide what to check next.
           </p>
           <div className="access-front-actions">
-            <button className="button primary" onClick={openExample}>
-              Investigate example <ArrowRight size={16} />
-            </button>
-            <button className="button" onClick={openFiles}>
-              Compare my files <FileStack size={16} />
+            <button className="button primary" onClick={newCase}>
+              Start with my evidence <ArrowRight size={16} />
             </button>
           </div>
         </div>
         <div className="access-specimen">
-          <small>Synthetic investigation · AR-1842</small>
-          <div>
-            <span>Observed in CloudTrail</span>
-            <strong>
-              billing-export-<em>prod</em>
-            </strong>
+          <small>Try a synthetic example</small>
+          <div className="story-switch" aria-label="Choose an example">
+            {scenarios.map((s, i) => (
+              <button
+                key={s.id}
+                aria-pressed={exampleIndex === i}
+                onClick={() => setExampleIndex(i)}
+              >
+                {s.audience}
+              </button>
+            ))}
           </div>
-          <div>
-            <span>Approved in CHG-1842</span>
-            <strong>
-              billing-export-<em>stage</em>
-            </strong>
+          <h3>{example.question}</h3>
+          <div className="story-preview">
+            {example.sources.map((s, i) => (
+              <div key={s.name}>
+                <span>{s.name}</span>
+                <strong>
+                  {
+                    [
+                      ['₹999', '₹1,499'],
+                      ['4:00 PM', '5:30 PM'],
+                      ['$48.00', '$40.00'],
+                    ][exampleIndex][i]
+                  }
+                </strong>
+              </div>
+            ))}
           </div>
+          <button
+            className="story-launch"
+            onClick={() => openStory(example.id)}
+          >
+            Open example <ArrowRight size={15} />
+          </button>
         </div>
       </section>
-      <div className="overview-metrics">
-        <a className="metric-card cases-metric" href="#/watch">
-          <div className="metric-title">
-            <span className="tile-icon">
-              <Folders size={18} />
-            </span>
-            <h2>Case files</h2>
-            <ArrowUpRight className="corner-arrow" size={16} />
-          </div>
-          <strong className="metric-number">
-            {cases.length.toLocaleString()}
-          </strong>
-          <p>
-            <i className="count-dot" />
-            {awaiting.length} awaiting review
-          </p>
-          <Meter part={awaiting.length} total={cases.length} />
-        </a>
-        <a className="metric-card records-metric" href="#/evidence">
-          <div className="metric-title">
-            <span className="tile-icon">
-              <FileStack size={18} />
-            </span>
-            <h2>Evidence records</h2>
-            <ArrowUpRight className="corner-arrow" size={16} />
-          </div>
-          <strong className="metric-number">
-            {records.length.toLocaleString()}
-          </strong>
-          <p>
-            <LockKeyhole size={13} />
-            {local} local only
-          </p>
-          <Meter part={local} total={records.length} />
-        </a>
-        <section className="focus-card">
-          <img src="/brand/orbit.svg" alt="" className="orbit-art" />
-          <div className="focus-content">
-            <div className="focus-label">
-              <CircleDot size={14} />
-              Supporting case
-            </div>
-            {featured ? (
-              <>
+      {cases.length ? (
+        <>
+          <div className="overview-metrics">
+            <a className="metric-card cases-metric" href="#/watch">
+              <div className="metric-title">
+                <span className="tile-icon">
+                  <Folders size={18} />
+                </span>
+                <h2>Case files</h2>
+                <ArrowUpRight className="corner-arrow" size={16} />
+              </div>
+              <strong className="metric-number">
+                {cases.length.toLocaleString()}
+              </strong>
+              <p>
+                <i className="count-dot" />
+                {awaiting.length} awaiting review
+              </p>
+              <Meter part={awaiting.length} total={cases.length} />
+            </a>
+            <a className="metric-card records-metric" href="#/evidence">
+              <div className="metric-title">
+                <span className="tile-icon">
+                  <FileStack size={18} />
+                </span>
+                <h2>Evidence records</h2>
+                <ArrowUpRight className="corner-arrow" size={16} />
+              </div>
+              <strong className="metric-number">
+                {records.length.toLocaleString()}
+              </strong>
+              <p>
+                <LockKeyhole size={13} />
+                {local} local only
+              </p>
+              <Meter part={local} total={records.length} />
+            </a>
+            <section className="focus-card">
+              <img src="/brand/orbit.svg" alt="" className="orbit-art" />
+              <div className="focus-content">
+                <div className="focus-label">
+                  <CircleDot size={14} />
+                  Most recent case
+                </div>
                 <h2>{featured.title}</h2>
                 <p>
-                  {featured.id} <span>·</span> {featured.records.length} linked
-                  records
+                  {featured.records.length} linked records · {stage(featured)}
                 </p>
                 <a
                   className="spotlight-action"
                   href={'#/investigate/' + featured.id}
                 >
-                  {featured.origin === 'deployment'
-                    ? 'Inspect live case'
-                    : 'Open case'}{' '}
-                  <ArrowUpRight size={16} />
+                  Open case <ArrowUpRight size={16} />
                 </a>
-              </>
-            ) : (
-              <>
-                <h2>Inspect a deployment</h2>
-                <a
-                  className="spotlight-action"
-                  href={'#/investigate/' + hostingId}
-                >
-                  Open deployment case <ArrowUpRight size={16} />
-                </a>
-              </>
-            )}
+              </div>
+            </section>
           </div>
-        </section>
-      </div>
-      <div className="overview-lower">
-        <CaseChart cases={cases} />
-        <section className="queue-card">
-          <div className="panel-title">
-            <span className="tile-icon">
-              <ArrowDownUp size={18} />
-            </span>
-            <h2>Review queue</h2>
-          </div>
-          <div className="queue-list">
-            {queue.map((c) => (
-              <a key={c.id} href={'#/investigate/' + c.id}>
-                <span className="queue-id">
-                  {c.id} <span>·</span> {stage(c)}
+          <div className="overview-lower">
+            <CaseChart cases={cases} />
+            <section className="queue-card">
+              <div className="panel-title">
+                <span className="tile-icon">
+                  <ArrowDownUp size={18} />
                 </span>
-                <strong>{c.title}</strong>
-                <ArrowUpRight size={16} />
+                <h2>Review queue</h2>
+              </div>
+              <div className="queue-list">
+                {queue.map((c) => (
+                  <a key={c.id} href={'#/investigate/' + c.id}>
+                    <span className="queue-id">
+                      {c.id} <span>·</span> {stage(c)}
+                    </span>
+                    <strong>{c.title}</strong>
+                    <ArrowUpRight size={16} />
+                  </a>
+                ))}
+                {!queue.length && <p>No cases in the queue.</p>}
+              </div>
+              <a className="queue-all" href="#/watch">
+                <ScanLine size={15} />
+                Open Watch
+                <ArrowRight size={15} />
               </a>
-            ))}
-            {!queue.length && <p>No cases in the queue.</p>}
+            </section>
           </div>
-          <a className="queue-all" href="#/watch">
-            <ScanLine size={15} />
-            Open Watch
-            <ArrowRight size={15} />
-          </a>
+        </>
+      ) : (
+        <section className="new-workspace">
+          <span className="tile-icon">
+            <Folders size={20} />
+          </span>
+          <div>
+            <h2>Your cases</h2>
+            <p>Your saved questions and sources will appear here.</p>
+          </div>
+          <button className="button" onClick={newCase}>
+            Create a case <ArrowRight size={14} />
+          </button>
         </section>
-      </div>
+      )}
+      <details className="specialist">
+        <summary>Technical investigations</summary>
+        <div className="expert-tools">
+          <button className="button" onClick={openFiles}>
+            Compare AWS files
+          </button>
+          <button className="button" onClick={openExample}>
+            Open AWS example
+          </button>
+          <a className="button" href={'#/investigate/' + hostingId}>
+            Inspect live case
+          </a>
+        </div>
+      </details>
     </div>
   )
 }

@@ -30,9 +30,12 @@ import {
   samples,
 } from './domain.ts'
 import type { Case, Action } from './domain.ts'
+import { StoryBoard } from './StoryReview.tsx'
 import { displayDate, displayTime, Pill } from './ui.tsx'
 import { configured } from './config.ts'
 export type Sheet =
+  | 'new-story'
+  | 'story-source'
   | 'access-import'
   | 'access-ticket'
   | 'guide'
@@ -56,7 +59,7 @@ export default function Investigation({
   reachable,
 }: {
   c: Case
-  open: (s: Sheet) => void
+  open: (s: Sheet, pair?: string[]) => void
   selected: string
   setSelected: (v: string) => void
   sourceOp: (which: 'write-sample' | 'read-sample') => Promise<void>
@@ -186,6 +189,16 @@ export default function Investigation({
         </section>
       ) : (
         <>
+          {c.question && (
+            <StoryBoard
+              key={c.id}
+              c={c}
+              open={open}
+              link={link}
+              act={saveAction}
+              busy={busy}
+            />
+          )}
           {c.access && (
             <AccessComparison
               c={c}
@@ -333,7 +346,7 @@ export default function Investigation({
                   <CircleDot size={17} />
                   Finding
                 </span>
-                <Pill>Rule check</Pill>
+                <Pill>{c.question ? 'Source notes' : 'Rule check'}</Pill>
               </div>
               <h2>{finding.title}</h2>
               <p>{finding.text}</p>
