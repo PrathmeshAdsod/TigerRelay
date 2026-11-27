@@ -1,12 +1,12 @@
 # TigerRelay
 
-TigerRelay helps an on-call engineer decide whether an administrative change has enough evidence to close. Open the original observation, compare it with a private operator note, follow a finding back to its source, and record a decision. A separate register read shows whether the recorded outcome matches that decision.
+TigerRelay helps an on-call engineer close a production change with evidence. The first case follows a real Firebase Hosting configuration from its Git record to the response served to a visitor. An engineer can retain private context on-device, request a second reading of selected release facts, and save a decision with a fresh source check.
 
-**[Open the live demo](https://tigerrelay.web.app/)** in desktop Chrome and choose **Explore demo**. No sign-in is required. The public workspace stores each visitor’s cases in their browser. The optional installed profile adds a persistent SQLite collector. [Verified release status](STATUS.md)
+**[Open the live demo](https://tigerrelay.web.app/)** in desktop Chrome and choose **Inspect live case**. No sign-in is required. The public workspace stores each visitor’s cases in their browser. The optional installed profile adds a persistent SQLite collector. [Verified release status](STATUS.md)
 
 ![TigerRelay workspace overview showing case files, local evidence, a featured investigation and the review queue](docs/screenshots/landing.png)
 
-The overview shows counts from your workspace. Select a column in **Evidence by case** to open the underlying investigation, or choose **Open Watch** to filter the full queue. [Case view](docs/screenshots/investigation.png) | [Mobile overview](docs/screenshots/overview-mobile.png)
+The overview shows counts from your workspace. Select a column in **Evidence by case** to open the underlying investigation, or choose **Open Watch** to filter the full queue. [Deployment case](docs/screenshots/release-case.png) | [Mobile overview](docs/screenshots/overview-mobile.png)
 
 ## Run the demo
 
@@ -18,19 +18,18 @@ npm run build
 npm start
 ```
 
-Open [TigerRelay on port 4173](http://127.0.0.1:4173/) and select **Explore demo**. Six cases are ready to inspect. **Connections** lets you open any of the 48 curated cases. Leave the Firebase settings empty for this walkthrough. [Full setup, local data locations and troubleshooting](SETUP.md)
+Open [TigerRelay on port 4173](http://127.0.0.1:4173/) and choose **Inspect live case**. The live response requires internet access. The practice library is available in **Connections**. [Full setup and troubleshooting](SETUP.md)
 
 ## A case to try
 
 | Step | What to do | What to look for |
 | --- | --- | --- |
-| 1. Inspect | In **TR-001 · Administrative change**, select the observation and the private note on the timeline. Follow a finding citation. | The operator recalls scheduling maintenance. The case still lacks a matching approval record. |
-| 2. Compare | Expand **Compare the same observation with different private context**. Inspect **TR-002**. | The observed change is the same. The second operator says they did not request it. |
-| 3. Check the boundary | Open **Inspect relay**, select eligible sample evidence and expand the request preview. | You can inspect the exact cloud generation input. The private note stays on the device. |
-| 4. Decide and verify | In TR-001, select **Review case → Record review**, add a rationale and save. Use **Read register now**, then **Update sample register** and read again. | The first read returns **Unknown**. **Verified** requires a matching record for the case, revision and decision. Adding a private annotation reopens review and preserves the history. |
-| 5. Try a missing source | Open **TR-043** from Connections. Record a decision and read the register. | The case shows **Unavailable**. The next operator can see what still needs checking. |
+| 1. Inspect | Open **DEP-001 · Regional AI cache policy**. Read the versioned configuration and the timestamped response captured on 27 November. | Git commit `3d8416b` specifies that the regional response must be private and must not be stored. |
+| 2. Observe | Choose **Capture live response**. | A fresh HTTPS HEAD request reads the public endpoint. The record shows the time, HTTP status and cache policy seen from your location. |
+| 3. Interpret | Add your own private observation. Open **Inspect relay**. On supported desktop Chrome, prepare the device model and interpret locally. Preview and approve the exact cloud request if eligible. | The device sees local evidence. The cloud receives only the selected versioned configuration. Each result links to its evidence IDs. |
+| 4. Verify | Select **Review case → Record review**, enter your rationale, save, then choose **Check live policy**. | A second network read checks the current response. **Verified** describes the observed cache policy at that time. A mismatch or unavailable source stays visible in the review history. |
 
-For a second reviewer, use **Review handoff** to preview and export selected sample records. Open the packet in a separate browser profile and return a response file. The originating operator previews and accepts it as private evidence. Reviewer labels are self-reported. [Judging criteria and three-minute demo script](docs/submission.md)
+Judges can start from [the live case](https://tigerrelay.web.app/#/investigate/DEP-001) in a fresh Chrome profile, free of charge. No account, test password, Firebase console access or installation is required for the hosted workflow. [Testing instructions and recording outline](docs/submission.md)
 
 ## Where the data goes
 
@@ -39,7 +38,7 @@ For a second reviewer, use **Review handoff** to preview and export selected sam
 | Portable workspace | Cases, decisions and the synthetic review register persist in IndexedDB for that browser profile and origin. After the first production load, **Settings → Offline shell ready** indicates that the app can reopen offline. |
 | Installed collector | Run `npm run start:installed` after building. Open [the installed workspace](http://127.0.0.1:4317/). A loopback service reads a fixed local sample journal into SQLite. Run `npm run sample:emit` from a second terminal to append an event with the browser closed. |
 | Imported evidence | **Evidence → Import observation** accepts a bounded, authorized JSON export. Operator text, imported evidence and accepted reviewer responses stay local. [Example observation](public/sample-import.json) |
-| Firebase AI Logic | The device route requires a synthetic probe to return on-device provenance before receiving private context. Cloud review accepts selected fields from the curated catalog after explicit consent. The case retains the reported source and validated evidence references. The manual workflow makes no provider requests. |
+| Firebase AI Logic | The device route requires a synthetic probe to return on-device provenance before receiving private context. Cloud review accepts only the versioned release fields or selected practice catalog fields after explicit consent. The case retains the reported source and validated evidence references. The manual workflow makes no provider requests. |
 
 ## Verify a release
 

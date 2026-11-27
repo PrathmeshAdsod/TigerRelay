@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { hostingUrl, measureHosting } from './hosting-evidence.ts'
 import {
   Fingerprint,
   FileText,
@@ -47,6 +48,7 @@ export default function Investigation({
   selected,
   setSelected,
   sourceOp,
+  saveAction,
   busy,
   reachable,
 }: {
@@ -55,10 +57,30 @@ export default function Investigation({
   selected: string
   setSelected: (v: string) => void
   sourceOp: (which: 'write-sample' | 'read-sample') => Promise<void>
+  saveAction: DoAction
   busy: boolean
   reachable: boolean
 }) {
   const [tab, setTab] = useState('Case file')
+  const [reading, setReading] = useState(false)
+  const readPending = useRef(false)
+  async function capture(reviewId: string | null) {
+    if (readPending.current) return
+    readPending.current = true
+    setReading(true)
+    try {
+      const result = await measureHosting()
+      const saved = await saveAction({
+        type: 'hosting-read',
+        reading: result,
+        reviewId,
+      })
+      if (saved && reviewId === null) setSelected(c.id + '-H' + c.revision)
+    } finally {
+      readPending.current = false
+      setReading(false)
+    }
+  }
   const sorted = ordered(c.records),
     record = sorted.find((e) => e.id === selected) ?? sorted[0],
     finding = manualFinding(c),
@@ -92,11 +114,13 @@ export default function Investigation({
               {stage(c)}
             </Pill>
             <span>
-              {c.origin === 'sample'
-                ? 'Synthetic case'
-                : c.origin === 'collector'
-                  ? 'Connected sample'
-                  : 'Private import'}
+              {c.origin === 'deployment'
+                ? 'Production configuration'
+                : c.origin === 'sample'
+                  ? 'Synthetic case'
+                  : c.origin === 'collector'
+                    ? 'Connected sample'
+                    : 'Private import'}
             </span>
             <span>{displayDate(c.records[0].time)}</span>
             <span>Evidence v{c.revision}</span>
@@ -159,6 +183,36 @@ export default function Investigation({
         </section>
       ) : (
         <>
+          {c.origin === 'deployment' && (
+            <section className="section hosting-source">
+              <div className="sectionrow">
+                <div>
+                  <h2>Production source</h2>
+                  <p>
+                    Regional AI access depends on the visitor’s location. Check
+                    whether Firebase prevents an intermediary from reusing one
+                    visitor’s response for another.
+                  </p>
+                  <a
+                    className="textlink"
+                    href={hostingUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    View public endpoint
+                  </a>
+                </div>
+                <button
+                  className="button primary"
+                  disabled={reading || busy}
+                  onClick={() => capture(null)}
+                >
+                  <Radio size={15} />
+                  {reading ? 'Reading Hosting…' : 'Capture live response'}
+                </button>
+              </div>
+            </section>
+          )}
           <section className="timelinebox">
             <div className="sectionlabel">
               <span>
@@ -320,7 +374,7 @@ export default function Investigation({
               <h2>Intelligence relay</h2>
               <p>
                 {configured
-                  ? 'Device-only context and a separately approved synthetic cloud packet.'
+                  ? 'Read private context on this device. Preview exactly which records can be sent for a second opinion.'
                   : 'Manual mode · Firebase is unconfigured. Inspect the evidence boundary.'}
               </p>
             </div>
@@ -384,7 +438,33 @@ export default function Investigation({
                   {displayTime(review.at)}
                 </small>
                 {review.decision === 'Record review' &&
-                  c.origin !== 'imported' && (
+                  c.origin === 'deployment' && (
+                    <div className="verifybox">
+                      <p>
+                        Read the production endpoint again. Verified means the
+                        JSON response carries both private and no-store at the
+                        time of this read.
+                      </p>
+                      <button
+                        className="button"
+                        disabled={busy || reading}
+                        onClick={() => capture(review.id)}
+                      >
+                        <Radio size={15} />
+                        Check live policy
+                      </button>
+                      {check && (
+                        <p role="status">
+                          <strong>{check.outcome}</strong> ·{' '}
+                          {displayTime(check.at)}
+                          <br />
+                          {check.reference}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                {review.decision === 'Record review' &&
+                  (c.origin === 'sample' || c.origin === 'collector') && (
                     <div className="verifybox">
                       <p>
                         Check whether the synthetic register contains this exact

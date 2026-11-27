@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import {
   initialState,
+  seedCase,
   ordered,
   eligibleIds,
   manualFinding,
@@ -39,7 +40,10 @@ const review: Action = {
   rationale,
 }
 function engine() {
-  let s = initialState()
+  let s = {
+    ...initialState(),
+    cases: ['TR-001', 'TR-002', 'TR-043'].map(seedCase),
+  }
   const records = new Map<string, SourceRecord>()
   function run(op: Op, caseId = 'TR-001', revision?: number) {
     const c = s.cases.find((v) => v.id === caseId)!
@@ -81,16 +85,14 @@ const alert = importedAlert.parse({
   description: privateMarker,
 })
 test('known timestamps precede undated context; stable ties use IDs', () => {
-  const c = initialState().cases[0],
+  const c = seedCase('TR-001'),
     seq = ordered([...c.records].reverse())
   assert.equal(seq[0].kind, 'observation')
   assert.equal(seq[1].time, null)
   assert.deepEqual(ordered(seq), seq)
 })
 test('matched note pairs change private input while neither authorizes the change', () => {
-  const [a, b] = ['TR-001', 'TR-002'].map(
-    (id) => initialState().cases.find((c) => c.id === id)!,
-  )
+  const [a, b] = ['TR-001', 'TR-002'].map((id) => seedCase(id))
   assert.equal(a.records[0].text, b.records[0].text)
   assert.notEqual(a.records[1].text, b.records[1].text)
   assert.equal(manualFinding(a).title, manualFinding(b).title)
@@ -188,7 +190,7 @@ test('cloud test transport receives exact consented content, only from immutable
   assert.equal(currentReview(c), undefined)
 })
 test('stale consent, private routes and unapproved field selection never reach the transport', async () => {
-  const c = initialState().cases[0],
+  const c = seedCase('TR-001'),
     ids = eligibleIds(c),
     prior = JSON.stringify(previewCloud(c, ids))
   let sent = 0
@@ -210,7 +212,7 @@ test('stale consent, private routes and unapproved field selection never reach t
   assert.equal(sent, 0)
 })
 test('untrusted inference rejects extraneous commands, fabricated citations and mismatched provenance', async () => {
-  const c = initialState().cases[0],
+  const c = seedCase('TR-001'),
     good = {
       category: 'planned',
       evidenceIds: [c.records[1].id],
@@ -291,6 +293,15 @@ test('installed collector recovers events after downtime, de-duplicates and inde
   let srv = openCollector(dir)
   try {
     srv.collect()
+    srv.run({
+      generation: srv.state().generation,
+      caseId: '',
+      revision: 0,
+      operation: {
+        kind: 'action',
+        action: { type: 'load-sample', sampleId: 'TR-001' },
+      },
+    })
     const first = srv.state()
     srv.collect()
     assert.equal(srv.state().cases.length, first.cases.length)

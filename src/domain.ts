@@ -1,5 +1,14 @@
 import { z } from 'zod'
 import { assessCase } from './assessment.ts'
+import {
+  hostingId,
+  hostingUrl,
+  changeRecord,
+  hostingCase,
+  hostingRead,
+  hostingOutcome,
+  readDescription,
+} from './hosting-evidence.ts'
 import catalog from './data/cases.json' with { type: 'json' }
 
 export const VERSION = 1
@@ -43,7 +52,7 @@ export type Evidence = {
   source: string
   time: string | null
   ingested: string
-  classification: 'Sample eligible' | 'Local only'
+  classification: 'Sample eligible' | 'Release eligible' | 'Local only'
 }
 export type Decision = 'Request evidence' | 'Record review'
 export type Review = {
@@ -78,7 +87,7 @@ export type Inference = {
 export type Case = {
   id: string
   title: string
-  origin: 'sample' | 'imported' | 'collector'
+  origin: 'sample' | 'imported' | 'collector' | 'deployment'
   revision: number
   health: string
   records: Evidence[]
@@ -90,9 +99,16 @@ export type Case = {
   accepted: string[]
   lastChanged: string
 }
-export type Workspace = { schema: 1; generation: number; cases: Case[] }
+export type Workspace = {
+  schema: 1
+  generation: number
+  cases: Case[]
+  releaseWorkspace?: true
+}
+export function isPracticeCase(c: Case) {
+  return c.origin === 'sample' || c.origin === 'collector'
+}
 export const samples = catalog.cases
-const initialIds = ['TR-001', 'TR-021', 'TR-043', 'TR-002', 'TR-017', 'TR-031']
 const names: Record<string, string> = {
   'TR-001': 'Administrative change',
   'TR-002': 'Unexpected access review',
@@ -108,6 +124,9 @@ const titles: Record<string, string> = {
   synthetic_verification_record: 'Recorded check',
   review_note: 'Reviewer response',
   correction: 'Operator annotation',
+  configuration: 'Versioned configuration',
+  hosting_read: 'Live Hosting response',
+  recorded_hosting_read: 'Recorded Hosting response',
 }
 export const kindName = (kind: string) => titles[kind] ?? 'Observation'
 export function seedCase(caseId: string): Case {
@@ -185,8 +204,16 @@ export function seedCase(caseId: string): Case {
 export const initialState = (): Workspace => ({
   schema: 1,
   generation: 1,
-  cases: initialIds.map(seedCase),
+  releaseWorkspace: true,
+  cases: [hostingCase()],
 })
+export function upgradeWorkspace(s: Workspace) {
+  if (s.releaseWorkspace) return false
+  if (!s.cases.some((c) => c.id === hostingId)) s.cases.unshift(hostingCase())
+  s.releaseWorkspace = true
+  s.generation++
+  return true
+}
 export function ordered(records: Evidence[]) {
   return [...records].sort(
     (a, b) =>
@@ -212,6 +239,20 @@ export function stage(c: Case) {
         : 'Reviewed'
 }
 export function manualFinding(c: Case) {
+  if (c.origin === 'deployment') {
+    const latest = c.records.findLast((e) => e.kind === 'hosting_read')
+    return {
+      title: latest
+        ? 'Compare the response with the change'
+        : 'Configuration needs a live check',
+      text: latest
+        ? latest.text
+        : 'Git records the intended cache policy. Capture a response from Firebase Hosting to see what a visitor actually receives.',
+      ids: latest ? [changeRecord.id, latest.id] : [changeRecord.id],
+      question:
+        'Does the regional response carry both private and no-store when you check it?',
+    }
+  }
   const raw =
     c.origin === 'sample' ? samples.find((s) => s.case_id === c.id) : undefined
   const a = raw?.approval_record,
@@ -258,6 +299,18 @@ export function packetFor(
   selected: string[],
 ) {
   const raw = c.origin === 'sample' && samples.find((s) => s.case_id === c.id)
+  if (c.origin === 'deployment' && c.id === hostingId) {
+    if (selected.length !== 1 || selected[0] !== changeRecord.id)
+      throw Error('Select the versioned release record.')
+    return {
+      version: 1 as const,
+      kind: 'release-review-packet' as const,
+      policy: POLICY,
+      caseId: c.id,
+      revision: c.revision,
+      records: [{ ...changeRecord } as Record<string, string>],
+    }
+  }
   if (!raw) throw Error('Private and collected records stay on this device.')
   const o = raw.observed_record,
     a = raw.approval_record
@@ -300,7 +353,7 @@ export function validatePacket(value: unknown): Packet {
   const p = z
     .strictObject({
       version: z.literal(1),
-      kind: z.literal('synthetic-review-packet'),
+      kind: z.enum(['synthetic-review-packet', 'release-review-packet']),
       policy: z.literal(POLICY),
       caseId: id,
       revision: z.number().int().positive(),
@@ -308,7 +361,11 @@ export function validatePacket(value: unknown): Packet {
     })
     .parse(value)
   const canonical = packetFor(
-    { id: p.caseId, origin: 'sample', revision: p.revision },
+    {
+      id: p.caseId,
+      origin: p.kind === 'release-review-packet' ? 'deployment' : 'sample',
+      revision: p.revision,
+    },
     p.records.map((e) => e.id),
   )
   if (JSON.stringify(canonical.records) !== JSON.stringify(p.records))
@@ -339,6 +396,12 @@ const decision = z.enum(['Request evidence', 'Record review'])
 export const actionSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('import'), alert: importedAlert }),
   z.strictObject({ type: z.literal('load-sample'), sampleId: id }),
+  z.strictObject({ type: z.literal('load-release') }),
+  z.strictObject({
+    type: z.literal('hosting-read'),
+    reading: hostingRead,
+    reviewId: z.uuid().nullable(),
+  }),
   z.strictObject({ type: z.literal('annotate'), text: prose }),
   z.strictObject({
     type: z.literal('review'),
@@ -412,6 +475,13 @@ export function applyAction(
   at = new Date().toISOString(),
 ) {
   const action = actionSchema.parse(raw)
+  if (action.type === 'load-release') {
+    if (!s.cases.some((c) => c.id === hostingId)) {
+      s.cases.unshift(hostingCase(at))
+      s.generation++
+    }
+    return
+  }
   if (action.type === 'load-sample') {
     if (!s.cases.some((c) => c.id === action.sampleId)) {
       s.cases.push(seedCase(action.sampleId))
@@ -443,6 +513,42 @@ export function applyAction(
     throw Error('Case changed. Reopen its current evidence before continuing.')
   let event = ''
   switch (action.type) {
+    case 'hosting-read': {
+      if (c.origin !== 'deployment' || c.id !== hostingId)
+        throw Error('This source belongs to the hosting case.')
+      const reading = action.reading
+      const description = readDescription(reading)
+      if (action.reviewId !== null) {
+        const review = currentReview(c)
+        if (
+          !review ||
+          review.id !== action.reviewId ||
+          review.decision !== 'Record review'
+        )
+          throw Error('The review changed. Check the current review again.')
+        const outcome = hostingOutcome(reading)
+        c.checks.push({
+          reviewId: review.id,
+          outcome,
+          at: reading.at,
+          reference: hostingUrl + ' · ' + description,
+        })
+        event = 'Live Hosting check · ' + outcome + ' · ' + description
+      } else {
+        c.records.push({
+          id: c.id + '-H' + c.revision,
+          kind: 'hosting_read',
+          text: description,
+          time: reading.at,
+          ingested: at,
+          source: hostingUrl,
+          classification: 'Local only',
+        })
+        c.revision++
+        event = 'Captured Hosting response · ' + description
+      }
+      break
+    }
     case 'delete':
       s.cases = s.cases.filter((v) => v.id !== caseId)
       s.generation++
@@ -515,7 +621,7 @@ export function applyAction(
           : c.records.map((e) => e.id)
       if (
         a.route === 'cloud' &&
-        (c.origin !== 'sample' ||
+        ((c.origin !== 'sample' && c.origin !== 'deployment') ||
           input.caseId !== c.id ||
           input.revision !== revision)
       )
@@ -531,6 +637,7 @@ export function applyAction(
   s.generation++
 }
 export function eligibleIds(c: Case) {
+  if (c.origin === 'deployment' && c.id === hostingId) return [changeRecord.id]
   return c.origin === 'sample'
     ? c.records
         .filter((e) => e.classification === 'Sample eligible')
@@ -547,7 +654,7 @@ export type SourceRecord = {
 export function reviewTarget(c: Case, reviewId: string) {
   const r = currentReview(c)
   if (
-    c.origin === 'imported' ||
+    (c.origin !== 'sample' && c.origin !== 'collector') ||
     !r ||
     r.id !== reviewId ||
     r.decision !== 'Record review'

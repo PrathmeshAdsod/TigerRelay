@@ -1,4 +1,4 @@
-import { initialState } from './domain.ts'
+import { initialState, upgradeWorkspace } from './domain.ts'
 import type { Workspace, SourceRecord } from './domain.ts'
 import { execute } from './operations.ts'
 import type { RequestData } from './operations.ts'
@@ -42,6 +42,7 @@ async function local(req?: RequestData): Promise<Workspace> {
     const load = ws.get('state')
     load.onsuccess = () => {
       const state: Workspace = load.result ?? initialState()
+      const upgraded = upgradeWorkspace(state)
       const finish = (record: SourceRecord | null, readFailed = false) => {
         try {
           result = req
@@ -61,7 +62,7 @@ async function local(req?: RequestData): Promise<Workspace> {
                 },
               })
             : state
-          if (req || !load.result) ws.put(result, 'state')
+          if (req || !load.result || upgraded) ws.put(result, 'state')
         } catch (e) {
           error = e
           tx.abort()

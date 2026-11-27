@@ -14,7 +14,10 @@
       },
       {
         "source": "**/cloud-region.json",
-        "headers": [{ "key": "Cache-Control", "value": "private, no-store" }]
+        "headers": [
+          { "key": "Cache-Control", "value": "private, no-store" },
+          { "key": "Access-Control-Allow-Origin", "value": "*" }
+        ]
       },
       {
         "source": "/assets/**",

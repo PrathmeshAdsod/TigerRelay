@@ -4,8 +4,8 @@ Local production build, 27 November 2026. The recording target is the web applic
 
 | Step | Observed behavior | Capture |
 | --- | --- | --- |
-| 1. Open the workspace | The overview shows six seeded cases and 17 evidence records. Selecting the TR-002 chart column opens its source case. **Explore demo** opens the featured administrative change. | [Desktop overview](screenshots/landing.png) · [Mobile overview](screenshots/overview-mobile.png) |
-| 2. Inspect the evidence | The horizontal sequence becomes a vertical list on small screens. Arrow keys change the selected source record. Finding citations take the reader to the original excerpt. The private note has no invented source timestamp. | [Investigation at 1440 px](screenshots/investigation.png) |
+| 1. Open the workspace | A fresh workspace opens the real deployment case from the overview. **Capture live response** reads the production endpoint. | [Desktop overview](screenshots/landing.png) · [Mobile overview](screenshots/overview-mobile.png) |
+| 2. Inspect the evidence | The horizontal sequence becomes a vertical list on small screens. Arrow keys change the selected source record. Finding citations take the reader to the original excerpt. The private note has no invented source timestamp. | [Production case](screenshots/release-case.png) · [Practice investigation](screenshots/investigation.png) |
 | 3. Review the relay | Checkboxes limit the catalog records. The human-readable field summary accompanies the full outgoing JSON. Unconfigured cloud and device actions show their availability. Escape closes the native dialog. | [Relay inspection](screenshots/relay.png) |
 | 4. Continue from another session | A response accepted from a second browser profile becomes a private case record. The evidence revision advances. After going offline, the prepared shell reloads and a local annotation persists. | [Mobile case after handoff](screenshots/mobile.png) |
 
@@ -18,7 +18,7 @@ Local production build, 27 November 2026. The recording target is the web applic
 
 ## Measurements and limits
 
-Headless Google Chrome **158.0.8127.37** exercised the landing page and five workspace views at **1440, 1024, 390 and 320 CSS pixels**. The 24 route/width checks found no page-level horizontal overflow. The browser suite also covered empty search, private import, two-session packet exchange, SQLite collection, independent read outcomes, retention controls and prepared offline editing.
+Headless Google Chrome **158.0.8127.37** exercised the landing page and five workspace views at **1440, 1024, 390 and 320 CSS pixels**. The 28 route/width checks, including separate production and practice investigations, found no page-level horizontal overflow. The browser suite also covered empty search, private import, two-session packet exchange, SQLite collection, independent read outcomes, retention controls and prepared offline editing.
 
 axe-core **4.11.1** reported zero violations for the WCAG 2 A/AA and 2.1 A/AA tags in the tested landing, desktop case, relay, Watch and mobile case states. No off-origin page request or uncaught page exception was observed in the credential-free workflow. Automated accessibility checks and desktop responsive testing leave screen-reader usability and native-device behavior unmeasured.
 

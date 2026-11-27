@@ -596,3 +596,58 @@
     font-size: 0.59rem;
   }
 }
+.single-case-evidence {
+  margin-top: 22px;
+}
+.single-case-link,
+.source-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.single-case-link span {
+  font-size: 0.71rem;
+  color: var(--muted);
+}
+.single-case-link strong {
+  font-weight: 550;
+}
+.single-case-link svg {
+  margin-left: auto;
+}
+.composition {
+  height: 23px;
+  border-radius: 99px;
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+  margin: 14px 0;
+}
+.composition i {
+  flex: 1;
+  background: var(--ink);
+}
+.composition .local {
+  background: #dcef86;
+}
+.source-line {
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.78rem;
+}
+.source-line strong {
+  white-space: nowrap;
+  font-weight: 550;
+}
+.single-case-evidence .textlink {
+  margin-top: 13px;
+  font-size: 0.77rem;
+}
+.hosting-source .sectionrow p {
+  max-width: 68ch;
+  margin-bottom: 4px;
+}
+.hosting-source .button {
+  flex-shrink: 0;
+}

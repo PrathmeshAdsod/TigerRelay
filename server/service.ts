@@ -2,7 +2,11 @@ import { openProducer } from './producer.ts'
 import { DatabaseSync } from 'node:sqlite'
 import { join } from 'node:path'
 import { mkdirSync } from 'node:fs'
-import { createObservation, initialState } from '../src/domain.ts'
+import {
+  createObservation,
+  initialState,
+  upgradeWorkspace,
+} from '../src/domain.ts'
 import type { Workspace, SourceRecord } from '../src/domain.ts'
 import { execute, operationSchema } from '../src/operations.ts'
 
@@ -42,7 +46,10 @@ export function openCollector(directory: string) {
     }
   }
   const emit = source.emit
-  if (!reader.prepare('SELECT id FROM events LIMIT 1').get()) emit()
+  transaction(() => {
+    const existing = state()
+    if (upgradeWorkspace(existing)) save(existing)
+  })
   let lastError = false
   function collect() {
     try {

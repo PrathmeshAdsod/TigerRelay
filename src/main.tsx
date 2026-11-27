@@ -14,7 +14,8 @@ import './styles.css'
 import './workspace.css'
 import './overview.css'
 import type { Workspace, Case, Action } from './domain.ts'
-import { currentReview } from './domain.ts'
+import { currentReview, samples } from './domain.ts'
+import { hostingId } from './hosting-evidence.ts'
 import type { Op } from './operations.ts'
 import { installed, readWorkspace, commit } from './store.ts'
 import { Brand, Guide, Modal, navigation } from './ui.tsx'
@@ -385,12 +386,40 @@ function App() {
                     remember('evidence:' + c.id, id)
                   }}
                   sourceOp={sourceOp}
+                  saveAction={(action) => run({ kind: 'action', action }, c)}
                   busy={busy}
                   reachable={reachable}
                 />
               ) : (
                 <div className="empty">
                   <h2>Case unavailable</h2>
+                  {routeId === hostingId ? (
+                    <button
+                      className="button primary"
+                      onClick={() =>
+                        run({
+                          kind: 'action',
+                          action: { type: 'load-release' },
+                        })
+                      }
+                    >
+                      Open deployment case
+                    </button>
+                  ) : (
+                    samples.some((sample) => sample.case_id === routeId) && (
+                      <button
+                        className="button primary"
+                        onClick={() =>
+                          run({
+                            kind: 'action',
+                            action: { type: 'load-sample', sampleId: routeId },
+                          })
+                        }
+                      >
+                        Load practice case
+                      </button>
+                    )
+                  )}
                   <a className="button" href="#/watch">
                     Open Watch
                   </a>
@@ -454,7 +483,7 @@ function App() {
             <>
               <p>
                 {sheet === 'reset'
-                  ? 'This permanently removes your current case history, private imports, notes and synthetic outcomes, then restores the bundled cases.'
+                  ? 'This permanently removes your current history, imports and notes, then opens the recorded deployment change.'
                   : 'This permanently removes ' +
                     overlayCase?.id +
                     ' and its stored decisions from this profile.'}

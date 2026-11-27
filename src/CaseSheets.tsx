@@ -113,9 +113,11 @@ export function ReviewForm({
         />
       </label>
       <p className="hint">
-        {c.origin === 'imported'
-          ? 'This records a local decision about a read-only file.'
-          : 'Saving records your decision. You can then update and independently read the synthetic register.'}
+        {c.origin === 'deployment'
+          ? 'After recording a review, check the live hosting policy against the committed setting.'
+          : c.origin === 'imported'
+            ? 'This records a local decision about a read-only file.'
+            : 'Saving records your decision. You can then update and independently read the synthetic register.'}
       </p>
       <button
         className="button primary"
@@ -178,7 +180,11 @@ function Selection({
 }) {
   return (
     <fieldset>
-      <legend>Permitted sample evidence</legend>
+      <legend>
+        {c.origin === 'deployment'
+          ? 'Permitted release evidence'
+          : 'Permitted sample evidence'}
+      </legend>
       {eligibleIds(c).map((id) => (
         <label className="checkbox" key={id}>
           <input
@@ -203,6 +209,7 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
     [working, setWorking] = useState(false),
     [ready, setReady] = useState(false)
   const active = useRef(true)
+  const cloudPreview = useRef<HTMLDetailsElement>(null)
   useEffect(() => {
     active.current = true
     if (configured) void import('./firebase-adapter.ts').catch(() => {})
@@ -306,6 +313,20 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
           >
             Interpret locally
           </button>
+          {preview &&
+            status.startsWith('On-device inference is unavailable.') && (
+              <button
+                className="button"
+                onClick={() => {
+                  if (!cloudPreview.current) return
+                  cloudPreview.current.open = true
+                  cloudPreview.current.querySelector('summary')?.focus()
+                  cloudPreview.current.scrollIntoView({ block: 'nearest' })
+                }}
+              >
+                Review cloud alternative
+              </button>
+            )}
         </div>
       </section>
       <section className="formsection">
@@ -313,11 +334,11 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
           <Cloud size={17} />
           Cloud packet review
         </h3>
-        {c.origin === 'sample' ? (
+        {c.origin === 'sample' || c.origin === 'deployment' ? (
           <>
             <p>
               Destination: Firebase AI Logic · {cloudModel}. Only the selected
-              catalog fields enter the request. Free-tier content may be used to
+              source fields enter the request. Free-tier content may be used to
               improve Google products. Cloud review is for adults in regions
               eligible for unpaid Gemini access.
             </p>
@@ -350,7 +371,7 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
               </div>
             )}
             {preview && (
-              <details>
+              <details ref={cloudPreview}>
                 <summary>Exact outgoing request body</summary>
                 <pre tabIndex={0}>{JSON.stringify(preview, null, 2)}</pre>
               </details>
@@ -362,7 +383,11 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
                 checked={!!key && consent === key}
                 onChange={(e) => setConsent(e.target.checked ? key : '')}
               />
-              <span>I approve this exact synthetic request.</span>
+              <span>
+                {c.origin === 'deployment'
+                  ? 'I approve this exact release request.'
+                  : 'I approve this exact synthetic request.'}
+              </span>
             </label>
             <button
               className="button primary"
@@ -411,10 +436,10 @@ export function Handoff({
   return (
     <>
       <p>
-        Exchange selected synthetic evidence by file. Reviewer labels are
-        self-reported. You decide whether to append a response.
+        Exchange eligible evidence by file. Reviewer labels are self-reported.
+        You decide whether to append a response.
       </p>
-      {outgoing || c.origin === 'sample' ? (
+      {outgoing || c.origin === 'sample' || c.origin === 'deployment' ? (
         <section className="formsection">
           <h3>Prepare a packet</h3>
           <Selection c={c} ids={ids} set={setIds} />

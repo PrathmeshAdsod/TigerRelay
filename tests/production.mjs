@@ -43,20 +43,33 @@ try {
   }
   await open('')
   await page.getByRole('heading', { name: 'Investigation workspace' }).waitFor()
-  const chartCase = page.getByRole('link', { name: /TR-002 .*Unexpected access review .*sample eligible/ })
-  await chartCase.click()
-  await page.getByRole('heading', { name: 'Unexpected access review' }).waitFor()
-  await open('')
-  console.log('PASS public overview and evidence chart navigation.')
-  await page.getByRole('link', { name: 'Explore demo', exact: true }).click()
-  await page.getByRole('heading', { name: 'Administrative change' }).waitFor()
+  await page.getByRole('link', { name: 'Inspect live case' }).click()
+  await page
+    .getByRole('heading', { name: 'Regional AI cache policy' })
+    .waitFor()
+  const headRead = () =>
+    page.waitForResponse(
+      (r) => r.url() === region && r.request().method() === 'HEAD',
+    )
+  const firstRead = headRead()
+  await button('Capture live response').click()
+  const measured = await firstRead
+  assert.equal(measured.status(), 200)
+  assert.match(await measured.headerValue('cache-control'), /no-store/)
+  await text('Evidence v2').waitFor()
+  assert.match(await page.locator('#evidence-detail').innerText(), /HTTP 200/)
+  console.log(
+    'PASS signed-out first-party production case and fresh Hosting response.',
+  )
   if (liveCloud) {
     await button('Inspect relay').click()
     await dialog.locator('summary').click()
     const approved = JSON.parse(await dialog.locator('pre').innerText())
-    assert(!JSON.stringify(approved).includes('I scheduled this maintenance.'))
+    assert(!JSON.stringify(approved).includes('DEP-001-H1'))
+    assert(!JSON.stringify(approved).includes('DEP-001-E02'))
+    assert(JSON.stringify(approved).includes('DEP-001-E01'))
     assert.equal(generations.length, 0)
-    await page.getByLabel('I approve this exact synthetic request.').check()
+    await page.getByLabel('I approve this exact release request.').check()
     const started = Date.now()
     await button('Continue with cloud review').click()
     await text('Validated interpretation saved to the case file.').waitFor({
@@ -68,17 +81,17 @@ try {
     assert(await generations[0].headerValue('x-firebase-appcheck'))
     await button('Close dialog').click()
     const displayed = page.locator('section.section').filter({
-      has: text('cloud interpretation · SDK source in_cloud · v1'),
+      has: text('cloud interpretation · SDK source in_cloud · v2'),
     })
     await displayed
-      .getByRole('button', { name: 'TR-001-E01', exact: true })
+      .getByRole('button', { name: 'DEP-001-E01', exact: true })
       .waitFor()
     assert.equal(
       await page.locator('.decision .pill').innerText(),
       'Not checked',
     )
     console.log(
-      'PASS TR-001 v1: one attested generation matched the approved body; SDK in_cloud; E01 cited. Click to saved result: ' +
+      'PASS DEP-001 v2: one attested generation matched the approved body; SDK in_cloud; E01 cited. Click to saved result: ' +
         elapsed +
         ' ms.',
     )
@@ -88,12 +101,15 @@ try {
   await context.setOffline(true)
   await page.reload()
   await page.getByRole('heading', { name: 'Workspace settings' }).waitFor()
-  await open('investigate/TR-002')
+  await open('investigate/DEP-001')
+  await button('Add private annotation').click()
   await page
-    .getByRole('heading', { name: 'Unexpected access review' })
-    .waitFor()
+    .getByLabel('Private annotation', { exact: true })
+    .fill('Review the local evidence while disconnected.')
+  await button('Save annotation').click()
+  await text('Evidence v3').waitFor()
   await button('Inspect relay').click()
-  await page.getByLabel('I approve this exact synthetic request.').check()
+  await page.getByLabel('I approve this exact release request.').check()
   const beforeOffline = generations.length
   await button('Continue with cloud review').click()
   await text('Connection unavailable. Your case is saved locally.').waitFor()
@@ -104,18 +120,20 @@ try {
     .selectOption('Record review')
   await page
     .getByLabel('Rationale')
-    .fill('Synthetic release check. An approval record is still needed.')
+    .fill(
+      'Reviewing the committed policy against the public response seen on this device.',
+    )
   await button('Save decision').click()
   const state = page.locator('.decision .pill')
-  await button('Read register now').click()
-  await state.filter({ hasText: 'Unknown' }).waitFor()
-  await button('Update sample register').click()
-  await page.getByText(/Sample register updated/).waitFor()
-  await button('Read register now').click()
-  await state.filter({ hasText: 'Verified' }).waitFor()
-  await page.reload()
-  await state.filter({ hasText: 'Verified' }).waitFor()
+  await button('Check live policy').click()
+  await state.filter({ hasText: 'Unavailable' }).waitFor()
   await context.setOffline(false)
+  await page.reload()
+  await state.filter({ hasText: 'Unavailable' }).waitFor()
+  const finalRead = headRead()
+  await button('Check live policy').click()
+  assert.equal((await finalRead).status(), 200)
+  await state.filter({ hasText: 'Verified' }).waitFor()
   await page.reload()
   await state.filter({ hasText: 'Verified' }).waitFor()
   assert.equal(generations.length, beforeOffline)

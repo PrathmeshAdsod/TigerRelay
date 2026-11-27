@@ -9,7 +9,7 @@ Local inspection on 27 November returned Node **24.13.0** and npm **11.6.2**. Th
 | Use | Packages |
 | --- | --- |
 | Application | React and React DOM 19.2.4, Firebase 13.4.0, Zod 4.6.7, Lucide React 0.563.0 |
-| Local type | `@fontsource-variable/dm-sans` 5.2.8, `@fontsource/instrument-serif` 5.2.7 |
+| Local type | `@fontsource-variable/dm-sans` 5.2.8 |
 | Build | Vite 7.3.8, TypeScript 5.9.3, `@types/react` 19.2.10, `@types/react-dom` 19.2.3, `@types/node` 24.10.1 |
 | Browser checks and formatting | Playwright 1.58.2, axe-core 4.11.1, Prettier 3.8.1 |
 

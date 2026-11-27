@@ -23,7 +23,7 @@ npm run build
 npm start
 ```
 
-Open [http://127.0.0.1:4173/](http://127.0.0.1:4173/) or the URL printed by the server. Choose **Explore demo**. The first case is **TR-001 · Administrative change**. Select its private note, follow a finding citation and open the relay preview. The two inference actions show their configuration requirements. [Complete walkthrough](README.md#a-case-to-try)
+Open [the portable workspace](http://127.0.0.1:4173/) and choose **Inspect live case**. In DEP-001, capture the live regional policy, inspect the two evidence sources, and save a scoped review. Fresh network reads require internet access. Optional AI actions explain their configuration requirements. [Walkthrough](README.md#a-case-to-try)
 
 Keep using the same browser profile and origin to retain the workspace. The browser stores cases and the sample register in IndexedDB. For an offline rehearsal, wait for **Settings → Offline shell ready**, disconnect the browser, reload the same URL and add a private annotation. Restore the connection and confirm the annotation remains. This tests the offline app and its storage. Offline model execution has a separate device test.
 
@@ -84,7 +84,7 @@ To intentionally refresh the checked-in screenshots, set `TIGERRELAY_CAPTURE=1` 
 
 **Evidence → Import observation** accepts one UTF-8 JSON observation up to 64,000 bytes. Use an authorized export in the format shown in [sample-import.json](public/sample-import.json). Include `version` (1), `kind` (`authorized-observation`), `recordId`, `title`, `source`, `observedAt` (ISO date-time with zone) and `description`. IDs accept up to 72 ASCII letters, digits, underscores or hyphens. Unexpected fields and conflicting duplicate records are rejected. Importing a file creates private local evidence.
 
-Review files are explicit exports containing selected catalog records. Downloaded files remain wherever the reviewer saved them. **Settings** lets an operator delete a selected case or confirm a full rehearsal reset. A reset removes local case history, restores the opening cases and clears the synthetic register. In the installed profile a full reset also clears the sample source journal. Deleting just an installed case preserves its source event. Use a disposable browser profile or a separate installed directory for a clean rehearsal that preserves your existing cases.
+Review files are explicit exports containing selected versioned release or practice records. Downloaded files remain wherever the reviewer saved them. **Settings** lets an operator delete a selected case or confirm a full rehearsal reset. A reset removes local case history, restores the production deployment case and clears the synthetic register. In the installed profile a full reset also clears the sample source journal. Deleting just an installed case preserves its source event. Use a disposable browser profile or a separate installed directory for a clean rehearsal that preserves your existing cases.
 
 ## Troubleshooting
 
@@ -115,4 +115,4 @@ firebase deploy --only hosting --project tigerrelay
 npm run test:production
 ```
 
-To repeat the exact-request comparison with one real synthetic cloud generation, run `npm run test:production -- --cloud`. The default hosted smoke test uses no model calls. The repo contains the static hosting rules in [firebase.json](firebase.json). Rebuild after any change to Vite settings. Keep Firebase CLI login credentials and App Check debug tokens out of Vite settings.
+To repeat the exact-request comparison with one real cloud generation using only the committed release fields, run `npm run test:production -- --cloud`. The default hosted smoke test uses no model calls. The repo contains the static hosting rules in [firebase.json](firebase.json). Rebuild after any change to Vite settings. Keep Firebase CLI login credentials and App Check debug tokens out of Vite settings.

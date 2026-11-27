@@ -7,7 +7,7 @@ import {
   GoogleAIBackend,
   InferenceMode,
 } from 'firebase/ai'
-import { initialState, eligibleIds } from '../src/domain.ts'
+import { seedCase, eligibleIds } from '../src/domain.ts'
 import { generationConfig } from '../src/model-format.ts'
 import { packetFor } from '../src/domain.ts'
 import { previewCloud, contentFor } from '../src/relay.ts'
@@ -81,7 +81,7 @@ test('pinned Firebase SDK serializes only the consented evidence into its genera
     },
     'offline-sdk-test',
   )
-  const c = initialState().cases[0],
+  const c = seedCase('TR-001'),
     ids = eligibleIds(c),
     preview = previewCloud(c, ids)
   c.records[1].text = 'TEST_ONLY_UNSHARED_PRIVATE_STRING'

@@ -508,3 +508,17 @@ dialog::backdrop {
     padding: 13px;
   }
 }
+.practice-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.81rem;
+  color: var(--muted);
+  margin: 4px 0 10px;
+}
+.practice-toggle input {
+  width: 16px;
+  min-height: 16px;
+  height: 16px;
+  margin: 0;
+}

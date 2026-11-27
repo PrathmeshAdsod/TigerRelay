@@ -123,19 +123,17 @@ try {
   await page.getByRole('heading', { name: 'Investigation workspace' }).waitFor()
   await audit('home')
   await shot('landing')
-  assert.equal(await page.locator('.plot-column').count(), 6)
-  await page
-    .getByRole('link', { name: /TR-002 .*Unexpected access review .*sample eligible/ })
-    .click()
-  await page
-    .getByRole('heading', { name: 'Unexpected access review' })
-    .waitFor()
+  await page.getByRole('link', { name: 'Inspect live case' }).click()
+  await page.getByRole('heading', { name: 'Regional AI cache policy' }).waitFor()
+  await page.getByRole('button', { name: 'Capture live response' }).waitFor()
+  await shot('release-case')
   await goto(portable, '')
   await page.setViewportSize({ width: 390, height: 844 })
   await shot('overview-mobile')
   await noOverflow('Mobile overview')
   await page.setViewportSize({ width: 1440, height: 1000 })
-  await page.getByRole('link', { name: 'Explore demo', exact: true }).click()
+  await page.goto(portable + '/#/investigate/TR-001')
+  await button('Load practice case').click()
   await page
     .getByRole('heading', { name: 'Administrative change', exact: true })
     .waitFor()
@@ -212,6 +210,7 @@ try {
   const reviewer = await browser.newContext()
   const peer = await reviewer.newPage()
   await peer.goto(portable + '/#/investigate/TR-001')
+  await peer.getByRole('button', { name: 'Load practice case' }).click()
   await peer.getByRole('button', { name: 'Review handoff' }).click()
   await peer.getByLabel('Review file').setInputFiles({
     name: 'packet.json',
@@ -276,6 +275,7 @@ try {
     for (const route of [
       '',
       'watch',
+      'investigate/DEP-001',
       'investigate/TR-001',
       'evidence',
       'connections',
@@ -297,7 +297,7 @@ try {
     }
   }
   pass(
-    'All six views fit 1440, 1024, 390 and 320 CSS pixels; compact menu navigates',
+    'All six views, including production and practice investigations, fit four widths; compact menu navigates',
   )
   await page.setViewportSize({ width: 1440, height: 900 })
   await goto(portable, 'connections')
@@ -319,7 +319,7 @@ try {
   await page
     .getByRole('heading', { name: 'What needs your attention?' })
     .waitFor()
-  assert.equal(await page.locator('.caserow').count(), 6)
+  assert.equal(await page.locator('.caserow').count(), 1)
   pass(
     'Open a catalog case, cancel and confirm deletion, restore initial workspace',
   )
@@ -329,15 +329,17 @@ try {
   await button('Produce sample event').click()
   await page.getByText(/Collected event \d+\. Open Watch/).waitFor()
   await goto(service, 'watch')
+  await page.getByLabel('Include practice cases').check()
   assert(
     (await page
       .getByText('Sandbox review register', { exact: true })
-      .count()) >= 2,
+      .count()) === 1,
   )
   pass(
     'Installed profile, genuine SQLite journal write and independent collector ingestion',
   )
-  await goto(service, 'investigate/TR-043')
+  await page.goto(service + '/#/investigate/TR-043')
+  await button('Load practice case').click()
   await button('Review case').first().click()
   await page
     .getByRole('combobox', { name: 'Decision', exact: true })

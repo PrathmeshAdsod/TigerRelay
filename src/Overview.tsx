@@ -14,7 +14,8 @@ import {
   ScanLine,
 } from 'lucide-react'
 import type { Case, Workspace } from './domain.ts'
-import { stage } from './domain.ts'
+import { stage, isPracticeCase } from './domain.ts'
+import { hostingId } from './hosting-evidence.ts'
 
 function Meter({ part, total }: { part: number; total: number }) {
   const active = total ? Math.round((part / total) * 12) : 0
@@ -48,14 +49,47 @@ function CaseChart({ cases }: { cases: Case[] }) {
       <div className="chart-legend">
         <span>
           <i />
-          Sample eligible
+          Relay eligible
         </span>
         <span>
           <i />
           Local only
         </span>
       </div>
-      {visible.length ? (
+      {sorted.length === 1 ? (
+        <div className="single-case-evidence">
+          <a
+            className="single-case-link"
+            href={'#/investigate/' + sorted[0].id}
+          >
+            <span>{sorted[0].id}</span>
+            <strong>{sorted[0].title}</strong>
+            <ArrowUpRight size={16} />
+          </a>
+          <div className="composition" aria-hidden="true">
+            {sorted[0].records.map((r) => (
+              <i
+                key={r.id}
+                className={r.classification === 'Local only' ? 'local' : ''}
+              />
+            ))}
+          </div>
+          {sorted[0].records.slice(0, 3).map((r) => (
+            <div className="source-line" key={r.id}>
+              <span>{r.source}</span>
+              <strong>
+                {r.classification === 'Local only'
+                  ? 'Local only'
+                  : 'Relay eligible'}
+              </strong>
+            </div>
+          ))}
+          <a className="textlink" href="#/evidence">
+            View all {sorted[0].records.length} records{' '}
+            <ArrowUpRight size={14} />
+          </a>
+        </div>
+      ) : visible.length ? (
         <>
           <div className="plot">
             <div className="plot-grid" aria-hidden="true">
@@ -78,7 +112,7 @@ function CaseChart({ cases }: { cases: Case[] }) {
                   c.title +
                   ' · ' +
                   eligible +
-                  ' sample eligible, ' +
+                  ' relay eligible, ' +
                   local +
                   ' local only'
                 return (
@@ -106,7 +140,7 @@ function CaseChart({ cases }: { cases: Case[] }) {
                     </span>
                     <span className="bar-label">{c.id}</span>
                     <span className="bar-detail" aria-hidden="true">
-                      {eligible} sample eligible
+                      {eligible} relay eligible
                       <br />
                       {local} local only
                     </span>
@@ -157,11 +191,11 @@ function CaseChart({ cases }: { cases: Case[] }) {
 }
 
 export default function Overview({ workspace }: { workspace: Workspace }) {
-  const cases = workspace.cases
+  const cases = workspace.cases.filter((c) => !isPracticeCase(c))
   const records = cases.flatMap((c) => c.records)
   const awaiting = cases.filter((c) => stage(c) === 'Needs review')
   const local = records.filter((r) => r.classification === 'Local only').length
-  const featured = cases.find((c) => c.id === 'TR-001') ?? cases[0]
+  const featured = cases.find((c) => c.id === hostingId) ?? cases[0]
   const queue = [...cases]
     .sort(
       (a, b) =>
@@ -237,15 +271,20 @@ export default function Overview({ workspace }: { workspace: Workspace }) {
                   className="spotlight-action"
                   href={'#/investigate/' + featured.id}
                 >
-                  {featured.id === 'TR-001' ? 'Explore demo' : 'Open case'}{' '}
+                  {featured.origin === 'deployment'
+                    ? 'Inspect live case'
+                    : 'Open case'}{' '}
                   <ArrowUpRight size={16} />
                 </a>
               </>
             ) : (
               <>
-                <h2>Open a sample case</h2>
-                <a className="spotlight-action" href="#/connections">
-                  Sample library <ArrowUpRight size={16} />
+                <h2>Inspect a deployment</h2>
+                <a
+                  className="spotlight-action"
+                  href={'#/investigate/' + hostingId}
+                >
+                  Open deployment case <ArrowUpRight size={16} />
                 </a>
               </>
             )}

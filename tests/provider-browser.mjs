@@ -121,10 +121,15 @@ try {
   page = await ctx.newPage()
   page.setDefaultTimeout(12000)
   await page.goto(origin + '/#/investigate/TR-001')
+  await page.getByRole('button', { name: 'Load practice case' }).click()
   const button = (name) => page.getByRole('button', { name, exact: true })
   await button('Inspect relay').click()
   await button('Prepare device model').click()
   await page.getByText(/On-device inference is unavailable/).waitFor()
+  await button('Review cloud alternative').click()
+  assert(await page.getByRole('dialog').locator('pre').isVisible())
+  assert(!(await button('Continue with cloud review').isEnabled()))
+  await page.getByText('Exact outgoing request body', { exact: true }).click()
   assert.equal(wire.length, 0)
   await page.evaluate(() => {
     Object.defineProperty(window, 'LanguageModel', {
@@ -204,6 +209,7 @@ try {
   })
   const deniedPage = await denied.newPage()
   await deniedPage.goto(origin + '/#/investigate/TR-001')
+  await deniedPage.getByRole('button', { name: 'Load practice case' }).click()
   await deniedPage
     .getByRole('button', { name: 'Inspect relay', exact: true })
     .click()

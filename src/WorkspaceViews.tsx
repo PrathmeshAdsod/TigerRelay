@@ -20,7 +20,13 @@ import {
   Plus,
   ChevronRight,
 } from 'lucide-react'
-import { stage, kindName, currentReview, samples } from './domain.ts'
+import {
+  stage,
+  kindName,
+  currentReview,
+  samples,
+  isPracticeCase,
+} from './domain.ts'
 import type { Workspace, Case } from './domain.ts'
 import { configured } from './config.ts'
 import { installed, sourceHealth, produce, readWorkspace } from './store.ts'
@@ -30,6 +36,7 @@ import type { Sheet } from './Investigation.tsx'
 const originName = (c: Case) =>
   ({
     sample: 'Sample library',
+    deployment: 'Firebase Hosting',
     collector: 'Local collector',
     imported: 'Private import',
   })[c.origin]
@@ -47,8 +54,10 @@ function useFilter(key: string) {
 }
 export function Watch({ s }: { s: Workspace }) {
   const [search, setSearch] = useFilter('watch'),
-    [filter, setFilter] = useFilter('stage')
-  const cases = s.cases
+    [filter, setFilter] = useFilter('stage'),
+    [practice, setPractice] = useFilter('watch:practice')
+  const visible = s.cases.filter((c) => practice || !isPracticeCase(c))
+  const cases = visible
     .filter(
       (c) =>
         (!filter || stage(c) === filter) &&
@@ -80,15 +89,15 @@ export function Watch({ s }: { s: Workspace }) {
         {[
           [
             'Needs review',
-            s.cases.filter((c) => stage(c) === 'Needs review').length,
+            visible.filter((c) => stage(c) === 'Needs review').length,
           ],
           [
             'Reviewed decisions',
-            s.cases.filter((c) => !!currentReview(c)).length,
+            visible.filter((c) => !!currentReview(c)).length,
           ],
           [
             'Source unavailable',
-            s.cases.filter((c) => c.health === 'unavailable').length,
+            visible.filter((c) => c.health === 'unavailable').length,
           ],
         ].map(([k, v]) => (
           <div key={k}>
@@ -129,6 +138,16 @@ export function Watch({ s }: { s: Workspace }) {
           )}
         </select>
       </div>
+      {s.cases.some(isPracticeCase) && (
+        <label className="practice-toggle">
+          <input
+            type="checkbox"
+            checked={!!practice}
+            onChange={(e) => setPractice(e.target.checked ? 'yes' : '')}
+          />
+          Include practice cases
+        </label>
+      )}
       <div className="caselist">
         {cases.map((c) => (
           <a key={c.id} className="caserow" href={'#/investigate/' + c.id}>
@@ -195,8 +214,11 @@ export function EvidenceView({
   const [q, setQ] = useFilter('evidence'),
     [source, setSource] = useFilter('source'),
     [klass, setKlass] = useFilter('classification'),
-    [day, setDay] = useFilter('date')
-  const all = s.cases.flatMap((c) => c.records.map((e) => ({ c, e }))),
+    [day, setDay] = useFilter('date'),
+    [practice, setPractice] = useFilter('evidence:practice')
+  const all = s.cases
+      .filter((c) => practice || !isPracticeCase(c))
+      .flatMap((c) => c.records.map((e) => ({ c, e }))),
     rows = all.filter(
       ({ c, e }) =>
         (!klass || e.classification === klass) &&
@@ -222,6 +244,16 @@ export function EvidenceView({
           Import observation
         </button>
       </div>
+      {s.cases.some(isPracticeCase) && (
+        <label className="practice-toggle">
+          <input
+            type="checkbox"
+            checked={!!practice}
+            onChange={(e) => setPractice(e.target.checked ? 'yes' : '')}
+          />
+          Include practice cases
+        </label>
+      )}
       <div className="filters wrap">
         <div className="search">
           <Search />
@@ -250,6 +282,7 @@ export function EvidenceView({
           <option value="">All visibility</option>
           <option>Local only</option>
           <option>Sample eligible</option>
+          <option>Release eligible</option>
         </select>
         <input
           type="date"
@@ -350,10 +383,25 @@ export function Connections({
       </div>
       <section className="settingsrow">
         <div className="featureicon">
+          <Radio />
+        </div>
+        <div>
+          <h2>Production Hosting</h2>
+          <p>
+            The deployment case pairs a versioned configuration with a public
+            HTTPS response. A fresh read checks the policy served by Firebase.
+          </p>
+          <a className="button" href="#/investigate/DEP-001">
+            Inspect deployment case <ArrowUpRight size={15} />
+          </a>
+        </div>
+      </section>
+      <section className="settingsrow">
+        <div className="featureicon">
           <Database />
         </div>
         <div>
-          <h2>Curated sample library</h2>
+          <h2>Optional practice library</h2>
           <Pill>Bundled snapshots</Pill>
           <p>
             {s.cases.filter((c) => c.origin === 'sample').length} sample cases
@@ -552,8 +600,8 @@ export function Settings({
           </Pill>
           <p>
             Device inference runs in an active supported Chrome tab. The relay
-            requires a separate preview and confirmation for eligible synthetic
-            cloud requests.
+            requires a separate preview and confirmation for eligible cloud
+            requests.
           </p>
           <button className="textlink" onClick={() => open('guide')}>
             Open installation guide
