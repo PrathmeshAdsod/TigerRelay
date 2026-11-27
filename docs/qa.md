@@ -1,0 +1,25 @@
+# Interaction and accessibility QA
+
+Local production build, 27 November 2026. The recording target is the Web application in desktop Chrome. The four captures below come from the functioning credential-free interface.
+
+| Step | Observed behavior | Capture |
+| --- | --- | --- |
+| 1. Open the workspace | Explore demo enters the administrative-change case directly. The installation guide remains accessible without an account. | [Landing](screenshots/landing.png) |
+| 2. Inspect the evidence | The horizontal sequence becomes a vertical list on small screens. Arrow keys change the selected source record. Finding citations take the reader to the original excerpt. The private note has no invented source timestamp. | [Investigation at 1440 px](screenshots/investigation.png) |
+| 3. Review the relay | Checkboxes limit the catalog records. The human-readable field summary accompanies the full outgoing JSON. Unconfigured cloud and device actions show their availability. Escape closes the native dialog. | [Relay inspection](screenshots/relay.png) |
+| 4. Continue from another session | A response accepted from a second browser profile becomes a private case record. The evidence revision advances. After going offline, the prepared shell reloads and a local annotation persists. | [Mobile case after handoff](screenshots/mobile.png) |
+
+## Issues found and corrected
+
+- Undated evidence could sort before known timestamps because of locale punctuation ordering. Explicit timestamp ordering and a stable record-ID tie break keep undated context grouped after dated records.
+- The initial full request preview scrolled without an accessible focus target. The JSON region now accepts keyboard focus. The drawer also shows the included fields without requiring the operator to read transport JSON.
+- Long generated record IDs squeezed the case timeline into broken words on mobile. Revision-scoped annotation IDs, a bounded metadata column and a separate full-ID detail view keep labels readable.
+- The mobile menu takes keyboard focus, keeps navigation inside the open menu and supports Escape. On desktop the left rail stays visible as the content scrolls.
+
+## Measurements and limits
+
+Headless Google Chrome **158.0.8127.37** exercised the landing page and five workspace views at **1440, 1024, 390 and 320 CSS pixels**. The 24 route/width checks found no page-level horizontal overflow. The browser suite also covered empty search, private import, two-session packet exchange, SQLite collection, independent read outcomes, retention controls and prepared offline editing.
+
+axe-core **4.11.1** reported zero violations for the WCAG 2 A/AA and 2.1 A/AA tags in the tested landing, desktop case, relay, Watch and mobile case states. No off-origin page request or uncaught page exception was observed in the credential-free workflow. Automated accessibility checks and desktop responsive testing leave screen-reader usability and native-device behavior unmeasured.
+
+Run `npm run build` followed by `npm run test:browser`. Screenshot capture is opt-in through `TIGERRELAY_CAPTURE=1`.
