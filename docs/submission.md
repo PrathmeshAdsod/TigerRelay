@@ -1,5 +1,7 @@
 # TigerRelay submission draft
 
+**Draft status.** The description and outline below describe the archived deployment walkthrough. The [handoff review](handoff-review.md) identifies the security investigation to demonstrate and the cloud-policy change needed before preparing the final competition entry.
+
 **Target:** #BuildHybridAI 2026, Web / Chrome. Submit by **1 December 2026 at 03:30 IST** (30 November at 14:00 PST / 22:00 UTC). Judging runs 10–16 December Pacific time. The rules first check eligibility and viability, then score each of four equally weighted criteria from 1 to 5. Ties use the criteria in listed order. Finish the recording and publish the exact judged revision before the deadline. [Official rules, sections 4, 6–8](https://firebasehybridaihackathon.devpost.com/rules)
 
 ## Description for Devpost

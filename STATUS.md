@@ -4,6 +4,8 @@
 
 The production walkthrough opens DEP-001, a real TigerRelay Git configuration and a timestamped first-party HTTP response. Fresh captures and post-review checks read the public Firebase endpoint. New workspaces open with this case. Practice cases are optional and prior local history is preserved.
 
+The 2:48 deployment film is [archived with its interactive player](demo-film/Watch.html). The [handoff review](docs/handoff-review.md) explains why the security investigation should lead the competition entry and documents a cloud-policy mismatch in this deployed version.
+
 Hosting version `2facdba015020aa3` passed the signed-out production check, including one attested cloud generation, an unavailable read offline and a verified fresh read after reconnecting. The device run used the preceding Hosting version `221c97e42d57667a` of the same case. The final version also passed the isolated consented-fallback regression.
 
 | Area | Status | Evidence |
@@ -18,12 +20,12 @@ Hosting version `2facdba015020aa3` passed the signed-out production check, inclu
 | Signed-out production check | Passed on DEP-001 | On the final Hosting version a fresh production read returned HTTP 200 and a no-store header. One App Check–attested cloud generation matched the approved release packet, cited DEP-001-E01 and reported in_cloud in 5.975 s. The runtime readings were excluded. The offline read was Unavailable. After reconnection, a new read verified the policy and persisted after reload. |
 | Free-tier availability | Passed for tested routes | The live endpoint allowed cloud access from the test location. Firebase Hosting’s restrictive geographic test variants for France, Switzerland and the UK returned ineligible. The cloud client checks the uncached response before requesting attestation. [Hosting setup](SETUP.md#production-hosting) |
 | Offline model inference | Awaiting a disconnected run on a prepared profile | The signed-out offline shell and manual workflow passed. The separate automated Chrome profile reported its device model unavailable. A fresh device generation after disconnecting the already-prepared interactive profile remains unverified. |
-| Connectors and submission | Local collector verified; competition release pending | The installed connector reads the fixed synthetic SQLite source. The primary live source reads the app’s own Firebase Hosting response. Other authorized observations enter through bounded file import. The source repository is private. Public source, final video and Devpost submission remain pending. |
+| Connectors and submission | Local collector verified; competition release pending | The installed connector reads the fixed synthetic SQLite source. The primary live source reads the app’s own Firebase Hosting response. Other authorized observations enter through bounded file import. The source repository is private. The deployment film is archived. Public source, selection and publication of the competition video, and Devpost submission remain pending. |
 
 ## Remaining competition gates
 
 1. If the recording claims disconnected Nano inference, verify a fresh generation on the prepared recording profile with its tab offline. The app’s offline manual review already passed.
-2. Record the genuine DEP-001 workflow. Show the earlier source, fresh observation, local and cloud inputs, human decision and separate production check.
+2. Restore the handoff's cloud policy and rehearse the administrative-change investigation. Use the recorded DEP-001 workflow as supporting evidence. [Scope and recommended sequence](docs/handoff-review.md)
 3. Keep the repository private until the owner releases the licensed judged revision before the deadline. Record and publish the English demonstration, verify the public links signed out, and complete the participant’s Devpost attestations. The deadline is **1 December 2026 at 03:30 IST**. [Submission plan and official sources](docs/submission.md)
 
 ## Reproduction notes
