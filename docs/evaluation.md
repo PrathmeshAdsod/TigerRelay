@@ -25,6 +25,12 @@ The test observed zero false matching approvals and zero false verified conditio
 
 A fixture's recorded read describes its synthetic snapshot. An operator who records a new decision still needs a new check. For example, TR-043 retains a matching approval record while verification is unavailable. In TR-038 the review record had the expected value even though no matching approval was supplied.
 
+## AWS access case on the public release
+
+On the same synthetic AR-1842 revision, prepared desktop Chrome classified the production grant as unexpected and linked the activity record and private maintenance note. A real cloud interpretation received only the synthetic event, classified intent as insufficient and cited that event. The cloud request excluded the ticket and maintenance note. The comparison of role, account, policy and time is deterministic and runs before either model.
+
+Two earlier device readings identified specific failures. One transferred a staging plan to the production grant. A second mentioned the operator but cited only the event. The final question names the actual target, and the device route accepts a definite intent finding only with an eligible contextual citation; it may ask the device once to reconsider and otherwise leaves the decision with the reviewer. The final model mentioned the staging ticket in prose but its clickable citations covered only the audit event and operator note. This single development case does not establish held-out accuracy or time saved.
+
 ## Semantic evaluation
 
 | Runtime path | Cases evaluated | Semantic label, citation and latency results |

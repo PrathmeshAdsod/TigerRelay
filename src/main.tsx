@@ -20,6 +20,8 @@ import type { Op } from './operations.ts'
 import { installed, readWorkspace, commit } from './store.ts'
 import { Brand, Guide, Modal, navigation } from './ui.tsx'
 import Overview from './Overview.tsx'
+import { AccessImport } from './AccessReview.tsx'
+import { accessDemoId } from './access-review.ts'
 import Investigation from './Investigation.tsx'
 import type { Sheet } from './Investigation.tsx'
 import {
@@ -149,10 +151,14 @@ function App() {
       (route === 'home'
         ? 'Investigation workspace'
         : route === 'investigate'
-          ? (c?.title ?? 'Investigation')
+          ? routeId && c?.id !== routeId
+            ? routeId === accessDemoId
+              ? 'AWS access investigation'
+              : 'Investigation'
+            : (c?.title ?? 'Investigation')
           : (navigation.find((n) => n.id === route)?.label ?? 'Workspace')) +
       ' · TigerRelay'
-  }, [route, c?.title])
+  }, [route, routeId, c?.id, c?.title])
   function open(which: Sheet) {
     setMessage('')
     setOverlayCase(c)
@@ -206,6 +212,8 @@ function App() {
   }
   const activeNav = navigation.find((n) => n.id === route)
   const sheetTitle: Record<Exclude<Sheet, null>, string> = {
+    'access-import': 'Compare access records',
+    'access-ticket': 'Compare another ticket',
     guide: 'Installation guide',
     review: 'Review this case',
     annotate: 'Add private annotation',
@@ -367,7 +375,19 @@ function App() {
                 </button>
               </div>
             ) : route === 'home' ? (
-              <Overview workspace={workspace} />
+              <Overview
+                workspace={workspace}
+                openFiles={() => open('access-import')}
+                openExample={async () => {
+                  if (
+                    await run({
+                      kind: 'action',
+                      action: { type: 'open-access-example' },
+                    })
+                  )
+                    location.hash = '/investigate/' + accessDemoId
+                }}
+              />
             ) : route === 'watch' ? (
               <Watch s={workspace} />
             ) : route === 'investigate' ? (
@@ -392,8 +412,31 @@ function App() {
                 />
               ) : (
                 <div className="empty">
-                  <h2>Case unavailable</h2>
-                  {routeId === hostingId ? (
+                  {routeId === accessDemoId ? (
+                    <>
+                      <h1>Was this production access approved?</h1>
+                      <p>
+                        Compare an AWS grant with its change ticket, then decide
+                        what to ask the owner. This example uses synthetic
+                        records.
+                      </p>
+                    </>
+                  ) : (
+                    <h2>Case unavailable</h2>
+                  )}
+                  {routeId === accessDemoId ? (
+                    <button
+                      className="button primary"
+                      onClick={() =>
+                        run({
+                          kind: 'action',
+                          action: { type: 'open-access-example' },
+                        })
+                      }
+                    >
+                      Open synthetic investigation
+                    </button>
+                  ) : routeId === hostingId ? (
                     <button
                       className="button primary"
                       onClick={() =>
@@ -475,7 +518,20 @@ function App() {
               {message}
             </div>
           )}
-          {sheet === 'guide' ? (
+          {sheet === 'access-import' || sheet === 'access-ticket' ? (
+            <AccessImport
+              save={act}
+              event={
+                sheet === 'access-ticket'
+                  ? overlayCase?.access?.event
+                  : undefined
+              }
+              done={(id) => {
+                close()
+                location.hash = '/investigate/' + id
+              }}
+            />
+          ) : sheet === 'guide' ? (
             <Guide />
           ) : sheet === 'import' ? (
             <ImportForm act={act} done={close} />

@@ -28,6 +28,7 @@ import {
 } from './relay.ts'
 import { readFile, download, readWorkspace } from './store.ts'
 import { Pill } from './ui.tsx'
+import { compareAccess } from './access-review.ts'
 
 function useDraft(key: string) {
   const [draft, set] = useState(() => {
@@ -112,6 +113,59 @@ export function ReviewForm({
           maxLength={1600}
         />
       </label>
+      {c.access && decision === 'Request evidence' && (
+        <button
+          className="textlink"
+          type="button"
+          onClick={() => {
+            const e = c.access!
+            const local = c.analyses.findLast(
+              (a) => a.route === 'local' && a.revision === c.revision,
+            )
+            const detail = compareAccess(e)
+            const display = (value: string) =>
+              value.length > 160
+                ? value.slice(0, 75) + '…' + value.slice(-75)
+                : value
+            const fields = detail.checks
+              .filter((x) => x.expected && x.expected !== x.observed)
+              .map(
+                (x) =>
+                  x.field +
+                  ' recorded ' +
+                  display(x.observed) +
+                  ', ticket ' +
+                  display(x.expected!) +
+                  '.',
+              )
+              .join(' ')
+            setText(
+              (
+                'Please provide the approval covering ' +
+                e.event.role +
+                ' in account ' +
+                e.event.account +
+                ' for ' +
+                display(e.event.policy) +
+                ' at ' +
+                e.event.at +
+                '. ' +
+                (e.ticket ? 'Compared with ' + e.ticket.id + '. ' : '') +
+                ' Sources: ' +
+                manualFinding(c).ids.join(', ') +
+                '. ' +
+                fields +
+                (local?.result.questions[0]
+                  ? ' Open question from the device: ' +
+                    local.result.questions[0]
+                  : '')
+              ).slice(0, 1600),
+            )
+          }}
+        >
+          Draft request from evidence
+        </button>
+      )}
       <p className="hint">
         {c.origin === 'deployment'
           ? 'After recording a review, check the live hosting policy against the committed setting.'
@@ -334,7 +388,7 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
           <Cloud size={17} />
           Cloud packet review
         </h3>
-        {c.origin === 'sample' || c.origin === 'deployment' ? (
+        {c.origin === 'sample' ? (
           <>
             <p>
               Destination: Firebase AI Logic · {cloudModel}. Only the selected
@@ -383,11 +437,7 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
                 checked={!!key && consent === key}
                 onChange={(e) => setConsent(e.target.checked ? key : '')}
               />
-              <span>
-                {c.origin === 'deployment'
-                  ? 'I approve this exact release request.'
-                  : 'I approve this exact synthetic request.'}
-              </span>
+              <span>I approve this exact synthetic request.</span>
             </label>
             <button
               className="button primary"
@@ -399,8 +449,8 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
           </>
         ) : (
           <p>
-            Cloud relay is unavailable for collected and imported records.
-            Continue on this device.
+            This case stays on this device. Cloud review accepts only curated
+            synthetic records.
           </p>
         )}
       </section>
@@ -439,7 +489,7 @@ export function Handoff({
         Exchange eligible evidence by file. Reviewer labels are self-reported.
         You decide whether to append a response.
       </p>
-      {outgoing || c.origin === 'sample' || c.origin === 'deployment' ? (
+      {outgoing || c.origin === 'sample' ? (
         <section className="formsection">
           <h3>Prepare a packet</h3>
           <Selection c={c} ids={ids} set={setIds} />

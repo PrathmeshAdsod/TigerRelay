@@ -1,6 +1,15 @@
 import { z } from 'zod'
 import { assessCase } from './assessment.ts'
 import {
+  accessDemoId,
+  accessEvidence,
+  compareAccess,
+  demoAccess,
+  followupTicket,
+  makeAccessCase,
+} from './access-review.ts'
+import type { AccessEvidence } from './access-review.ts'
+import {
   hostingId,
   hostingUrl,
   changeRecord,
@@ -85,6 +94,7 @@ export type Inference = {
   result: Finding
 }
 export type Case = {
+  access?: AccessEvidence
   id: string
   title: string
   origin: 'sample' | 'imported' | 'collector' | 'deployment'
@@ -118,6 +128,8 @@ const names: Record<string, string> = {
   'TR-043': 'Unavailable review source',
 }
 const titles: Record<string, string> = {
+  access_change: 'Policy attachment',
+  approval_ticket: 'Change ticket',
   observation: 'Observed change',
   operator_note: 'Private note',
   synthetic_approval_record: 'Approval record',
@@ -208,8 +220,13 @@ export const initialState = (): Workspace => ({
   cases: [hostingCase()],
 })
 export function upgradeWorkspace(s: Workspace) {
-  if (s.releaseWorkspace) return false
-  if (!s.cases.some((c) => c.id === hostingId)) s.cases.unshift(hostingCase())
+  const oldScope = s.cases
+    .flatMap((c) => (c.origin === 'deployment' ? c.records : []))
+    .filter((r) => r.classification === 'Release eligible')
+  if (s.releaseWorkspace && !oldScope.length) return false
+  for (const record of oldScope) record.classification = 'Local only'
+  if (!s.releaseWorkspace && !s.cases.some((c) => c.id === hostingId))
+    s.cases.unshift(hostingCase())
   s.releaseWorkspace = true
   s.generation++
   return true
@@ -239,6 +256,17 @@ export function stage(c: Case) {
         : 'Reviewed'
 }
 export function manualFinding(c: Case) {
+  if (c.access) {
+    const result = compareAccess(c.access)
+    const latestTicket = c.records.findLast((r) => r.kind === 'approval_ticket')
+    return {
+      title: result.title,
+      text: result.detail,
+      ids: [c.records[0].id, ...(latestTicket ? [latestTicket.id] : [])],
+      question:
+        'What independent record ties this exact access change to an approval?',
+    }
+  }
   if (c.origin === 'deployment') {
     const latest = c.records.findLast((e) => e.kind === 'hosting_read')
     return {
@@ -299,6 +327,29 @@ export function packetFor(
   selected: string[],
 ) {
   const raw = c.origin === 'sample' && samples.find((s) => s.case_id === c.id)
+  if (c.origin === 'sample' && c.id === accessDemoId) {
+    const event = demoAccess.event,
+      id = accessDemoId + '-E01'
+    if (selected.length !== 1 || selected[0] !== id)
+      throw Error('Only the curated synthetic observation can leave this case.')
+    return {
+      version: 1 as const,
+      kind: 'synthetic-review-packet' as const,
+      policy: POLICY,
+      caseId: c.id,
+      revision: c.revision,
+      records: [
+        {
+          id,
+          kind: 'observation',
+          eventName: 'AttachRolePolicy',
+          role: event.role,
+          policy: event.policy,
+          observedAt: event.at,
+        } as Record<string, string>,
+      ],
+    }
+  }
   if (c.origin === 'deployment' && c.id === hostingId) {
     if (selected.length !== 1 || selected[0] !== changeRecord.id)
       throw Error('Select the versioned release record.')
@@ -394,6 +445,12 @@ export function validateFinding(value: unknown, allowed: string[]): Finding {
 }
 const decision = z.enum(['Request evidence', 'Record review'])
 export const actionSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('open-access-example') }),
+  z.strictObject({ type: z.literal('receive-example-ticket') }),
+  z.strictObject({
+    type: z.literal('import-access'),
+    evidence: accessEvidence,
+  }),
   z.strictObject({ type: z.literal('import'), alert: importedAlert }),
   z.strictObject({ type: z.literal('load-sample'), sampleId: id }),
   z.strictObject({ type: z.literal('load-release') }),
@@ -475,6 +532,42 @@ export function applyAction(
   at = new Date().toISOString(),
 ) {
   const action = actionSchema.parse(raw)
+  if (
+    action.type === 'open-access-example' ||
+    action.type === 'import-access'
+  ) {
+    const sample = action.type === 'open-access-example'
+    const next = makeAccessCase(
+      sample ? demoAccess : action.evidence,
+      sample,
+      at,
+    )
+    const prev = s.cases.find((c) => c.id === next.id)
+    if (prev) {
+      if (sample || JSON.stringify(prev.access) === JSON.stringify(next.access))
+        return
+      if (
+        !prev.access ||
+        JSON.stringify(prev.access.event) !== JSON.stringify(next.access!.event)
+      )
+        throw Error('This event ID already has different source evidence.')
+      if (!next.access?.ticket)
+        throw Error(
+          'This case already contains a ticket. Open its saved comparison.',
+        )
+      const newTicket = next.records[1]
+      prev.revision++
+      prev.records.push({ ...newTicket, id: prev.id + '-T' + prev.revision })
+      prev.access = next.access
+      prev.lastChanged = at
+      prev.activity.push({
+        at,
+        text: 'Compared a new supplied ticket; prior evidence and decisions retained.',
+      })
+    } else s.cases.unshift(next)
+    s.generation++
+    return
+  }
   if (action.type === 'load-release') {
     if (!s.cases.some((c) => c.id === hostingId)) {
       s.cases.unshift(hostingCase(at))
@@ -513,6 +606,24 @@ export function applyAction(
     throw Error('Case changed. Reopen its current evidence before continuing.')
   let event = ''
   switch (action.type) {
+    case 'receive-example-ticket': {
+      if (c.id !== accessDemoId || c.origin !== 'sample' || !c.access)
+        throw Error(
+          'This follow-up belongs to the synthetic access investigation.',
+        )
+      if (c.access.ticket?.id === followupTicket.id) return
+      c.access = { event: c.access.event, ticket: { ...followupTicket } }
+      const item = makeAccessCase(c.access, false, at).records[1]
+      c.revision++
+      c.records.push({
+        ...item,
+        id: c.id + '-T' + c.revision,
+        source: 'Curated follow-up ticket',
+      })
+      event =
+        'Received a second synthetic ticket. Review the new evidence revision.'
+      break
+    }
     case 'hosting-read': {
       if (c.origin !== 'deployment' || c.id !== hostingId)
         throw Error('This source belongs to the hosting case.')
@@ -578,6 +689,10 @@ export function applyAction(
       event = 'Human decision · ' + action.decision
       break
     case 'export': {
+      if (c.origin !== 'sample')
+        throw Error(
+          'Only curated synthetic evidence is eligible for a new review packet.',
+        )
       const key = JSON.stringify(packetFor(c, action.selected))
       if (c.exports.includes(key)) return
       c.exports.push(key)
@@ -621,7 +736,7 @@ export function applyAction(
           : c.records.map((e) => e.id)
       if (
         a.route === 'cloud' &&
-        ((c.origin !== 'sample' && c.origin !== 'deployment') ||
+        (c.origin !== 'sample' ||
           input.caseId !== c.id ||
           input.revision !== revision)
       )
@@ -637,7 +752,6 @@ export function applyAction(
   s.generation++
 }
 export function eligibleIds(c: Case) {
-  if (c.origin === 'deployment' && c.id === hostingId) return [changeRecord.id]
   return c.origin === 'sample'
     ? c.records
         .filter((e) => e.classification === 'Sample eligible')

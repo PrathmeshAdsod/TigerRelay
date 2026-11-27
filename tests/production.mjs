@@ -61,15 +61,31 @@ try {
   console.log(
     'PASS signed-out first-party production case and fresh Hosting response.',
   )
+  await button('Inspect relay').click()
+  assert.equal(await button('Continue with cloud review').count(), 0)
+  await button('Close dialog').click()
+  await open('')
+  await button('Investigate example').click()
+  await page.getByRole('heading', { name: 'Scope mismatch' }).first().waitFor()
+  await button('Cloud-visible evidence').click()
+  await page
+    .getByRole('heading', { name: 'Can this record establish approval?' })
+    .waitFor()
+  await button('Full local case').click()
   if (liveCloud) {
     await button('Inspect relay').click()
     await dialog.locator('summary').click()
     const approved = JSON.parse(await dialog.locator('pre').innerText())
-    assert(!JSON.stringify(approved).includes('DEP-001-H1'))
-    assert(!JSON.stringify(approved).includes('DEP-001-E02'))
-    assert(JSON.stringify(approved).includes('DEP-001-E01'))
+    for (const excluded of [
+      'CHG-1842',
+      'billing-export-stage',
+      'maintenance window',
+      'AR-1842-N00',
+    ])
+      assert(!JSON.stringify(approved).includes(excluded))
+    assert(JSON.stringify(approved).includes('AR-1842-E01'))
     assert.equal(generations.length, 0)
-    await page.getByLabel('I approve this exact release request.').check()
+    await page.getByLabel('I approve this exact synthetic request.').check()
     const started = Date.now()
     await button('Continue with cloud review').click()
     await text('Validated interpretation saved to the case file.').waitFor({
@@ -81,21 +97,45 @@ try {
     assert(await generations[0].headerValue('x-firebase-appcheck'))
     await button('Close dialog').click()
     const displayed = page.locator('section.section').filter({
-      has: text('cloud interpretation · SDK source in_cloud · v2'),
+      has: text('cloud interpretation · SDK source in_cloud · v1'),
     })
     await displayed
-      .getByRole('button', { name: 'DEP-001-E01', exact: true })
+      .getByRole('button', { name: 'AR-1842-E01', exact: true })
       .waitFor()
     assert.equal(
       await page.locator('.decision .pill').innerText(),
       'Not checked',
     )
     console.log(
-      'PASS DEP-001 v2: one attested generation matched the approved body; SDK in_cloud; E01 cited. Click to saved result: ' +
+      'Synthetic cloud interpretation: ' +
+        (await displayed.innerText())
+          .split('\n')
+          .slice(0, 7)
+          .join(' ')
+          .slice(0, 650),
+    )
+    console.log(
+      'PASS AR-1842: one attested synthetic generation matched the approved body; SDK in_cloud; E01 cited. Click to saved result: ' +
         elapsed +
         ' ms.',
     )
   }
+  await button('Prepare a decision').click()
+  await button('Draft request from evidence').click()
+  assert.match(
+    await page.getByLabel('Rationale').inputValue(),
+    /billing-export-prod/,
+  )
+  await button('Save decision').click()
+  await button('Receive the follow-up ticket (synthetic) →').click()
+  await page
+    .getByRole('heading', { name: 'Outside approval window' })
+    .first()
+    .waitFor()
+  await text('Evidence v2').waitFor()
+  console.log(
+    'PASS scope mismatch, cited human request, later ticket and reopened decision.',
+  )
   await open('settings')
   await text('Offline shell ready').waitFor()
   await context.setOffline(true)
@@ -109,10 +149,8 @@ try {
   await button('Save annotation').click()
   await text('Evidence v3').waitFor()
   await button('Inspect relay').click()
-  await page.getByLabel('I approve this exact release request.').check()
   const beforeOffline = generations.length
-  await button('Continue with cloud review').click()
-  await text('Connection unavailable. Your case is saved locally.').waitFor()
+  assert.equal(await button('Continue with cloud review').count(), 0)
   await button('Close dialog').click()
   await button('Review case').first().click()
   await page

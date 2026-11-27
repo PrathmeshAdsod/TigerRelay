@@ -94,7 +94,7 @@ export function hostingCase(at = new Date().toISOString()): Case {
         source: 'firebase.json · Git ' + changeRecord.commit.slice(0, 7),
         time: changeRecord.observedAt,
         ingested: at,
-        classification: 'Release eligible',
+        classification: 'Local only',
       },
       {
         id: 'DEP-001-E02',

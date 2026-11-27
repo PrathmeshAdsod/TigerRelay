@@ -1,39 +1,36 @@
 # TigerRelay submission draft
 
-**Draft status.** The description and outline below describe the archived deployment walkthrough. The [handoff review](handoff-review.md) identifies the security investigation to demonstrate and the cloud-policy change needed before preparing the final competition entry.
+**Draft for owner review.** The current entry leads with AWS access review. The earlier 2:48 deployment film is archived. The outline below describes the revised demonstration.
 
 **Target:** #BuildHybridAI 2026, Web / Chrome. Submit by **1 December 2026 at 03:30 IST** (30 November at 14:00 PST / 22:00 UTC). Judging runs 10–16 December Pacific time. The rules first check eligibility and viability, then score each of four equally weighted criteria from 1 to 5. Ties use the criteria in listed order. Finish the recording and publish the exact judged revision before the deadline. [Official rules, sections 4, 6–8](https://firebasehybridaihackathon.devpost.com/rules)
 
 ## Description for Devpost
 
-When a production change reaches the next shift, the ticket explains the intention. The on-call engineer still needs to establish which setting reached users and what evidence is safe to share. TigerRelay connects that decision to original records and a fresh read of the running system.
+A platform engineer sees that a policy was attached to a production role. Someone points to an approved ticket. Before closing the review, the engineer needs to know what the ticket actually covered and whether approval existed at the time. TigerRelay compares the AWS CloudTrail event with the supplied ticket, keeps the private explanation on the device and preserves what the engineer knew at each decision.
 
-Our working case concerns TigerRelay’s own regional AI availability endpoint. Firebase serves different availability responses by location. A cached response could be reused for the wrong visitor. Open the committed policy, inspect an earlier response, and take a fresh reading. Keep your observations on the device. Firebase AI Logic can interpret the full timeline locally. With explicit consent, the cloud can interpret the committed release fields. A human decides whether to close the review. A separate HTTPS read determines the observed outcome.
+The judge case is explicitly synthetic. Engineers can also import their own authorized CloudTrail logs and tickets into the same comparison. Firebase AI Logic lets the device interpret private context. A reviewer may authorize a separate cloud interpretation of a fixed synthetic event. Each model result identifies its source and cites the evidence it received. Field comparison and human review work independently of model availability.
 
 ## Testing instructions for the entry form
 
-Open the [hosted deployment case](https://tigerrelay.web.app/#/investigate/DEP-001) in desktop Chrome. The app is public and free. No credentials are required. Each browser profile gets an independent workspace. If you previously removed DEP-001, choose **Open deployment case** to restore its original evidence.
-
-1. Choose **Capture live response**. Compare the timestamp, HTTP status and cache directives with the versioned configuration. A fresh read requires an internet connection.
-2. Add a private observation in your own words. Open **Inspect relay**. In a supported Chrome profile with Gemini Nano available, prepare the model and choose **Interpret locally**. Inspect the SDK source and citation in the case file.
-3. In a region eligible for the unpaid Gemini tier, expand **Exact outgoing request body**, approve the release request and choose **Continue with cloud review**. Only DEP-001-E01 is eligible. The live readings, operator note and review rationale stay local. The manual check works independently of model availability.
-4. Choose **Review case**, select **Record review**, enter your rationale, save and choose **Check live policy**. TigerRelay reads production again. **Verified** means that this request received an HTTP 200 JSON response with both private and no-store cache directives. It does not establish approval, global behavior, or the state at another time.
+1. Open the [access investigation](https://tigerrelay.web.app/#/investigate/AR-1842) in desktop Chrome. Choose **Open synthetic investigation**. Each browser profile has its own workspace. No login is required.
+2. Select **Differences only**. Compare the production role with the staging role. Open each source. Switch to **Cloud-visible evidence** to inspect the scope of the prospective cloud request.
+3. Choose **Inspect AI evidence**. On a prepared Chrome profile, select **Prepare device model** and **Interpret locally**. Where unpaid Gemini is available, preview the exact synthetic request and approve one cloud review. Inspect both interpretations and their citations.
+4. Select **Prepare a decision → Draft request from evidence**, edit the request and save. Choose **Receive the follow-up ticket (synthetic)**. The corrected ticket names production, but it was approved ten minutes after access was granted. Inspect **Activity** to see the earlier decision.
+5. The home screen also supports real AWS log and ticket files via **Compare my files**. The form links a ticket template. For a live source check without private customer data, open the supporting Firebase Hosting case and capture the public response.
 
 ## Judging and recording plan
 
-The viability screen comes first. Each remaining criterion carries 25%. Judges can evaluate the submitted materials without opening the app. Target about 2:40 with English narration or subtitles. Record the actual output on the recording day. [Judging and testing rules](https://firebasehybridaihackathon.devpost.com/rules)
+The viability screen comes first. The four judging criteria carry equal weight. Judges may evaluate the submitted materials without opening the app. Aim for 2:40 with English narration, captions and the actual model output from the recording session. [Official judging rules](https://firebasehybridaihackathon.devpost.com/rules)
 
-| Time | What to show | Judging criterion |
+| Time | What the viewer sees | Judging criterion |
 | --- | --- | --- |
-| 0:00–0:25 | The handoff question, the real commit, and the earlier timestamped response. Explain why regional responses should not be reused for another visitor. | Potential impact |
-| 0:25–0:55 | Capture a current response and open the private local note. Show the source and the recorded timestamp. | Design |
-| 0:55–1:45 | Run on-device inference and select a citation. Preview the cloud input, show what was excluded, then show the genuine cloud result and SDK provenance. | Technological implementation and quality of the idea |
-| 1:45–2:25 | Record a human decision. Capture the separate fresh production check. Show the exact condition, actual outcome, time and history. | Design and technological implementation |
-| 2:25–2:40 | Explain what the next engineer can independently repeat. Point to the live link and licensed source once public. | Potential impact |
+| 0:00–0:25 | A production grant and the approved staging ticket. Introduce the engineer who must decide if the change was covered. | Potential impact |
+| 0:25–0:55 | Compare the role, account, policy and time. Click through to the two sources. | Design |
+| 0:55–1:45 | Read the private maintenance note on device. Show a genuine cited interpretation, the exact outgoing synthetic event and what the cloud can infer from it. | Technological implementation and quality of the idea |
+| 1:45–2:25 | Draft the evidence request and receive the second ticket. Reveal its timestamp. Reopen the decision history. | Design and technological implementation |
+| 2:25–2:40 | Show where a team brings its own authorized files. Close on what evidence is still needed to clear the grant. | Potential impact |
 
-In the 27 November rehearsal, the prepared Chrome profile returned an on-device finding that cited the fresh response. A signed-out cloud run cited only the eligible Git record. The post-review outcome came from the independent HTTP check. [Measured results](../STATUS.md)
-
-If the device or cloud service is unavailable during rehearsal, capture its actual availability and repeat on supported hardware when ready. Product impact and willingness to pay have not been measured with customers. The case provides a repeatable engineering demonstration.
+The archived deployment film demonstrates a different workflow. Customer demand, time saved and independent user success rates are unmeasured. [Release evidence](../STATUS.md)
 
 ## Owner’s release fields
 

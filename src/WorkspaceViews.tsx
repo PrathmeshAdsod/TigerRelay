@@ -282,7 +282,6 @@ export function EvidenceView({
           <option value="">All visibility</option>
           <option>Local only</option>
           <option>Sample eligible</option>
-          <option>Release eligible</option>
         </select>
         <input
           type="date"

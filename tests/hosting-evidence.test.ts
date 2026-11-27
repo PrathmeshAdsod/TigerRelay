@@ -39,10 +39,11 @@ test('a new workspace contains the actual release and old workspaces retain thei
   assert.equal(previous.cases.length, 1)
 })
 
-test('release packet contains only committed fields and rejects fabricated or private evidence', () => {
+test('legacy release files can be validated while the release has no newly eligible records', () => {
   const c = initialState().cases[0]
   c.records[0].text = 'PRIVATE'
-  const packet = packetFor(c, eligibleIds(c))
+  assert.deepEqual(eligibleIds(c), [])
+  const packet = packetFor(c, [changeRecord.id])
   assert.deepEqual(packet.records, [changeRecord])
   assert.deepEqual(validatePacket(packet), packet)
   assert.throws(() => packetFor(c, ['DEP-001-E02']))

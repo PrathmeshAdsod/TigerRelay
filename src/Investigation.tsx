@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { AccessComparison } from './AccessReview.tsx'
 import { hostingUrl, measureHosting } from './hosting-evidence.ts'
 import {
   Fingerprint,
@@ -32,6 +33,8 @@ import type { Case, Action } from './domain.ts'
 import { displayDate, displayTime, Pill } from './ui.tsx'
 import { configured } from './config.ts'
 export type Sheet =
+  | 'access-import'
+  | 'access-ticket'
   | 'guide'
   | 'review'
   | 'annotate'
@@ -183,6 +186,15 @@ export default function Investigation({
         </section>
       ) : (
         <>
+          {c.access && (
+            <AccessComparison
+              c={c}
+              link={link}
+              open={open}
+              act={saveAction}
+              busy={busy}
+            />
+          )}
           {c.origin === 'deployment' && (
             <section className="section hosting-source">
               <div className="sectionrow">

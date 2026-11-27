@@ -2,9 +2,21 @@
 
 **27 November 2026 · Web / Chrome.** [TigerRelay is live on Firebase Hosting](https://tigerrelay.web.app/). Project `tigerrelay` runs on Spark with billing disabled and optional AI monitoring off. Firebase Console showed the web application registered with App Check enforced for AI Logic.
 
-The production walkthrough opens DEP-001, a real TigerRelay Git configuration and a timestamped first-party HTTP response. Fresh captures and post-review checks read the public Firebase endpoint. New workspaces open with this case. Practice cases are optional and prior local history is preserved.
+## AWS access review
 
-The 2:48 deployment film is [archived with its interactive player](demo-film/Watch.html). The [handoff review](docs/handoff-review.md) explains why the security investigation should lead the competition entry and documents a cloud-policy mismatch in this deployed version.
+The [signed-out access investigation](https://tigerrelay.web.app/#/investigate/AR-1842) compares a CloudTrail policy attachment with the supplied ticket. Reviewers can use a labelled example or import their own authorized records. The example exposes a staging/production mismatch and a second approval that begins ten minutes after the grant. This revision restricts cloud inference to curated synthetic records. AWS imports, tickets and live deployment readings stay local.
+
+The production build and 23 Node tests passed. All 48 supplied fixtures and 12 additional evidence controls passed without model calls. Thirteen local Chrome workflow groups passed, including both approval discrepancies, real-format file import, persistence, accessibility and the unavailable cloud route for private cases. The isolated Firebase adapter regression matched three authorized request bodies against the preview using intercepted responses. No independent buyer evaluation or time-saved measurement has been conducted.
+
+On the published revision, prepared Chrome generated **not expected** on device using the synthetic production grant and private maintenance note (linked IDs AR-1842-E01 and AR-1842-N00). The same case and evidence revision produced **insufficient** in the cloud with only AR-1842-E01. An earlier trial had called the staging work planned. A second trial recognized the distinction but cited only the audit event. The revised device question targets the exact grant, and a bounded citation check requires context for an affirmative intent claim. This is one rehearsed case and does not measure general model accuracy.
+
+A fresh signed-out profile completed the mismatch, request, later ticket, offline review, reconnect and independent Hosting read. An attested cloud wire check on the preceding build matched the displayed request body and returned in 5.464 seconds. The final build repeated both hosted model routes interactively; the signed-out smoke ran without a model request. The 2:48 [deployment film](demo-film/Watch.html) is preserved.
+
+## Archived deployment-case rehearsal
+
+The previous production walkthrough opened DEP-001, a real TigerRelay Git configuration and a timestamped first-party HTTP response. Fresh captures and post-review checks read the public Firebase endpoint. New workspaces open with this case. Practice cases are optional and prior local history is preserved.
+
+The 2:48 deployment film is [archived with its interactive player](demo-film/Watch.html). The [handoff review](docs/handoff-review.md) explains why the security investigation should lead the competition entry and documents a cloud-policy mismatch in the archived release.
 
 Hosting version `2facdba015020aa3` passed the signed-out production check, including one attested cloud generation, an unavailable read offline and a verified fresh read after reconnecting. The device run used the preceding Hosting version `221c97e42d57667a` of the same case. The final version also passed the isolated consented-fallback regression.
 
@@ -25,7 +37,7 @@ Hosting version `2facdba015020aa3` passed the signed-out production check, inclu
 ## Remaining competition gates
 
 1. If the recording claims disconnected Nano inference, verify a fresh generation on the prepared recording profile with its tab offline. The app’s offline manual review already passed.
-2. Restore the handoff's cloud policy and rehearse the administrative-change investigation. Use the recorded DEP-001 workflow as supporting evidence. [Scope and recommended sequence](docs/handoff-review.md)
+2. Have a platform engineer review an authorized historical case locally. Record the verdict, the evidence they still needed and the time taken using their current workflow and TigerRelay. [Scope and recommended sequence](docs/handoff-review.md)
 3. Keep the repository private until the owner releases the licensed judged revision before the deadline. Record and publish the English demonstration, verify the public links signed out, and complete the participant’s Devpost attestations. The deadline is **1 December 2026 at 03:30 IST**. [Submission plan and official sources](docs/submission.md)
 
 ## Reproduction notes

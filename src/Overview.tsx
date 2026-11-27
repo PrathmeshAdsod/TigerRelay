@@ -190,7 +190,15 @@ function CaseChart({ cases }: { cases: Case[] }) {
   )
 }
 
-export default function Overview({ workspace }: { workspace: Workspace }) {
+export default function Overview({
+  workspace,
+  openFiles,
+  openExample,
+}: {
+  workspace: Workspace
+  openFiles: () => void
+  openExample: () => void
+}) {
   const cases = workspace.cases.filter((c) => !isPracticeCase(c))
   const records = cases.flatMap((c) => c.records)
   const awaiting = cases.filter((c) => stage(c) === 'Needs review')
@@ -216,8 +224,50 @@ export default function Overview({ workspace }: { workspace: Workspace }) {
           <br />
           workspace
         </h1>
-        <p>Trace a change from the first observation to a reviewed decision.</p>
+        <p>
+          Investigate access changes against the approvals that were meant to
+          cover them.
+        </p>
       </header>
+      <section className="access-front">
+        <div>
+          <span className="access-eyebrow">
+            <LockKeyhole size={16} /> Private access review
+          </span>
+          <h2>
+            Did this ticket cover
+            <br />
+            the production change?
+          </h2>
+          <p>
+            Compare an AWS audit event with its approval. See what differs, keep
+            operator notes local, and record the evidence you still need.
+          </p>
+          <div className="access-front-actions">
+            <button className="button primary" onClick={openExample}>
+              Investigate example <ArrowRight size={16} />
+            </button>
+            <button className="button" onClick={openFiles}>
+              Compare my files <FileStack size={16} />
+            </button>
+          </div>
+        </div>
+        <div className="access-specimen">
+          <small>Synthetic investigation · AR-1842</small>
+          <div>
+            <span>Observed in CloudTrail</span>
+            <strong>
+              billing-export-<em>prod</em>
+            </strong>
+          </div>
+          <div>
+            <span>Approved in CHG-1842</span>
+            <strong>
+              billing-export-<em>stage</em>
+            </strong>
+          </div>
+        </div>
+      </section>
       <div className="overview-metrics">
         <a className="metric-card cases-metric" href="#/watch">
           <div className="metric-title">
@@ -258,7 +308,7 @@ export default function Overview({ workspace }: { workspace: Workspace }) {
           <div className="focus-content">
             <div className="focus-label">
               <CircleDot size={14} />
-              Case spotlight
+              Supporting case
             </div>
             {featured ? (
               <>

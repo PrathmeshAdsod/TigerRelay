@@ -1,5 +1,7 @@
 # TigerRelay handoff review
 
+Historical review of the archived deployment film and private release `6a1113f`. For the subsequent AWS investigation and current results, see [release status](../STATUS.md).
+
 27 November 2026. This review compares the supplied `PRODUCT_ARCHITECTURE.md` sections 1, 2 and 5, the acceptance gates and the proposed film in `SUBMISSION_PLAN.md` with the private release and its [recorded walkthrough](../demo-film/Watch.html).
 
 ## The product the handoff describes

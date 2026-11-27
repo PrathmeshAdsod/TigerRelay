@@ -124,7 +124,9 @@ try {
   await audit('home')
   await shot('landing')
   await page.getByRole('link', { name: 'Inspect live case' }).click()
-  await page.getByRole('heading', { name: 'Regional AI cache policy' }).waitFor()
+  await page
+    .getByRole('heading', { name: 'Regional AI cache policy' })
+    .waitFor()
   await page.getByRole('button', { name: 'Capture live response' }).waitFor()
   await shot('release-case')
   await goto(portable, '')
@@ -247,7 +249,11 @@ try {
     .getByRole('heading', { name: 'Maintenance window updated' })
     .waitFor()
   await button('Inspect relay').click()
-  assert.match(await dlg.innerText(), /Cloud relay is unavailable/)
+  assert.match(
+    await dlg.innerText(),
+    /Cloud review accepts only curated synthetic records/,
+  )
+  assert.equal(await button('Continue with cloud review').count(), 0)
   await page.keyboard.press('Escape')
   pass('Bounded private file import has no cloud route')
   await goto(portable, 'watch')
@@ -359,6 +365,80 @@ try {
   })
   assert.equal(foreign.status, 403)
   pass('Installed API enforces its origin and per-process access boundary')
+  await goto(portable, '')
+  await button('Investigate example').click()
+  const comparison = page.getByRole('region', { name: 'Approval comparison' })
+  await comparison.getByRole('heading', { name: 'Scope mismatch' }).waitFor()
+  await shot('access-review')
+  await comparison.getByLabel('Differences only').check()
+  assert.equal(await comparison.locator('.access-row').count(), 1)
+  await button('Cloud-visible evidence').click()
+  await comparison
+    .getByRole('heading', { name: 'Can this record establish approval?' })
+    .waitFor()
+  await button('Full local case').click()
+  await button('Prepare a decision').click()
+  await button('Draft request from evidence').click()
+  assert.match(await page.getByLabel('Rationale').inputValue(), /CHG-1842/)
+  await button('Save decision').click()
+  await button('Receive the follow-up ticket (synthetic) →').click()
+  await comparison
+    .getByRole('heading', { name: 'Outside approval window' })
+    .waitFor()
+  await audit('access review')
+  await page.setViewportSize({ width: 320, height: 800 })
+  await noOverflow('Access comparison at 320')
+  await goto(portable, '')
+  await button('Compare my files').click()
+  const attach = {
+    eventID: 'bb1e1a91-a6b4-4ea3-89ca-ed96ca31e9ae',
+    eventSource: 'iam.amazonaws.com',
+    eventName: 'AttachRolePolicy',
+    recipientAccountId: '111122223333',
+    eventTime: '2026-11-27T08:41:00Z',
+    requestParameters: {
+      roleName: 'quarterly-review',
+      policyArn: 'arn:aws:iam::aws:policy/ReadOnlyAccess',
+    },
+  }
+  const jsonAttachment = (o) => ({
+    name: 'review.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(o)),
+  })
+  await page
+    .getByLabel('CloudTrail log (.json)')
+    .setInputFiles(jsonAttachment({ Records: [attach] }))
+  await button('Save private comparison').click()
+  await comparison
+    .getByRole('heading', { name: 'No ticket supplied' })
+    .waitFor()
+  await button('Inspect AI evidence').click()
+  assert.equal(await button('Continue with cloud review').count(), 0)
+  await button('Close dialog').click()
+  await button('Compare a new ticket →').click()
+  await page.getByLabel('New approval ticket (.json)').setInputFiles(
+    jsonAttachment({
+      id: 'APP-73',
+      account: attach.recipientAccountId,
+      role: attach.requestParameters.roleName,
+      policy: attach.requestParameters.policyArn,
+      status: 'approved',
+      approvedAt: '2026-11-27T08:00:00Z',
+      expiresAt: '2026-11-27T10:00:00Z',
+    }),
+  )
+  await button('Save private comparison').click()
+  await comparison
+    .getByRole('heading', { name: 'Supplied fields match' })
+    .waitFor()
+  await page.reload()
+  await comparison
+    .getByRole('heading', { name: 'Supplied fields match' })
+    .waitFor()
+  pass(
+    'Access mismatch, late approval, private file import and new ticket persisted; no cloud control for real records',
+  )
   assert.deepEqual(errors, [])
   assert.deepEqual(outside, [])
   pass(

@@ -4,7 +4,7 @@ Local production build, 27 November 2026. The recording target is the web applic
 
 | Step | Observed behavior | Capture |
 | --- | --- | --- |
-| 1. Open the workspace | A fresh workspace opens the real deployment case from the overview. **Capture live response** reads the production endpoint. | [Desktop overview](screenshots/landing.png) · [Mobile overview](screenshots/overview-mobile.png) |
+| 1. Open the workspace | A fresh workspace offers the AWS approval investigation and private file import. The supporting deployment case is also available. **Capture live response** reads the production endpoint. | [Desktop overview](screenshots/landing.png) · [Mobile overview](screenshots/overview-mobile.png) |
 | 2. Inspect the evidence | The horizontal sequence becomes a vertical list on small screens. Arrow keys change the selected source record. Finding citations take the reader to the original excerpt. The private note has no invented source timestamp. | [Production case](screenshots/release-case.png) · [Practice investigation](screenshots/investigation.png) |
 | 3. Review the relay | Checkboxes limit the catalog records. The human-readable field summary accompanies the full outgoing JSON. Unconfigured cloud and device actions show their availability. Escape closes the native dialog. | [Relay inspection](screenshots/relay.png) |
 | 4. Continue from another session | A response accepted from a second browser profile becomes a private case record. The evidence revision advances. After going offline, the prepared shell reloads and a local annotation persists. | [Mobile case after handoff](screenshots/mobile.png) |
@@ -15,6 +15,10 @@ Local production build, 27 November 2026. The recording target is the web applic
 - The initial full request preview scrolled without an accessible focus target. The JSON region now accepts keyboard focus. The drawer also shows the included fields without requiring the operator to read transport JSON.
 - Long generated record IDs squeezed the case timeline into broken words on mobile. Revision-scoped annotation IDs, a bounded metadata column and a separate full-ID detail view keep labels readable.
 - The mobile menu takes keyboard focus, keeps navigation inside the open menu and supports Escape. On desktop the left rail stays visible as the content scrolls.
+
+## AWS access investigation
+
+The [AWS case](screenshots/access-review.png) passed a signed-out Chrome rehearsal covering the staging mismatch, cloud-visible evidence, cited request and late ticket. A separate browser workflow imported a CloudTrail-format file with no ticket and then added a matching approval. The case survived reload, real records had no cloud action and the browser made zero off-origin requests in the credential-free suite. The access case also passed the selected axe checks and the 320-pixel overflow check.
 
 ## Measurements and limits
 
