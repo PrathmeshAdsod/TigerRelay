@@ -1,0 +1,194 @@
+// Configured-path integration with the real JS SDK and in-process test doubles.
+// Neither browser context is allowed to send traffic to an external service.
+import { chromium } from 'playwright'
+import { createServer } from 'vite'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import assert from 'node:assert/strict'
+const dir = mkdtempSync(join(tmpdir(), 'tigerrelay-adapter-'))
+writeFileSync(
+  join(dir, '.env'),
+  [
+    'VITE_FIREBASE_PROJECT_ID=demo-tigerrelay-qa',
+    'VITE_FIREBASE_API_KEY=offline-test-only',
+    'VITE_FIREBASE_APP_ID=1:123:web:aabbcc',
+    'VITE_APP_CHECK_SITE_KEY=offline-test-only',
+    'VITE_CLOUD_ANONYMOUS_AUTH=false',
+  ].join('\n'),
+)
+const server = await createServer({
+  envDir: dir,
+  cacheDir: join(dir, 'cache'),
+  server: { host: '127.0.0.1', port: 0, hmr: false },
+  logLevel: 'error',
+})
+let browser, page
+try {
+  await server.listen()
+  const origin = 'http://127.0.0.1:' + server.httpServer.address().port
+  browser = await chromium.launch({
+    channel: process.env.TIGERRELAY_BROWSER_CHANNEL || 'chrome',
+    headless: true,
+  })
+  const ctx = await browser.newContext({ serviceWorkers: 'block' })
+  const wire = [],
+    unhandled = []
+  let mode = 'quota',
+    checkCount = 0,
+    captchaRequests = 0
+  const result = {
+    category: 'insufficient',
+    evidenceIds: ['TR-001-E01'],
+    explanation: 'Fixture response for the permitted observation.',
+    questions: ['Is there matching approval?'],
+  }
+  await ctx.route('**/*', async (route) => {
+    const req = route.request(),
+      url = new URL(req.url())
+    if (url.origin === origin) return route.continue()
+    if (
+      url.origin === 'https://www.google.com' &&
+      url.pathname === '/recaptcha/enterprise.js'
+    ) {
+      captchaRequests++
+      return route.abort()
+    }
+    if (
+      url.hostname === 'content-firebaseappcheck.googleapis.com' &&
+      url.pathname.endsWith(':exchangeDebugToken')
+    ) {
+      checkCount++
+      return route.fulfill({ json: { token: 'fixture-only', ttl: '3600s' } })
+    }
+    if (
+      url.hostname.endsWith('.googleapis.com') &&
+      url.pathname.endsWith(':generateContent')
+    ) {
+      assert.equal(req.headers()['x-firebase-appcheck'], 'fixture-only')
+      wire.push(req.postData())
+      if (mode === 'quota')
+        return route.fulfill({
+          status: 429,
+          json: {
+            error: {
+              code: 429,
+              message: 'Fixture quota reached',
+              status: 'RESOURCE_EXHAUSTED',
+            },
+          },
+        })
+      const r =
+        mode === 'invalid'
+          ? { ...result, evidenceIds: ['introduced-id'] }
+          : result
+      return route.fulfill({
+        json: {
+          candidates: [
+            {
+              content: { role: 'model', parts: [{ text: JSON.stringify(r) }] },
+              finishReason: 'STOP',
+            },
+          ],
+        },
+      })
+    }
+    unhandled.push(url.origin)
+    return route.abort()
+  })
+  await ctx.addInitScript(() => {
+    window.FIREBASE_APPCHECK_DEBUG_TOKEN = true
+    // Test-only replacement. No profile settings or installed models are changed.
+    Object.defineProperty(window, 'LanguageModel', {
+      configurable: true,
+      value: undefined,
+    })
+  })
+  page = await ctx.newPage()
+  page.setDefaultTimeout(12000)
+  await page.goto(origin + '/#/investigate/TR-001')
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  await button('Inspect relay').click()
+  await button('Prepare device model').click()
+  await page.getByText(/On-device inference is unavailable/).waitFor()
+  assert.equal(wire.length, 0)
+  await page.evaluate(() => {
+    Object.defineProperty(window, 'LanguageModel', {
+      configurable: true,
+      value: {
+        availability: async () => 'available',
+        create: async () => ({
+          destroy() {},
+          prompt: async (input) => {
+            const privateInput = JSON.stringify(input).includes(
+              'I scheduled this maintenance.',
+            )
+            return JSON.stringify({
+              category: privateInput ? 'planned' : 'insufficient',
+              evidenceIds: [privateInput ? 'TR-001-E02' : 'SAMPLE'],
+              explanation: privateInput
+                ? 'Fixture local note interpretation.'
+                : 'Synthetic readiness probe.',
+              questions: [],
+            })
+          },
+        }),
+      },
+    })
+  })
+  await button('Prepare device model').click()
+  await page.getByText('Device model initialized.', { exact: true }).waitFor()
+  await button('Interpret locally').click()
+  await page
+    .getByText('Validated interpretation saved to the case file.', {
+      exact: true,
+    })
+    .waitFor()
+  assert.equal(wire.length, 0)
+  assert.equal(captchaRequests, 0)
+  assert.equal(checkCount, 0)
+  assert.deepEqual(unhandled, [])
+  const dlg = page.getByRole('dialog')
+  await dlg.locator('summary').click()
+  const preview = JSON.parse(await dlg.locator('pre').innerText())
+  await page.getByLabel('I approve this exact synthetic request.').check()
+  await button('Continue with cloud review').click()
+  await page.getByText(/Provider quota reached/).waitFor()
+  mode = 'invalid'
+  await button('Continue with cloud review').click()
+  await page
+    .getByText(/could not provide a valid evidence-linked result/)
+    .waitFor()
+  mode = 'valid'
+  await button('Continue with cloud review').click()
+  await page
+    .getByText('Validated interpretation saved to the case file.', {
+      exact: true,
+    })
+    .waitFor()
+  assert.equal(wire.length, 3)
+  for (const raw of wire) {
+    assert.deepEqual(JSON.parse(raw), preview)
+    assert(!raw.includes('scheduled this maintenance'))
+  }
+  await page.keyboard.press('Escape')
+  await page
+    .getByText('Fixture local note interpretation.', { exact: true })
+    .waitFor()
+  await page.getByText(result.explanation, { exact: true }).waitFor()
+  assert.match(await page.locator('main').innerText(), /on_device/i)
+  assert.match(await page.locator('main').innerText(), /in_cloud/i)
+  assert.equal(await page.locator('.decision .pill').innerText(), 'Not checked')
+  assert(checkCount > 0)
+  assert.deepEqual(unhandled, [])
+  console.log(
+    'PASS configured adapter with stubbed device, App Check exchange and cloud transport. Missing API caused zero generation requests. Valid private local inference caused zero cloud requests. Three consented cloud attempts matched the preview. Quota, invalid references and recovery preserved review state. Live model calls: 0.',
+  )
+} catch (error) {
+  console.error(await page?.locator('body').ariaSnapshot())
+  throw error
+} finally {
+  await browser?.close()
+  await server.close()
+  rmSync(dir, { recursive: true, force: true })
+}
