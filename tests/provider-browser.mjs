@@ -1,12 +1,17 @@
 // Configured-path integration with the real JS SDK and in-process test doubles.
 // Neither browser context is allowed to send traffic to an external service.
 import { chromium } from 'playwright'
-import { createServer } from 'vite'
+import { build, preview as serveBuild } from 'vite'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
 const dir = mkdtempSync(join(tmpdir(), 'tigerrelay-adapter-'))
+// Vite gives shell variables precedence over its env file. This standalone
+// process must compile only the test project, even on a configured machine.
+for (const key of Object.keys(process.env)) {
+  if (key.toUpperCase().startsWith('VITE_')) delete process.env[key]
+}
 writeFileSync(
   join(dir, '.env'),
   [
@@ -17,15 +22,17 @@ writeFileSync(
     'VITE_CLOUD_ANONYMOUS_AUTH=false',
   ].join('\n'),
 )
-const server = await createServer({
+const config = {
   envDir: dir,
   cacheDir: join(dir, 'cache'),
-  server: { host: '127.0.0.1', port: 0, hmr: false },
+  build: { outDir: join(dir, 'dist') },
+  preview: { host: '127.0.0.1', port: 0 },
   logLevel: 'error',
-})
-let browser, page
+}
+let server, browser, page
 try {
-  await server.listen()
+  await build(config)
+  server = await serveBuild(config)
   const origin = 'http://127.0.0.1:' + server.httpServer.address().port
   browser = await chromium.launch({
     channel: process.env.TIGERRELAY_BROWSER_CHANNEL || 'chrome',
@@ -43,7 +50,8 @@ try {
     explanation: 'Fixture response for the permitted observation.',
     questions: ['Is there matching approval?'],
   }
-  await ctx.route('**/*', async (route) => {
+  let denyAttestation = false
+  const interceptProvider = async (route) => {
     const req = route.request(),
       url = new URL(req.url())
     if (url.origin === origin) return route.continue()
@@ -59,6 +67,11 @@ try {
       url.pathname.endsWith(':exchangeDebugToken')
     ) {
       checkCount++
+      if (denyAttestation)
+        return route.fulfill({
+          status: 403,
+          json: { error: { code: 403, message: 'Fixture attestation denied' } },
+        })
       return route.fulfill({ json: { token: 'fixture-only', ttl: '3600s' } })
     }
     if (
@@ -95,7 +108,8 @@ try {
     }
     unhandled.push(url.origin)
     return route.abort()
-  })
+  }
+  await ctx.route('**/*', interceptProvider)
   await ctx.addInitScript(() => {
     window.FIREBASE_APPCHECK_DEBUG_TOKEN = true
     // Test-only replacement. No profile settings or installed models are changed.
@@ -181,14 +195,36 @@ try {
   assert.equal(await page.locator('.decision .pill').innerText(), 'Not checked')
   assert(checkCount > 0)
   assert.deepEqual(unhandled, [])
+  // A fresh context has no cached App Check token from the successful review.
+  denyAttestation = true
+  const denied = await browser.newContext({ serviceWorkers: 'block' })
+  await denied.route('**/*', interceptProvider)
+  await denied.addInitScript(() => {
+    window.FIREBASE_APPCHECK_DEBUG_TOKEN = true
+  })
+  const deniedPage = await denied.newPage()
+  await deniedPage.goto(origin + '/#/investigate/TR-001')
+  await deniedPage
+    .getByRole('button', { name: 'Inspect relay', exact: true })
+    .click()
+  await deniedPage.getByLabel('I approve this exact synthetic request.').check()
+  const checksBeforeDenial = checkCount
+  await deniedPage
+    .getByRole('button', { name: 'Continue with cloud review', exact: true })
+    .click()
+  await deniedPage.getByText(/Provider access unavailable/).waitFor()
+  assert(checkCount > checksBeforeDenial)
+  assert.equal(wire.length, 3, 'Denied attestation must stop before generation')
+  assert.deepEqual(unhandled, [])
+  await denied.close()
   console.log(
-    'PASS configured adapter with stubbed device, App Check exchange and cloud transport. Missing API caused zero generation requests. Valid private local inference caused zero cloud requests. Three consented cloud attempts matched the preview. Quota, invalid references and recovery preserved review state. Live model calls: 0.',
+    'PASS production adapter with fixture device, App Check and cloud transport. Missing device and private inference produced zero cloud generations. Three consented request bodies matched the preview. Quota and invalid citations recovered. A denied attestation in a fresh session stopped generation. Live model calls: 0.',
   )
 } catch (error) {
   console.error(await page?.locator('body').ariaSnapshot())
   throw error
 } finally {
   await browser?.close()
-  await server.close()
+  await server?.close()
   rmSync(dir, { recursive: true, force: true })
 }

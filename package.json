@@ -18,7 +18,8 @@
     "benchmark": "node tests/benchmark.ts",
     "test:browser": "node tests/browser.mjs",
     "sample:emit": "node server/emit.ts",
-    "test:provider": "node tests/provider-browser.mjs"
+    "test:provider": "node tests/provider-browser.mjs",
+    "verify:release": "npm test && npm run benchmark && npm run build && npm run test:browser && npm run test:provider"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.2.8",

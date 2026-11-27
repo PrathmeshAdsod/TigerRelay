@@ -1,0 +1,102 @@
+# Set up TigerRelay
+
+These steps run the same production build used by the local release tests. The default demo needs a private repository checkout, Node.js and a browser. Firebase setup belongs to the later [live qualification](docs/verification.md).
+
+## 1. Clone and install
+
+Use a GitHub account with read access to the private repository. Git Credential Manager, an authenticated GitHub CLI or an SSH key registered with GitHub can provide that access. The following commands work in PowerShell and POSIX shells with Git installed.
+
+```sh
+git clone https://github.com/PrathmeshAdsod/TigerRelay.git
+cd TigerRelay
+node --version
+npm --version
+npm ci
+```
+
+The release was tested with **Node.js 24.13.0** and **npm 11.6.2**. The repository pins Node in `.nvmrc` and npm in `package.json`. The installed service uses Node’s built-in SQLite and TypeScript support. Install the pinned toolchain before running the commands if your versions differ. The first install downloads the locked dependencies. Leave the provided `.env.example` untouched for the manual demo.
+
+## 2. Start the portable workspace
+
+```sh
+npm run build
+npm start
+```
+
+Open [http://127.0.0.1:4173/](http://127.0.0.1:4173/) or the URL printed by the server. Choose **Explore demo**. The first case is **TR-001 · Administrative change**. Select its private note, follow a finding citation and open the relay preview. The two inference actions show their configuration requirements. [Complete walkthrough](README.md#a-case-to-try)
+
+Keep using the same browser profile and origin to retain the workspace. The browser stores cases and the sample register in IndexedDB. For an offline rehearsal, wait for **Settings → Offline shell ready**, disconnect the browser, reload the same URL and add a private annotation. Restore the connection and confirm the annotation remains. This tests the offline app and its storage. Offline model execution has a separate device test.
+
+For UI development, use `npm run dev` and the URL printed by Vite. Use the built preview above to test service-worker caching. Stop the foreground server with **Ctrl+C**.
+
+## 3. Run the installed collector
+
+After building, start the installed profile in its own terminal from the repository root.
+
+```sh
+npm run start:installed
+```
+
+Open [http://127.0.0.1:4317/](http://127.0.0.1:4317/). Under **Connections → Local sample journal**, check the reader status and last-read time. In a second terminal, append a benign event:
+
+```sh
+npm run sample:emit
+```
+
+The 1.5-second collector picks it up and adds a case to **Watch**. The emitter can run with the browser closed or while the service is stopped. On restart, the collector resumes from a persisted cursor. The installed service binds to loopback and serves its own application. Its API checks the origin and a per-process session token. Its SQLite history is independent of the portable browser’s history.
+
+| System | Default installed data location |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\TigerRelay` |
+| macOS | `~/Library/Application Support/TigerRelay` |
+| Linux | `$XDG_DATA_HOME/tigerrelay`, falling back to `~/.local/share/tigerrelay` |
+
+To isolate a rehearsal, set `TIGERRELAY_DATA_DIR` to the **same private directory** before running each terminal’s command. Choose a directory outside cloud-sync folders. On Windows, for example, run this in both PowerShell windows:
+
+```powershell
+$env:TIGERRELAY_DATA_DIR = Join-Path $env:LOCALAPPDATA 'TigerRelay-Rehearsal'
+```
+
+On macOS or Linux, set `export TIGERRELAY_DATA_DIR="$HOME/.tigerrelay-rehearsal"` in both shells. The optional `TIGERRELAY_PORT` changes the installed server port. The default paths and port work without any configuration.
+
+## 4. Run the release checks
+
+Install Google Chrome on the test machine. From a fresh credential-free checkout run:
+
+```sh
+npm run verify:release
+```
+
+This command stops on the first failed stage. The browser suites start their own loopback servers, use isolated browser contexts, and create temporary storage. No existing running preview is required. For Playwright-managed Chromium, first run `npx playwright install chromium`. Set `$env:TIGERRELAY_BROWSER_CHANNEL = 'chromium'` in PowerShell, or `export TIGERRELAY_BROWSER_CHANNEL=chromium` in a POSIX shell, then run the same gate. The Chromium fixture run does not require a downloaded Gemini model.
+
+| Command | Check |
+| --- | --- |
+| `npm test` | Domain rules, replay, private routing, SDK serialization and SQLite persistence |
+| `npm run benchmark` | Rule outcomes for the 48-case catalog and 12 additional controls |
+| `npm run typecheck` | Strict TypeScript checks |
+| `npm run build` | Type check, optimized bundle and versioned offline shell |
+| `npm run test:browser` | Portable and installed production UI, independent handoff sessions, offline editing, responsive behavior and automated accessibility |
+| `npm run test:provider` | Separately built production app with test-only configuration, real Firebase SDK and intercepted responses |
+
+To intentionally refresh the four checked-in screenshots, set `TIGERRELAY_CAPTURE=1` for `npm run test:browser` after building. Leave it unset for routine verification. The private repository also includes an on-demand **Actions → Release check** workflow. It uses Ubuntu and Playwright Chromium. The [release runbook](docs/production-testing.md) describes what each pass establishes.
+
+## Manage evidence and rehearsal data
+
+**Evidence → Import observation** accepts one UTF-8 JSON observation up to 64,000 bytes. Use an authorized export in the format shown in [sample-import.json](public/sample-import.json). Include `version` (1), `kind` (`authorized-observation`), `recordId`, `title`, `source`, `observedAt` (ISO date-time with zone) and `description`. IDs accept up to 72 ASCII letters, digits, underscores or hyphens. Unexpected fields and conflicting duplicate records are rejected. Importing a file creates private local evidence.
+
+Review files are explicit exports containing selected catalog records. Downloaded files remain wherever the reviewer saved them. **Settings** lets an operator delete a selected case or confirm a full rehearsal reset. A reset removes local case history, restores the opening cases and clears the synthetic register. In the installed profile a full reset also clears the sample source journal. Deleting just an installed case preserves its source event. Use a disposable browser profile or a separate installed directory for a clean rehearsal that preserves your existing cases.
+
+## Troubleshooting
+
+| Symptom | Action |
+| --- | --- |
+| Private clone reports “Repository not found” | Check access for the exact GitHub identity used by your Git client. |
+| SQLite or TypeScript fails at startup | Compare `node --version` with `.nvmrc`, select the pinned runtime and rerun `npm ci`. Node may print an experimental SQLite notice during a successful run. |
+| The default port is occupied | Use Vite’s printed preview URL or set a free installed port. Changing the portable port opens a different browser storage origin. |
+| Installed session rejected or reader stale | Restart the collector if needed and reopen the printed 127.0.0.1 URL to receive its current token. Confirm the emitter and reader use the same writable directory. |
+| Offline reload fails | Open the built portable app online using the same origin and browser profile. Allow site storage and wait for **Offline shell ready**. |
+| Chrome executable unavailable | Install desktop Chrome or use the Playwright Chromium steps above. |
+| Evidence changed during review | Reopen the case, inspect the new revision and preview the eligible fields again. Previous decisions remain in **Activity**. |
+| Firebase is unconfigured or access is denied | Continue manually. For the later integration phase, use the [owner setup and device protocol](docs/verification.md) and record the result in the [release runbook](docs/production-testing.md). |
+
+The local connector reads the bundled synthetic SQLite source. A live Wazuh connector, centralized case storage and production hosting are outside the current release.
