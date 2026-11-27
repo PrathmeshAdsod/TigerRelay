@@ -30,12 +30,14 @@ A fixture's recorded read describes its synthetic snapshot. An operator who reco
 | Runtime path | Cases evaluated | Semantic label, citation and latency results |
 | --- | ---: | --- |
 | Manual | 48 deterministic assessments | The rules abstain from classifying private prose on every case. |
-| Firebase on-device | 0 of 48 | Blocked pending configured project and supported prepared Chrome device. |
-| Firebase cloud, curated fields | 0 of 48 | Blocked pending configured Spark project, App Check, eligibility and explicit packet consent. |
-| Combined local and cloud case review | 0 of 48 | Blocked on both runtime checks above. |
+| Firebase on-device | 2 distinct cases | On prepared desktop Chrome the SDK reported `on_device`. TR-001 produced “planned” and TR-002 “not expected.” Both referenced the operator note. An early answer also inferred scheduling from the observation, which prompted a revision to the instructions. |
+| Firebase cloud, curated fields | 1 distinct case | TR-001 produced “insufficient” using only E01 in the first live walkthrough. A subsequent signed-out run compared the entire attested request body with the approved preview and confirmed the cited evidence ID. |
+| Combined local and cloud case review | 1 distinct case | For TR-001 the same evidence revision retained two separately sourced analyses. The independent review outcome remained unchecked after generation. |
 
 For the live qualification, keep the inputs fixed for each mode and score the saved output only after the request completes. Record the case, revision, permitted evidence IDs, SDK-reported source, elapsed time and any failure. Count attempted, failed, abstained and skipped cases before computing class precision and recall. Report median and p95 latency only when there are completed calls. Compare citations to available inputs and manually check that they support the explanation. Collect no private prompt bodies in telemetry.
 
 The 12 paired examples use two notes per pair of cases across otherwise matching observations. Their value is showing whether an interpretation changes with context while approval remains anchored to records. Permitted cloud inputs omit the notes, so comparing the two modes measures evidence access as well as inference. Comparing model capabilities separately requires the same eligible input for both.
 
-Operator time savings, real incident detection, performance across unseen distributions and model quality remain unmeasured. The counts above do not estimate those outcomes.
+With the revised prompt, the final TR-001 device result cited E02 and attributed planning to the operator note. Its cloud counterpart cited E01 and left intent and approval open. The TR-002 device result cited E01 and E02 and attributed the unexpected change to the operator’s statement. One generated follow-up question presumed the change was unauthorized. The evidence establishes only that this operator did not request it. The system kept the human decision and register outcome separate. During prompt iteration one response was rejected by the output validator. These observations are why the demo keeps citations and uncertainty visible.
+
+These live checks establish case-level behavior. Aggregate model quality across the catalog, user time savings and performance on real incidents remain unmeasured.

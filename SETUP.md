@@ -1,6 +1,6 @@
 # Set up TigerRelay
 
-These steps run the same production build used by the local release tests. The default demo needs a private repository checkout, Node.js and a browser. Firebase setup belongs to the later [live qualification](docs/verification.md).
+Try the [public demo](https://tigerrelay.web.app/) without an account or installation. To run the portable workspace or SQLite collector on your own machine, use a repository checkout, Node.js and a browser.
 
 ## 1. Clone and install
 
@@ -99,4 +99,20 @@ Review files are explicit exports containing selected catalog records. Downloade
 | Evidence changed during review | Reopen the case, inspect the new revision and preview the eligible fields again. Previous decisions remain in **Activity**. |
 | Firebase is unconfigured or access is denied | Continue manually. For the later integration phase, use the [owner setup and device protocol](docs/verification.md) and record the result in the [release runbook](docs/production-testing.md). |
 
-The local connector reads the bundled synthetic SQLite source. A live Wazuh connector, centralized case storage and production hosting are outside the current release.
+The local connector reads the bundled synthetic SQLite source. The public site serves the portable workspace. The installed collector remains on loopback.
+
+## Production hosting
+
+The public origin is [tigerrelay.web.app](https://tigerrelay.web.app/). The existing Firebase project ID is `tigerrelay`. Its Spark plan has billing disabled. The web app uses normal domain-restricted reCAPTCHA Enterprise attestation with App Check enforced for Firebase AI Logic. Optional AI monitoring is off.
+
+Firebase Hosting serves a small country-specific availability response for cloud review. The client fetches it without cookies or caching immediately before cloud access. The build defaults unknown locations to ineligible, and the service worker excludes this response. Refresh the territory list when Google changes unpaid access. [Provider regions](https://ai.google.dev/gemini-api/docs/available-regions) · [Gemini terms](https://ai.google.dev/gemini-api/terms)
+
+For an authorized deployment from this repository, use the public web app settings and site key in the ignored `.env.production.local`. Run the credential-free release gate in a separate clean checkout. Then build the configured checkout and deploy just its static assets.
+
+```sh
+npm run build
+firebase deploy --only hosting --project tigerrelay
+npm run test:production
+```
+
+To repeat the exact-request comparison with one real synthetic cloud generation, run `npm run test:production -- --cloud`. The default hosted smoke test uses no model calls. The repo contains the static hosting rules in [firebase.json](firebase.json). Rebuild after any change to Vite settings. Keep Firebase CLI login credentials and App Check debug tokens out of Vite settings.

@@ -1,6 +1,8 @@
-# Local release status
+# Release status
 
-**27 November 2026 · Web / Chrome · Phase 1 local build.** The manual investigation, collection, handoff and independent verification workflows run without credentials. Real Firebase inference and attestation remain the release gates for the hackathon.
+**27 November 2026 · Web / Chrome.** [TigerRelay is live on Firebase Hosting](https://tigerrelay.web.app/). Project `tigerrelay` runs on Spark with billing disabled and optional AI monitoring off. Firebase Console showed the web application registered with App Check enforced for AI Logic.
+
+Hosting version `1b0797fc40c26d24` passed the public smoke test. The SHA-256 digests of all 18 application files matched the local production build. The region-specific capability files were checked separately.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
@@ -10,13 +12,16 @@
 | Browser experience | Passed | 12 scenario groups in Chrome 158.0.8127.37. Two isolated browser profiles completed the handoff. A prepared production shell reloaded offline and saved an annotation. A real SQLite producer and read-only collector supplied a benign event. [QA and screenshots](docs/qa.md) |
 | Accessibility and responsiveness | Passed for tested states | 24 route/width measurements at 1440, 1024, 390 and 320 CSS pixels. Five axe scans reported zero violations for the selected WCAG 2/2.1 A/AA tags. Screen-reader and native-device assessments remain unmeasured. |
 | Firebase integration code | Passed against a configured production bundle with test doubles | The pinned SDK ran in a separate optimized build with isolated fixture settings. A missing device API and private local inference made zero cloud generations. Three consented generation requests matched the preview and carried the test App Check header. Quota and invalid-citation failures recovered. In a new browser session a denied App Check exchange prevented generation. Live calls in this suite: zero. |
-| Genuine hybrid inference and App Check | **BLOCKED** | No owner Firebase configuration, enrolled origin, eligible quota or qualified device/model was supplied. Live local/cloud generations, live attestation, optional anonymous sign-in, offline Nano, semantic quality and model latency remain unmeasured. [Qualification procedure](docs/verification.md) |
-| External integrations and release | Deferred | The installed connector supports the fixed synthetic SQLite source. Real defensive data enters through authorized bounded file import. A live Wazuh connection, hosted deployment, public repo, recording and submission have not been performed. |
+| Genuine hybrid inference | Passed for the paired demonstration | Prepared desktop Chrome returned `on_device` on TR-001 and TR-002. With the final instructions, the local results were “planned” (3.475 s) and “not expected” (3.932 s). The former cited the operator note, the latter cited the observation and note. An attested cloud result on TR-001 returned “insufficient,” cited E01 and reported `in_cloud`. The outcome stayed unchecked. Timings are individual UI observations. [Evaluation](docs/evaluation.md) |
+| Signed-out production check | Passed | On the live origin, one real consented request matched the preview body and carried App Check. Click to validated result took 4.978 s. An offline reload, human review, separate register read and reconnect preserved the case. The cloud action sent no request offline or automatically after reconnecting. |
+| Free-tier availability | Passed for tested routes | The live endpoint allowed cloud access from the test location. Firebase Hosting’s restrictive geographic test variants for France, Switzerland and the UK returned ineligible. The cloud client checks the uncached response before requesting attestation. [Hosting setup](SETUP.md#production-hosting) |
+| Offline model inference | Awaiting a disconnected run on a prepared profile | The signed-out offline shell and manual workflow passed. The separate automated Chrome profile reported its device model unavailable. A fresh device generation after disconnecting the already-prepared interactive profile remains unverified. |
+| Connectors and submission | Local collector verified; competition release pending | The installed connector reads the fixed synthetic SQLite source. Real defensive observations enter through bounded file import. The source repository is private. Public source, final video and Devpost submission remain pending. |
 
 ## Remaining competition gates
 
-1. Confirm a dedicated owned Spark project, free-model eligibility, origin registration and enforced App Check. Configure public settings privately as documented. Test on the desktop Chrome device to be used for recording.
-2. On TR-001, record a genuine on-device result with private context and a genuine approved cloud result. Capture SDK provenance, input scope, valid citations, latency and the actual App Check outcome. Compare TR-002, then repeat the prepared-device offline check.
+1. If the recording claims disconnected Nano inference, verify a fresh generation on the prepared recording profile with its tab offline. The app’s offline manual review already passed.
+2. Record the genuine TR-001 on-device and cloud results, compare TR-002, and show how a separate source read changes the review outcome.
 3. Publish the licensed judged revision after owner approval. Record and publish the English demonstration, verify the public links signed out, and complete the participant’s Devpost attestations. The deadline is **1 December 2026 at 03:30 IST**. [Submission plan and official sources](docs/submission.md)
 
 ## Reproduction notes

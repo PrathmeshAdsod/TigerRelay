@@ -547,7 +547,7 @@ export function Settings({
           <h2>Firebase AI Logic</h2>
           <Pill>
             {configured
-              ? 'Configured · live checks pending'
+              ? 'Configured · per-case consent'
               : 'Unconfigured · manual mode'}
           </Pill>
           <p>

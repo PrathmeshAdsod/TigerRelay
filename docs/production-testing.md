@@ -39,7 +39,7 @@ A rehearsal failure belongs in the release record with its case ID, revision and
 
 ## 3. Qualify live Firebase on the recording device
 
-**Pending owner setup.** Use the dedicated Spark project and the [Firebase and Chrome protocol](verification.md). Use benign synthetic evidence throughout. Capture only summary evidence with the project alias and case IDs. Exclude tokens, raw prompts, private exports and console dumps from repository history and recordings.
+The [public Spark deployment](https://tigerrelay.web.app/) is active. Repeat the signed-out offline workflow with `npm run test:production`. Add `-- --cloud` to make one real synthetic request, compare the whole generation body to the UI preview, and verify the attestation header and SDK provenance. The test reports timing without writing prompts or tokens to disk. For recording-device checks use the [Firebase and Chrome protocol](verification.md) and the measured outcomes in [STATUS](../STATUS.md).
 
 | Test | Evidence required to pass |
 | --- | --- |

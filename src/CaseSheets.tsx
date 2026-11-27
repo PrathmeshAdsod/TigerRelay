@@ -225,8 +225,6 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
   const run = (route: 'cloud' | 'local') =>
     handle(async () => {
       const adapter = await import('./firebase-adapter.ts')
-      if (route === 'cloud' && consent && consent === key)
-        await adapter.prepareCloudAccess()
       const fresh = (await readWorkspace()).cases.find((v) => v.id === c.id)
       if (!fresh || fresh.revision !== c.revision) {
         setConsent('')
@@ -258,9 +256,11 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
       )
       const analysis =
         route === 'cloud'
-          ? await runCloud(fresh, ids, consent, (req) =>
-              adapter.generate('cloud', req),
-            )
+          ? await runCloud(fresh, ids, consent, async (req) => {
+              if (!navigator.onLine) throw Error('Offline')
+              await adapter.prepareCloudAccess()
+              return adapter.generate('cloud', req)
+            })
           : await runLocal(fresh, (req) => adapter.generate('local', req))
       if (await act({ type: 'analysis', analysis }))
         setStatus('Validated interpretation saved to the case file.')
@@ -318,7 +318,8 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
             <p>
               Destination: Firebase AI Logic · {cloudModel}. Only the selected
               catalog fields enter the request. Free-tier content may be used to
-              improve Google products.
+              improve Google products. Cloud review is for adults in regions
+              eligible for unpaid Gemini access.
             </p>
             <Selection
               c={c}

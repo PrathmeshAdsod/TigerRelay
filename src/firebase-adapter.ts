@@ -61,11 +61,22 @@ export async function prepare(progress: (v: number) => void) {
           },
         },
       ),
-    (m) =>
-      bounded(
-        m.initializeDeviceModel((v) => progress(Math.round(v * 100))),
-        180000,
-      ),
+    async (m) => {
+      try {
+        await bounded(
+          m.initializeDeviceModel((v) => progress(Math.round(v * 100))),
+          180000,
+        )
+      } catch (error) {
+        const api = capability()
+        if (
+          deviceCapability(api) &&
+          (await api.availability()) === 'unavailable'
+        )
+          throw Error('Chrome device model unavailable.')
+        throw error
+      }
+    },
     async (m) =>
       (
         await bounded(
@@ -78,6 +89,15 @@ export async function prepare(progress: (v: number) => void) {
   )
 }
 export async function prepareCloudAccess() {
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    const response = await fetch('/cloud-region.json', {
+      cache: 'no-store',
+      credentials: 'omit',
+      signal: AbortSignal.timeout(10000),
+    })
+    if (!response.ok || (await response.json()).eligible !== true)
+      throw Error('Unpaid cloud review unavailable in this region.')
+  }
   const { app, appCheck } = (cloudContext ??= initCloud())
   await bounded(getToken(appCheck), 30000)
   if (import.meta.env.VITE_CLOUD_ANONYMOUS_AUTH === 'true') {

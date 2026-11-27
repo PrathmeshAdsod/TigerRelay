@@ -10,7 +10,7 @@ TigerRelay gives a small engineering team one place to follow the evidence. Open
 
 Firebase AI Logic gives the two analyses different inputs. The local path can interpret private context on supported desktop Chrome. For a second opinion, the operator previews a request built from approved fields of a bundled synthetic case. Only that consented request is eligible for cloud inference. Each result can be checked against the source IDs it cites. A teammate can still review the evidence manually when a model is unavailable.
 
-**Before using this draft:** Update the Firebase paragraph with the two observed SDK inference sources and the actual result from the recorded case. Use the release commit’s [status report](../STATUS.md) to align every product claim with its tested scope. Leave private user records out of all submitted materials.
+In the live TR-001 walkthrough, desktop Chrome reported `on_device` and classified the operator’s note as planned. The cloud result reported `in_cloud` and found insufficient evidence in the selected observation alone. Open [the production demo](https://tigerrelay.web.app/) to rehearse the recording. Use the actual response visible in the final cut. [Release evidence](../STATUS.md)
 
 ## What to show each judge
 

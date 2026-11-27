@@ -2,7 +2,7 @@
 
 TigerRelay helps an on-call engineer decide whether an administrative change has enough evidence to close. Open the original observation, compare it with a private operator note, follow a finding back to its source, and record a decision. A separate register read shows whether the recorded outcome matches that decision.
 
-The portable workspace runs on your computer without an account. The installed profile adds a persistent SQLite collector. Both ship with synthetic cases for the [Firebase Hybrid AI Hackathon](docs/submission.md). Live Gemini and App Check qualification is the next milestone. [Release status](STATUS.md)
+**[Open the live demo](https://tigerrelay.web.app/)** in desktop Chrome and choose **Explore demo**. No sign-in is required. The public workspace stores each visitor’s cases in their browser. The optional installed profile adds a persistent SQLite collector. [Verified release status](STATUS.md)
 
 ![TigerRelay investigation showing the administrative change, its source timeline and the human review](docs/screenshots/investigation.png)
 
@@ -45,9 +45,9 @@ For a second reviewer, use **Review handoff** to preview and export selected sam
 npm run verify:release
 ```
 
-The command runs the Node tests, fixture benchmark, type check, production build and two browser suites. On the local release, all **48** fixtures matched their expected approval and register states. These results measure deterministic evidence handling. The provider browser suite uses the real Firebase SDK with a simulated device, intercepted attestation and synthetic cloud responses. Genuine inference, model quality and live attestation require the owner’s configured project and supported device. [Evaluation](docs/evaluation.md) · [Browser QA](docs/qa.md) · [Production testing runbook](docs/production-testing.md)
+Run this gate from a clean, credential-free checkout. All **48** fixtures matched their expected approval and register states. The provider regression uses the real SDK with intercepted responses. On the public site, Chrome also completed genuine on-device inference and an attested Gemini 3.5 Flash-Lite request. [Evaluation](docs/evaluation.md) · [Browser QA](docs/qa.md) · [Production checks](docs/production-testing.md)
 
-To qualify Firebase later, register the web app and origin on the owned Spark project, set the public web and App Check settings from `.env.example` in the ignored `.env.local`, then rebuild. Complete the device and attestation checks before recording the final demo. If the model is unavailable, the manual review remains usable. [Owner setup and live qualification](docs/verification.md)
+Production uses Firebase Hosting on Spark with billing disabled. Cloud review requires consent and enforced App Check. On-device availability varies by Chrome profile and hardware. The manual investigation works independently of both models. [Deployment setup](SETUP.md#production-hosting) · [Firebase verification](docs/verification.md)
 
 ## Repository guide
 
