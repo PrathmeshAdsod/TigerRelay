@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { deployedReaderWalk } from './deployed-reader-browser.mjs'
 
 export async function exposureWalk(browser, origin) {
   const context = await browser.newContext()
@@ -96,6 +97,10 @@ export async function exposureWalk(browser, origin) {
     assert.equal(requests.length, 3)
     assert(
       requests.every(([method, body]) => method === 'GET' && body === null),
+    )
+    await deployedReaderWalk(page, origin, { corruptManifest: true })
+    console.log(
+      'PASS unchanged dependency inventory held without deployment evidence; fresh digest verified; altered evidence reopened the case.',
     )
   } catch (error) {
     console.error(await page.locator('body').ariaSnapshot())

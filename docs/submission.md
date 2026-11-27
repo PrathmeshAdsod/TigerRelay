@@ -4,39 +4,37 @@
 
 ## Problem and story
 
-A customer sends a PDF to a small business. Its developer knows which library opens the file. Its owner knows which customers depend on the workflow. When a security advisory arrives, neither the notice nor an internal note alone establishes whether this release is affected.
+A developer tells the business owner that a PDF reader fix has shipped. The owner needs to know whether that fix covers the page customers use to submit documents. React-PDF published two releases that declared the same PDF.js version, yet one changed the wrapper's security behavior. A dependency alert alone cannot identify the path that handles uploads. [Maintainer's release](https://github.com/wojtekmaj/react-pdf/releases/tag/v7.7.3)
 
-TigerRelay brings the vendor’s evidence, the team’s private context, the human decision and a fresh outcome check into one persistent investigation. A second workflow handles access grants and their supporting approvals. The installed service keeps collecting while the browser is closed.
+## Try the case signed out
 
-## Test the entry
+Open **Check PDF reader** on [Security watch](https://tigerrelay.web.app/). Compare the two upstream manifests. Try recording a review and verifying before identifying the deployed reader. The result is **Unknown**. Use **Identify deployed reader** to read the served build. This new evidence reopens review. Add a private note about the workflow you are investigating.
 
-1. Open [Security watch](https://tigerrelay.web.app/) in desktop Chrome and choose **Check PDF reader**. This makes fresh requests for a real Mozilla advisory and this build’s inventory. A reviewer can also connect their own authorized npm lockfile.
-2. Inspect the affected range and actual versions. Add a private note about the customer workflow that uses the reader. On supported hardware, **Select relevant context** lets the device model identify applicable notes. The case quotes the reviewer’s words next to the separate version comparison. A person records the decision. **Verify against fresh sources** reads both sources again and timestamps the result. Changes reopen the case.
-3. Open the explicitly synthetic AWS investigation. Show how a production grant differs from the staging ticket. Inspect the private on-device analysis, preview exactly what is eligible to leave the device, then consent to a cloud reading. Show the real returned sources, citations and any uncertainty. The later ticket can be received after a review. It still begins after the grant.
-4. If either provider is unavailable, show the actual state. Use the signed-out manual flow to inspect records. The public live advisory case and private lockfiles are local-only for inference.
+Open **Review with hybrid AI**. Preview the public-only request, approve it and choose **Compare public guidance**. Prepare the supported device model and select relevant context. Inspect the cloud's question and the original records selected locally. Record a new decision, verify and inspect the digest and timestamp. The verification covers the served build at this origin. Uploaded lockfiles and operator statements cannot establish a customer deployment.
 
-## Film outline
+## Film outline · 2 minutes 45 seconds
 
-| Time | Evidence to show |
+| Time | What the judge sees |
 | --- | --- |
-| 0:00–0:25 | Open with the business owner’s question. Does the PDF advisory apply to the software that handles our customers’ documents? |
-| 0:25–0:58 | Run the real source check. Show the advisory, inventoried version and observation time. |
-| 0:58–1:45 | Open the labelled access rehearsal. Compare what the private reviewer and consented cloud reviewer can infer about the grant. |
-| 1:45–2:30 | Return to the live case. The person records scope and rationale. Re-read both sources and show exactly what the result covers. |
-| 2:30–2:50 | Show the installed monitor’s last observation and the boundary between background collection and active-console AI. |
-
-The archived deployment film documents an earlier release. The security film, independent customer evaluation and submission are pending.
+| 0:00–0:20 | Two maintainer manifests agree on the dependency. The release note says the wrapper changed. Ask which fix applies to the upload page. |
+| 0:20–0:45 | Open the exact approved public packet. Show the actual cloud comparison, citations and question. |
+| 0:45–1:10 | Record a review with only the inventory. Show the fresh check returning Unknown. |
+| 1:10–1:45 | Identify the running release. Show the case reopening, the direct import and the local note. Run the device model and show its source and selected original text. |
+| 1:45–2:20 | Review the new evidence. Read the advisory, served page and asset bytes again. Show the scoped result and its time. |
+| 2:20–2:45 | Show what changes if a source is missing. Give only independently observed user results if available. |
 
 ## What judges can evaluate
 
-The four criteria have equal weight after the eligibility check. [Official judging rules](https://firebasehybridaihackathon.devpost.com/rules)
+The four scores are equally weighted. [Official rules](https://firebasehybridaihackathon.devpost.com/rules)
 
-| Criterion | What to show | Evidence still needed |
-| --- | --- | --- |
-| Technological Implementation | Show both SDK-reported inference sources in the labelled exercise. Open the allowed packet before sending. In the live investigation, verify against fresh vendor and inventory reads. | Document hardware and model availability for the recording profile. |
-| Design | Follow one person from an incoming advisory to a scoped decision. Show what they see when a source changes after review. | Observe a first-time reviewer attempting the signed-out flow without coaching. |
-| Potential Impact | A team that accepts customer PDFs can determine whether a particular release contains a version in the advisory range and retain the reason for its decision. | Ask an independent developer or small-business operator to bring an authorized inventory. Record where they need help and what they can decide. |
-| Quality of the Idea | Use a private workflow note to establish what the dependency does for the business. Show exactly which facts the cloud receives in the separate rehearsal and how its conclusion can differ. | Capture the evidence each route actually cites in the final film. |
+| Criterion | Evidence |
+| --- | --- |
+| Technological Implementation | One real investigation links the cloud question to the local model input. SDK provenance, cited evidence, human review and fresh release verification are observable separately. |
+| Design | One signed-out path supports an unresolved result, a new observation, a reopened review and verification. A first-time external walkthrough is pending. |
+| Potential Impact | The two public releases expose an ambiguity in version-only triage. An independent operator trial is still needed to establish practical benefit. [Trial protocol](evaluation.md#independent-operator-trial) |
+| Quality of the Idea | Public vendor guidance can be compared without disclosing the customer's environment. Private context can answer the resulting question. Closure requires independent evidence. |
+
+The security film and Devpost submission are pending. The archived film describes an earlier release.
 
 ## Owner’s release fields
 

@@ -21,6 +21,8 @@ import type { DoAction } from './Investigation.tsx'
 import { configured, cloudModel } from './config.ts'
 import {
   previewCloud,
+  previewGuidance,
+  runGuidance,
   runCloud,
   runLocal,
   providerError,
@@ -30,6 +32,10 @@ import { readFile, download, readWorkspace } from './store.ts'
 import { Pill } from './ui.tsx'
 import { compareAccess } from './access-review.ts'
 import { exposureContextInput } from './exposure.ts'
+import {
+  hasPublicReaderGuidance,
+  publicReaderGuidance,
+} from './reader-guidance.ts'
 import { storyRequest, storySources } from './stories.ts'
 
 function useDraft(key: string) {
@@ -293,7 +299,12 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
       active.current = false
     }
   }, [])
-  const preview = ids.length ? previewCloud(c, ids) : null,
+  const vendorReview = hasPublicReaderGuidance(c)
+  const preview = vendorReview
+      ? previewGuidance()
+      : ids.length
+        ? previewCloud(c, ids)
+        : null,
     key = preview ? JSON.stringify(preview) : ''
   const needsNote = Boolean(
     c.exposure && !exposureContextInput(c).records.length,
@@ -320,13 +331,18 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
         return
       }
       const input = JSON.stringify(
-        route === 'cloud' ? packetFor(fresh, ids) : privateInput(fresh),
+        route === 'cloud'
+          ? vendorReview
+            ? publicReaderGuidance()
+            : packetFor(fresh, ids)
+          : privateInput(fresh),
       )
       if (
         fresh.analyses.some(
           (a) =>
             a.route === route &&
-            a.revision === fresh.revision &&
+            (a.revision === fresh.revision ||
+              (vendorReview && route === 'cloud' && a.source === 'in_cloud')) &&
             a.input === input,
         )
       ) {
@@ -340,90 +356,96 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
           ? 'Reading local evidence on this device…'
           : 'Waiting for the cloud response…',
       )
+      const cloudSend = async (req: Parameters<typeof adapter.generate>[1]) => {
+        if (!navigator.onLine) throw Error('Offline')
+        await adapter.prepareCloudAccess()
+        return adapter.generate('cloud', req)
+      }
       const analysis =
         route === 'cloud'
-          ? await runCloud(fresh, ids, consent, async (req) => {
-              if (!navigator.onLine) throw Error('Offline')
-              await adapter.prepareCloudAccess()
-              return adapter.generate('cloud', req)
-            })
+          ? vendorReview
+            ? await runGuidance(fresh, consent, cloudSend)
+            : await runCloud(fresh, ids, consent, cloudSend)
           : await runLocal(fresh, (req) => adapter.generate('local', req))
       if (await act({ type: 'analysis', analysis }))
         setStatus('Validated interpretation saved to the case file.')
     })
-  return (
-    <>
-      <div className="context">
-        <LockKeyhole size={16} />
-        {c.id} · Evidence v{c.revision} ·{' '}
-        {configured ? 'Firebase configured' : 'Manual mode'}
-      </div>
-      <section className="formsection">
-        <h3>
-          <Monitor size={17} />
-          On-device interpretation
-        </h3>
-        <p>
-          {c.exposure
-            ? needsNote
-              ? 'Add a private note about where your team uses this PDF reader, then return here.'
-              : 'Your device selects notes that identify where your team uses this PDF reader. The case file quotes your words. A separate version check determines exposure.'
-            : 'Selected case evidence, private notes and corrections are available only through the on-device route.'}
-        </p>
-        <div className="actions">
-          <button
-            className="button"
-            disabled={!configured || working || ready || needsNote}
-            onClick={() =>
-              handle(async () => {
-                setStatus('Preparing the Chrome device model…')
-                const a = await import('./firebase-adapter.ts')
-                await a.prepare((v) => {
-                  if (active.current) setStatus('Preparing model · ' + v + '%')
-                })
-                setReady(true)
-                setStatus('Device model initialized.')
+  const localPanel = (
+    <section className="formsection">
+      <h3>
+        <Monitor size={17} />
+        On-device interpretation
+      </h3>
+      <p>
+        {c.exposure
+          ? needsNote
+            ? 'Add a private note about where your team uses this PDF reader, then return here.'
+            : 'Your device selects the original evidence that answers the reader question. Private workflow notes and the deployed build record stay on this device during inference.'
+          : 'Selected case evidence, private notes and corrections are available only through the on-device route.'}
+      </p>
+      <div className="actions">
+        <button
+          className="button"
+          disabled={!configured || working || ready || needsNote}
+          onClick={() =>
+            handle(async () => {
+              setStatus('Preparing the Chrome device model…')
+              const a = await import('./firebase-adapter.ts')
+              await a.prepare((v) => {
+                if (active.current) setStatus('Preparing model · ' + v + '%')
               })
-            }
-          >
-            {ready ? 'Device model ready' : 'Prepare device model'}
-          </button>
-          <button
-            className="button"
-            disabled={!ready || working || needsNote}
-            onClick={() => run('local')}
-          >
-            {c.exposure ? 'Select relevant context' : 'Interpret locally'}
-          </button>
-          {preview &&
-            status.startsWith('On-device inference is unavailable.') && (
-              <button
-                className="button"
-                onClick={() => {
-                  if (!cloudPreview.current) return
-                  cloudPreview.current.open = true
-                  cloudPreview.current.querySelector('summary')?.focus()
-                  cloudPreview.current.scrollIntoView({ block: 'nearest' })
-                }}
-              >
-                Review cloud alternative
-              </button>
-            )}
-        </div>
-      </section>
-      <section className="formsection">
-        <h3>
-          <Cloud size={17} />
-          Cloud packet review
-        </h3>
-        {c.origin === 'sample' ? (
-          <>
+              setReady(true)
+              setStatus('Device model initialized.')
+            })
+          }
+        >
+          {ready ? 'Device model ready' : 'Prepare device model'}
+        </button>
+        <button
+          className="button"
+          disabled={!ready || working || needsNote}
+          onClick={() => run('local')}
+        >
+          {c.exposure ? 'Select relevant context' : 'Interpret locally'}
+        </button>
+        {preview &&
+          status.startsWith('On-device inference is unavailable.') && (
+            <button
+              className="button"
+              onClick={() => {
+                if (!cloudPreview.current) return
+                cloudPreview.current.open = true
+                cloudPreview.current.querySelector('summary')?.focus()
+                cloudPreview.current.scrollIntoView({ block: 'nearest' })
+              }}
+            >
+              Review cloud alternative
+            </button>
+          )}
+      </div>
+    </section>
+  )
+  const cloudPanel = (
+    <section className="formsection">
+      <h3>
+        <Cloud size={17} />
+        Cloud packet review
+      </h3>
+      {c.origin === 'sample' || vendorReview ? (
+        <>
+          <p>
+            Destination: Firebase AI Logic · {cloudModel}. Only the selected
+            source fields enter the request. Free-tier content may be used to
+            improve Google products. Cloud review is for adults in regions
+            eligible for unpaid Gemini access.
+          </p>
+          {vendorReview ? (
             <p>
-              Destination: Firebase AI Logic · {cloudModel}. Only the selected
-              source fields enter the request. Free-tier content may be used to
-              improve Google products. Cloud review is for adults in regions
-              eligible for unpaid Gemini access.
+              Compare Mozilla’s dependency advisory and the React-PDF
+              maintainer’s wrapper fix. Only the two public source summaries
+              below enter the cloud request.
             </p>
+          ) : (
             <Selection
               c={c}
               ids={ids}
@@ -432,56 +454,76 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
                 setConsent('')
               }}
             />
-            <div className="excluded">
-              <LockKeyhole size={14} />
-              Excluded: private notes, reviewer labels, findings and imports.
+          )}
+          <div className="excluded">
+            <LockKeyhole size={14} />
+            Excluded: private notes, reviewer labels, findings and imports.
+          </div>
+          {preview && (
+            <div className="packetfields">
+              {(vendorReview
+                ? publicReaderGuidance().records
+                : packetFor(c, ids).records
+              ).map((row) => (
+                <dl key={row.id}>
+                  {Object.entries(row)
+                    .filter(([k]) => !['id', 'kind'].includes(k))
+                    .map(([k, v]) => (
+                      <div key={k}>
+                        <dt>{k}</dt>
+                        <dd>{v}</dd>
+                      </div>
+                    ))}
+                </dl>
+              ))}
             </div>
-            {preview && (
-              <div className="packetfields">
-                {packetFor(c, ids).records.map((row) => (
-                  <dl key={row.id}>
-                    {Object.entries(row)
-                      .filter(([k]) => !['id', 'kind'].includes(k))
-                      .map(([k, v]) => (
-                        <div key={k}>
-                          <dt>{k}</dt>
-                          <dd>{v}</dd>
-                        </div>
-                      ))}
-                  </dl>
-                ))}
-              </div>
-            )}
-            {preview && (
-              <details ref={cloudPreview}>
-                <summary>Exact outgoing request body</summary>
-                <pre tabIndex={0}>{JSON.stringify(preview, null, 2)}</pre>
-              </details>
-            )}
-            <label className="checkbox">
-              <input
-                type="checkbox"
-                disabled={!key || !configured || working}
-                checked={!!key && consent === key}
-                onChange={(e) => setConsent(e.target.checked ? key : '')}
-              />
-              <span>I approve this exact synthetic request.</span>
-            </label>
-            <button
-              className="button primary"
-              disabled={!configured || !key || consent !== key || working}
-              onClick={() => run('cloud')}
-            >
-              Continue with cloud review
-            </button>
-          </>
-        ) : (
-          <p>
-            This case stays on this device. Cloud review accepts only curated
-            synthetic records.
-          </p>
-        )}
-      </section>
+          )}
+          {preview && (
+            <details ref={cloudPreview}>
+              <summary>Exact outgoing request body</summary>
+              <pre tabIndex={0}>{JSON.stringify(preview, null, 2)}</pre>
+            </details>
+          )}
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              disabled={!key || !configured || working}
+              checked={!!key && consent === key}
+              onChange={(e) => setConsent(e.target.checked ? key : '')}
+            />
+            <span>
+              {vendorReview
+                ? 'I approve sending this exact public guidance request.'
+                : 'I approve this exact synthetic request.'}
+            </span>
+          </label>
+          <button
+            className="button primary"
+            disabled={!configured || !key || consent !== key || working}
+            onClick={() => run('cloud')}
+          >
+            {vendorReview
+              ? 'Compare public guidance'
+              : 'Continue with cloud review'}
+          </button>
+        </>
+      ) : (
+        <p>
+          This case stays on this device. Its records are excluded from cloud
+          review.
+        </p>
+      )}
+    </section>
+  )
+  return (
+    <>
+      <div className="context">
+        <LockKeyhole size={16} />
+        {c.id} · Evidence v{c.revision} ·{' '}
+        {configured ? 'Firebase configured' : 'Manual mode'}
+      </div>
+      {vendorReview ? cloudPanel : localPanel}
+      {vendorReview ? localPanel : cloudPanel}
       {!configured && (
         <p className="hint">
           Live inference needs a configured Firebase Spark project and App

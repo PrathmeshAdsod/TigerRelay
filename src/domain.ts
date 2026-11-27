@@ -8,6 +8,10 @@ import {
   recordExposure,
 } from './exposure.ts'
 import type { ExposureRead } from './exposure.ts'
+import {
+  hasPublicReaderGuidance,
+  publicReaderGuidance,
+} from './reader-guidance.ts'
 import { assessCase } from './assessment.ts'
 import {
   caseQuestion,
@@ -151,6 +155,7 @@ const names: Record<string, string> = {
   'TR-043': 'Unavailable review source',
 }
 const titles: Record<string, string> = {
+  deployed_reader: 'Deployed reader evidence',
   vendor_advisory: 'Vendor advisory',
   dependency_inventory: 'Component inventory',
   source_excerpt: 'Source excerpt',
@@ -270,6 +275,9 @@ export function currentReview(c: Case) {
   return c.reviews.findLast((r) => r.revision === c.revision)
 }
 export function currentCheck(c: Case) {
+  // Older release checks verified the inventory only, before deployed-reader evidence existed.
+  if (c.exposure?.source === 'Release inventory' && !c.exposure.deployment)
+    return undefined
   return c.checks.findLast((v) => v.reviewId === currentReview(c)?.id)
 }
 export function stage(c: Case) {
@@ -926,6 +934,29 @@ export function applyAction(
         throw Error('Analysis belongs to an older revision.')
       const input = JSON.parse(a.input)
       if (c.exposure) {
+        if (a.route === 'cloud') {
+          const guidance = publicReaderGuidance()
+          if (
+            !hasPublicReaderGuidance(c) ||
+            a.source !== 'in_cloud' ||
+            a.input !== JSON.stringify(guidance)
+          )
+            throw Error('Only the approved public vendor records are eligible.')
+          const result = validateFinding(
+            a.result,
+            guidance.records.map((r) => r.id),
+          )
+          if (
+            result.evidenceIds.length !== guidance.records.length ||
+            !result.questions.length
+          )
+            throw Error(
+              'The public comparison needs both sources and a local question.',
+            )
+          c.analyses.push({ ...a, result, at })
+          event = 'Public vendor comparison saved · cloud'
+          break
+        }
         const expected = exposureContextInput(c)
         if (
           a.route !== 'local' ||

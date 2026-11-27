@@ -1,5 +1,25 @@
 # Evaluation
 
+## Independent operator trial
+
+Independent operator results are pending. The following trial uses public release evidence and the participant’s own authorized records. Keep participant names and private material outside the submission unless the participant chooses to share them.
+
+Recruit two developers or small-team release owners. Ask each to decide which reader handles a business workflow, whether the public wrapper fix applies, and what remains unverified. Use two comparable project records, one with deployment evidence and one with only staging or inventory evidence. Before the trial, write down the expected scope and the source that supports each answer. Avoid using the case author's explanations as evidence.
+
+Give one participant their usual tools first and TigerRelay second. Reverse the order for the other participant and swap which case goes to which tool so both tools see both evidence conditions. Start the clock when the participant sees the alert and stop when they record a decision. Give no hints. Capture each observation separately.
+
+| Participant / method | Justified decision and scope | Premature closure? | Relevant source cited? | Time | Help needed? |
+| --- | --- | --- | --- | --- | --- |
+| Pending | | | | | |
+
+Report incorrect closures first, then time for correctly scoped decisions. A faster incorrect answer counts as a failure. If TigerRelay causes an additional premature closure, or neither participant reaches a correct decision faster without coaching, this trial does not support the proposed benefit. Two participants can reveal a misunderstanding or a source of friction. Broader accuracy and time-saving claims require additional observations.
+
+## Hosted PDF reader investigation
+
+The two published React-PDF manifests are an inspectable example of the problem. Both name PDF.js 3.11.174, yet the maintainer changed a security-related default in React-PDF 7.7.3. Checking a dependency list alone leaves the deployed reader path unresolved. [Earlier manifest](https://raw.githubusercontent.com/wojtekmaj/react-pdf/v7.7.2/packages/react-pdf/package.json) · [Later manifest](https://raw.githubusercontent.com/wojtekmaj/react-pdf/v7.7.3/packages/react-pdf/package.json) · [Maintainer's release](https://github.com/wojtekmaj/react-pdf/releases/tag/v7.7.3)
+
+On the hosted case, cloud Gemini compared the two curated summaries and returned a question about the deployed integration. Gemini Nano selected the original build observation identifying direct PDF.js. Its quoted evidence was visible to the reviewer. The cloud task is deliberately guided toward reader applicability. This run establishes that the two models can complete that handoff on a supported device. It does not measure how well they triage unrelated advisories. [Observed results](../STATUS.md)
+
 ## Audience-specific wording
 
 The device comparison takes the entire local notice and one material at a time. The app displays a related notice passage when the material shares sufficient wording with one instruction. For an explicit English “from … to …” change, it also shows which value occurs in the material. These are literal source observations. A generated interpretation can disagree, for instance when a material quotes a previous value for historical context. The human reviews the applicable wording before closing the change.

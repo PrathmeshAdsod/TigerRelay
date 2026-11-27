@@ -11,11 +11,21 @@ import {
   pdfInventory,
   exposureId,
   exposureOutcome,
+  releaseCheck,
   recordExposure,
 } from '../src/exposure.ts'
 import type { ExposureRead } from '../src/exposure.ts'
 import { isExposureContext } from '../src/exposure.ts'
-import { runLocal } from '../src/relay.ts'
+import {
+  previewGuidance,
+  runGuidance,
+  runLocal,
+  privateInput,
+} from '../src/relay.ts'
+import {
+  publicReaderGuidance,
+  savedPublicGuidance,
+} from '../src/reader-guidance.ts'
 const at = '2026-11-28T00:00:00.000Z'
 const next = '2026-11-28T00:00:05.000Z'
 const entry = (version: string) => ({
@@ -26,10 +36,139 @@ const entry = (version: string) => ({
 const read: ExposureRead = {
   at,
   startedAt: at,
-  source: 'Release inventory',
+  source: 'Local lockfile',
   inventory: { component: 'pdfjs-dist', versions: ['6.5.438'], complete: true },
   advisory: { range: '<= 4.1.392', active: true, updated: at },
 }
+test('one advisory case joins two public citations to private device evidence without sending the case or changing verification', async () => {
+  const s = initialState()
+  const publicRead = {
+    ...read,
+    source: 'Release inventory' as const,
+    deployment: { status: 'pending' as const },
+  }
+  recordExposure(s, publicRead, null, 0, at)
+  const c = s.cases.find((item) => item.id === exposureId)!
+  applyAction(
+    s,
+    c.id,
+    c.revision,
+    {
+      type: 'annotate',
+      text: 'Private staging workspace uses customer returns.',
+    },
+    next,
+  )
+  const question = 'Which reader handles the production upload?'
+  let calls = 0
+  const send = async (
+    req: Parameters<Parameters<typeof runGuidance>[2]>[0],
+  ) => {
+    calls++
+    assert.deepEqual(
+      JSON.parse(req.contents[0].parts[1].text),
+      publicReaderGuidance(),
+    )
+    assert.doesNotMatch(
+      JSON.stringify(req),
+      /SEC-PDFJS|Private staging|6\.5\.438|customer returns/,
+    )
+    return {
+      source: 'in_cloud' as const,
+      text: JSON.stringify({
+        category: 'ambiguous',
+        evidenceIds: ['MOZILLA', 'WRAPPER'],
+        explanation: 'The wrapper and the library have different scopes.',
+        questions: [question],
+      }),
+    }
+  }
+  await assert.rejects(runGuidance(c, 'earlier consent', send))
+  assert.equal(calls, 0)
+  const analysis = await runGuidance(c, JSON.stringify(previewGuidance()), send)
+  applyAction(s, c.id, c.revision, { type: 'analysis', analysis }, next)
+  assert.match(JSON.stringify(privateInput(c)), /Private staging/)
+  assert.equal(
+    JSON.parse(JSON.stringify(privateInput(c))).publicQuestion,
+    question,
+  )
+  assert.equal(currentCheck(c), undefined)
+  assert.equal(releaseCheck(publicRead), 'Unknown')
+  applyAction(
+    s,
+    c.id,
+    c.revision,
+    { type: 'annotate', text: 'The receipt is still missing.' },
+    next,
+  )
+  assert.equal(savedPublicGuidance(c)?.result.questions[0], question)
+  await assert.rejects(
+    runGuidance(c, JSON.stringify(previewGuidance()), async (req) => ({
+      ...(await send(req)),
+      source: 'unknown',
+    })),
+    /source/,
+  )
+  assert.throws(() =>
+    applyAction(
+      s,
+      c.id,
+      c.revision,
+      {
+        type: 'analysis',
+        analysis: {
+          ...analysis,
+          revision: c.revision,
+          input: '{"records":[]}',
+        },
+      },
+      next,
+    ),
+  )
+})
+test('verification of the served release needs matching bytes, reader version, advisory and a complete inventory', () => {
+  const r = { ...read, source: 'Release inventory' as const }
+  const manifest = {
+    entry: '/assets/main.js',
+    reader: '/assets/reader.js',
+    library: '/assets/pdf.js',
+    librarySha256: 'b'.repeat(64),
+    sha256: 'a'.repeat(64),
+    integration: 'direct PDF.js import' as const,
+    version: '6.5.438',
+  }
+  assert.equal(releaseCheck(r), 'Unknown')
+  assert.equal(
+    releaseCheck({ ...r, deployment: { status: 'different' } }),
+    'Mismatch',
+  )
+  assert.equal(
+    releaseCheck({ ...r, deployment: { status: 'unavailable' } }),
+    'Unavailable',
+  )
+  assert.equal(
+    releaseCheck({ ...r, deployment: { status: 'matched', manifest } }),
+    'Verified',
+  )
+  assert.equal(
+    releaseCheck({
+      ...r,
+      deployment: {
+        status: 'matched',
+        manifest: { ...manifest, version: '7.0.0' },
+      },
+    }),
+    'Mismatch',
+  )
+  assert.equal(
+    releaseCheck({
+      ...r,
+      deployment: { status: 'matched', manifest },
+      advisory: null,
+    }),
+    'Unavailable',
+  )
+})
 test('inventory includes nested versions and never certifies unresolved sources, missing copies, withdrawn advice or unsupported ranges', () => {
   const inventory = pdfInventory({
     lockfileVersion: 3,

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 const files = readdirSync('dist', { recursive: true, withFileTypes: true })
-  .filter((e) => e.isFile() && !['sw.js', 'cloud-region.json', 'release-components.json'].includes(e.name))
+  .filter((e) => e.isFile() && !['sw.js', 'cloud-region.json', 'release-components.json', 'reader-build.json'].includes(e.name))
   .map((e) =>
     (e.parentPath + '/' + e.name)
       .replaceAll('\\', '/')
@@ -32,7 +32,7 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin || request.cache === 'no-store') return;
   if (request.mode === 'navigate' && url.pathname === '/') {
     event.respondWith((async () => {
       const cached = await (await caches.open(key)).match('/index.html');

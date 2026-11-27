@@ -38,8 +38,17 @@ import {
   advisoryId,
   exposureLabel,
   exposureOutcome,
+  exposureContextInput,
   isExposureContext,
 } from './exposure.ts'
+import {
+  publicReaderGuidance,
+  savedPublicGuidance,
+  wrapperAdvisoryUrl,
+  wrapperReleases,
+  wrapperManifestUrl,
+  readWrapperManifests,
+} from './reader-guidance.ts'
 function PrivateWorkflowContext({
   c,
   analysis,
@@ -55,7 +64,13 @@ function PrivateWorkflowContext({
       ? c.records.filter(
           (r) =>
             analysis.result.evidenceIds.includes(r.id) &&
-            ['operator_note', 'correction', 'review_note'].includes(r.kind),
+            [
+              'operator_note',
+              'correction',
+              'review_note',
+              'deployed_reader',
+              'dependency_inventory',
+            ].includes(r.kind),
         )
       : []
   return (
@@ -76,10 +91,7 @@ function PrivateWorkflowContext({
         </p>
       ) : notes.length ? (
         <>
-          <p>
-            The device selected these reviewer statements. The version check
-            appears separately in the case file.
-          </p>
+          <p>Original records selected on this device</p>
           {notes.map((note) => (
             <div key={note.id}>
               <blockquote>{note.text}</blockquote>
@@ -91,8 +103,8 @@ function PrivateWorkflowContext({
         </>
       ) : (
         <p>
-          The device could not identify a note that establishes which workflow
-          uses the PDF reader.
+          The device could not identify records that establish the reader path
+          or workflow.
         </p>
       )}
     </section>
@@ -129,13 +141,20 @@ export default function Investigation({
   selected: string
   setSelected: (v: string) => void
   sourceOp: (which: 'write-sample' | 'read-sample') => Promise<void>
-  inspectExposure: (reviewId?: string | null) => Promise<void>
+  inspectExposure: (
+    reviewId?: string | null,
+    identifyBuild?: boolean,
+  ) => Promise<void>
   saveAction: DoAction
   busy: boolean
   reachable: boolean
 }) {
   const [tab, setTab] = useState('Case file')
   const [reading, setReading] = useState(false)
+  const [releaseComparison, setReleaseComparison] = useState<
+    (string | null)[] | null
+  >(null)
+  const [loadingComparison, setLoadingComparison] = useState(false)
   const readPending = useRef(false)
   async function capture(reviewId: string | null) {
     if (readPending.current) return
@@ -167,6 +186,16 @@ export default function Investigation({
       )
     : undefined
   const index = sorted.findIndex((e) => e.id === record.id)
+  const deployed = c.exposure?.deployment
+  const releaseCase = c.exposure?.source === 'Release inventory'
+  const publicSources = publicReaderGuidance().records
+  const cloudReading = savedPublicGuidance(c)
+  const deviceReading = c.analyses.findLast(
+    (a) =>
+      isExposureContext(a) &&
+      a.revision === c.revision &&
+      a.input === JSON.stringify(exposureContextInput(c)),
+  )
   const link = (id: string) => {
     setSelected(id)
     document
@@ -292,6 +321,16 @@ export default function Investigation({
                   <span>{c.exposure.source}</span>
                 </div>
               </div>
+              {c.exposure.inventory?.wrappers?.length ? (
+                <p>
+                  React-PDF {c.exposure.inventory.wrappers.join(', ')} also
+                  appears in this inventory. Confirm which integration serves
+                  the affected workflow.{' '}
+                  <a href={wrapperAdvisoryUrl} target="_blank" rel="noreferrer">
+                    Read the wrapper advisory ↗
+                  </a>
+                </p>
+              ) : null}
               <p>
                 <small>
                   {advisoryId} · Last read {displayDate(c.exposure.at)} ·{' '}
@@ -309,6 +348,166 @@ export default function Investigation({
                 </button>
                 <button className="textlink" onClick={() => open('annotate')}>
                   Add private business context →
+                </button>
+              </div>
+            </section>
+          )}
+          {c.exposure && (
+            <section className="section reader-investigation">
+              <div className="sectionlabel">
+                <span>
+                  <GitBranch size={17} /> Reader investigation
+                </span>
+                <small>Evidence v{c.revision}</small>
+              </div>
+              <h2>Which fix applies to the reader handling uploads?</h2>
+              <p>
+                React-PDF kept the same PDF.js dependency in two releases, yet
+                its maintainer patched the wrapper. Whether that fix applies
+                depends on which reader the deployed app uses.
+              </p>
+              <details className="reader-history">
+                <summary>Compare the two published releases</summary>
+                <p>
+                  Read the tagged manifests from the maintainer’s repository.
+                  These are historical releases.
+                </p>
+                <button
+                  className="button"
+                  disabled={loadingComparison}
+                  onClick={async () => {
+                    setLoadingComparison(true)
+                    try {
+                      setReleaseComparison(await readWrapperManifests())
+                    } finally {
+                      setLoadingComparison(false)
+                    }
+                  }}
+                >
+                  {loadingComparison
+                    ? 'Reading manifests…'
+                    : 'Read release manifests'}
+                </button>
+                {releaseComparison && (
+                  <div role="status">
+                    {wrapperReleases.map((v, i) => (
+                      <p key={v}>
+                        <a
+                          href={wrapperManifestUrl(v)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          React-PDF {v} ↗
+                        </a>
+                        {' · '}
+                        {releaseComparison[i]
+                          ? 'pdfjs-dist ' + releaseComparison[i]
+                          : 'Source unavailable'}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </details>
+              <div className="reader-columns">
+                <div>
+                  <h3>What the maintainers say</h3>
+                  {cloudReading ? (
+                    <>
+                      <small>Firebase reported {cloudReading.source}</small>
+                      <p>{cloudReading.result.explanation}</p>
+                      <strong>Question for the device</strong>
+                      <p>{cloudReading.result.questions[0]}</p>
+                    </>
+                  ) : (
+                    <p>
+                      Compare the public notices to identify which deployment
+                      evidence to look for.
+                    </p>
+                  )}
+                  {publicSources.map((s) => (
+                    <a
+                      className="textlink"
+                      key={s.id}
+                      href={s.source}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {s.id === 'MOZILLA'
+                        ? 'Mozilla advisory'
+                        : 'React-PDF 7.7.3 release'}{' '}
+                      ↗{' '}
+                    </a>
+                  ))}
+                </div>
+                <div>
+                  <h3>
+                    {releaseCase
+                      ? 'What this deployment shows'
+                      : 'What this project shows'}
+                  </h3>
+                  {!releaseCase ? (
+                    <p>
+                      {c.exposure.inventory?.wrappers?.length
+                        ? 'The inventory identifies the wrapper versions above. Ask the release owner which path opens customer uploads.'
+                        : 'A lockfile establishes package versions. Private workflow records can help identify who uses this reader.'}{' '}
+                      The running deployment remains unverified.
+                    </p>
+                  ) : (
+                    <>
+                      {deployed?.status === 'matched' ? (
+                        <>
+                          <strong>
+                            Direct PDF.js import · {deployed.manifest.version}
+                          </strong>
+                          <p>
+                            The page names the recorded build entry and the
+                            fetched reader matches its SHA-256 digest. The
+                            React-PDF wrapper fix applies to a different
+                            integration.
+                          </p>
+                          <details>
+                            <summary>Inspect build evidence</summary>
+                            <pre>
+                              {JSON.stringify(deployed.manifest, null, 2)}
+                            </pre>
+                          </details>
+                        </>
+                      ) : (
+                        <p>
+                          {deployed?.status === 'different'
+                            ? 'The published build record and the served app disagree.'
+                            : deployed?.status === 'unavailable'
+                              ? 'The deployed reader evidence is unavailable.'
+                              : 'The inventory lists a dependency. The reader used by the running app is still unknown.'}
+                        </p>
+                      )}
+                      <button
+                        className="button"
+                        disabled={busy}
+                        onClick={() => inspectExposure(null, true)}
+                      >
+                        Identify deployed reader
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+              {deviceReading && (
+                <PrivateWorkflowContext
+                  c={c}
+                  analysis={deviceReading}
+                  link={link}
+                />
+              )}
+              <div className="actions">
+                <button
+                  className="button primary"
+                  onClick={() => open('relay')}
+                >
+                  Review with hybrid AI
+                </button>
+                <button className="textlink" onClick={() => open('annotate')}>
+                  Add private workflow note
                 </button>
               </div>
             </section>
@@ -534,7 +733,22 @@ export default function Investigation({
           </section>
           {c.analyses.map((a, i) =>
             c.exposure ? (
-              <PrivateWorkflowContext key={i} c={c} analysis={a} link={link} />
+              a === deviceReading || a === cloudReading ? null : a.route ===
+                'cloud' ? (
+                <section key={i} className="section">
+                  <small>
+                    Historical public comparison · {a.source} · v{a.revision}
+                  </small>
+                  <p>{a.result.explanation}</p>
+                </section>
+              ) : (
+                <PrivateWorkflowContext
+                  key={i}
+                  c={c}
+                  analysis={a}
+                  link={link}
+                />
+              )
             ) : (
               <section className="section" key={i}>
                 <div className="eyebrow">
@@ -594,9 +808,9 @@ export default function Investigation({
                 {review.decision === 'Record review' && c.exposure && (
                   <div className="verifybox">
                     <p>
-                      Read both sources again to verify that every identified
-                      copy in this inventory is outside the advisory range. A
-                      changed source reopens review.
+                      {releaseCase
+                        ? 'Verification needs a matching deployed reader, a complete inventory and a fresh advisory. Identify the deployed reader first to supply its evidence. A source change reopens the decision.'
+                        : 'Read both sources again to verify that every identified copy in this inventory is outside the advisory range. A changed source reopens review.'}
                     </p>
                     <button
                       className="button primary"

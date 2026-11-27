@@ -13,7 +13,7 @@
         ]
       },
       {
-        "source": "/release-components.json",
+        "source": "/@(release-components|reader-build).json",
         "headers": [{ "key": "Cache-Control", "value": "no-store" }]
       },
       {

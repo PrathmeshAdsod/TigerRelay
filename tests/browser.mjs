@@ -404,7 +404,7 @@ try {
   await button('Inspect relay').click()
   assert.match(
     await dlg.innerText(),
-    /Cloud review accepts only curated synthetic records/,
+    /Its records are excluded from cloud review/,
   )
   assert.equal(await button('Continue with cloud review').count(), 0)
   await page.keyboard.press('Escape')

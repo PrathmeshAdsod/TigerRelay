@@ -97,9 +97,9 @@ export default function SecurityWatch({
           </span>
           <h2>Does this warning affect our PDF reader?</h2>
           <p>
-            Your team accepts documents from customers. Mozilla published a
-            security advisory for the library that opens them. Compare the
-            affected versions with the copy your team actually uses.
+            Two releases of React-PDF used the same dependency. Only one
+            included the wrapper fix. Trace the public guidance to the reader
+            that opens customer uploads.
           </p>
           <div className="access-front-actions">
             <button className="button primary" disabled={busy} onClick={read}>

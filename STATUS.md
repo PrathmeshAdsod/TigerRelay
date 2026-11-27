@@ -1,5 +1,17 @@
 # Release status
 
+## 28 November · Hybrid investigation of the deployed PDF reader
+
+The primary investigation compares the Mozilla component advisory with the React-PDF maintainer’s historical wrapper change. The UI can read the two tagged package manifests directly. The optional cloud request is built from two fixed public summaries. It excludes the case, lockfile, notes, build digest and earlier model outputs. The device input includes the resulting local question, the latest reader-path observation and any applicable private notes. The operator can perform a manual review with either model unavailable.
+
+The Vite build discovers the actual PDF import in the module graph and hashes the final reader and library files. The verifier reads the served page, manifest and both asset bodies without using the offline shell cache. A review with only an inventory cannot verify the running release. A new or missing material observation invalidates the current review. The build manifest and files share the application origin, so the comparison detects inconsistency within that release and makes no independent publisher-authenticity claim.
+
+The local suite passed 39 Node tests and the 48 labelled deterministic cases plus 12 evidence controls. An installed-service run collected the real public advisory and Hosting cache policy without a browser. A controlled browser run verified the release, changed only the returned reader digest and observed the review reopen. The isolated Firebase SDK suite matched the public request on the wire to the approved preview and repeated the request action without a second generation. Its provider responses are intercepted. [Judging walkthrough](docs/submission.md) · [Operator trial](docs/evaluation.md#independent-operator-trial)
+
+On Firebase Hosting, a prepared Chrome profile ran both models in the same live PDF.js investigation. Firebase reported `in_cloud` for the question “Does the deployed application load PDF.js directly or via React-PDF?” and `on_device` for the reading that selected the original deployed-reader observation `SEC-PDFJS-D4`. That observation identified a direct PDF.js 6.5.438 import. The case still displayed **Not checked** after both readings.
+
+A separate signed-out production session read the two tagged upstream manifests, received **Unknown** on an inventory-only review, identified the reader from the served files, and received **Verified** after a fresh check and a new human decision. The decision persisted across reload. The local Chrome suite passed 20 workflow groups, including bounds checks at 320, 390, 768 and 1440 pixels for this case. An automated WCAG A/AA scan of its main region returned no violations in the tested state. First-time independent operator results and the final security film are pending.
+
 ## 28 November · Security investigations
 
 The security console leads with an actual advisory for the PDF.js component TigerRelay uses. A live installed-service test, with no open browser, read the public advisory range `<= 4.1.392`, identified `pdfjs-dist 6.5.438` in the repository lockfile and stored both in SQLite. It also read HTTP 200 and `Cache-Control: private, no-store` from the project's Firebase endpoint. Background observations did not create a verified decision. Run `npm run test:security-live` after building to repeat the check. [Mozilla advisory](https://github.com/mozilla/pdf.js/security/advisories/GHSA-wgrm-67xf-hhpq)

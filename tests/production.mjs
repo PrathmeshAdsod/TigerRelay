@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 import { proofWalk } from './proof-browser.mjs'
 import { changeWalk } from './change-browser.mjs'
+import { deployedReaderWalk } from './deployed-reader-browser.mjs'
 
 const origin = 'https://tigerrelay.web.app'
 const liveCloud = process.argv.includes('--cloud')
@@ -43,34 +44,9 @@ try {
       'Cloud testing requires a free-tier eligible location.',
     )
   }
-  await open('')
-  await page.getByRole('heading', { name: 'Security watch' }).waitFor()
-  await button('Check PDF reader').click()
-  await page
-    .getByRole('heading', { name: 'PDF reader exposure', exact: true })
-    .waitFor()
-  await page
-    .getByText('Outside the affected range', { exact: true })
-    .first()
-    .waitFor()
-  await button('Review case').first().click()
-  await page
-    .getByRole('combobox', { name: 'Decision', exact: true })
-    .selectOption('Record review')
-  await page
-    .getByLabel('Rationale')
-    .fill(
-      'Verify the PDF reader version in this release against the published affected range.',
-    )
-  await button('Save decision').click()
-  await button('Verify against fresh sources').click()
-  await page
-    .locator('.verifybox')
-    .getByRole('status')
-    .filter({ hasText: 'Verified' })
-    .waitFor()
+  await deployedReaderWalk(page, origin, { liveManifests: true })
   console.log(
-    'PASS public advisory and published release inventory independently re-read after human review.',
+    'PASS real release manifests, deployment gap, verified reader bytes and persisted human review.',
   )
   await changeWalk(browser, origin, { checkFolder: true })
   console.log(

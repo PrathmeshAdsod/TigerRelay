@@ -522,3 +522,23 @@ dialog::backdrop {
   height: 16px;
   margin: 0;
 }
+.reader-investigation .reader-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+.reader-columns > div {
+  padding: 1.1rem;
+  background: var(--surface, #f3f5f0);
+  border-radius: 1rem;
+  min-width: 0;
+}
+.reader-investigation pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reader-columns .textlink {
+  display: inline-block;
+  margin-right: 0.6rem;
+}

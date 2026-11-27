@@ -218,6 +218,7 @@ function App() {
   async function inspectExposure(
     reviewId: string | null = null,
     targetId = exposureId,
+    identifyBuild = false,
   ) {
     if (readingExposure.current || mutation.current || !current.current) return
     readingExposure.current = true
@@ -242,7 +243,15 @@ function App() {
                 type: 'exposure-read',
                 reading:
                   targetId === exposureId
-                    ? await readExposure()
+                    ? await readExposure(
+                        undefined,
+                        'Release inventory',
+                        identifyBuild ||
+                          Boolean(
+                            existing?.exposure?.deployment &&
+                            existing.exposure.deployment.status !== 'pending',
+                          ),
+                      )
                     : await readExposure(
                         () => readInventoryFile(targetId),
                         'Connected lockfile',
@@ -553,8 +562,8 @@ function App() {
                     remember('evidence:' + c.id, id)
                   }}
                   sourceOp={sourceOp}
-                  inspectExposure={(reviewId) =>
-                    inspectExposure(reviewId, c.id)
+                  inspectExposure={(reviewId, identifyBuild) =>
+                    inspectExposure(reviewId, c.id, identifyBuild)
                   }
                   saveAction={(action) => run({ kind: 'action', action }, c)}
                   busy={busy}

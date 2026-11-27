@@ -1,12 +1,15 @@
 # Production testing and release sign-off
 
-Start the security release at [Security watch](https://tigerrelay.web.app/). Choose **Check PDF reader** and inspect the real vendor advisory and build inventory. Record the human review and select **Verify against fresh sources**. A changed version or missing source must leave the previous decision historical. Run `npm run test:security-live` after building to independently read both background observations from SQLite with Chrome closed. In the local Chrome regression, a real file handle backed by browser-private storage and a controlled advisory exercise a later affected version. The production smoke uses the public advisory and published inventory. The document scenarios below cover earlier routes.
+## Judge walkthrough
 
-Use this runbook to qualify the commit that will be shown to judges. The credential-free gate exercises production JavaScript bundles, the real local databases and the real Firebase SDK with intercepted services. The live gate needs the owner’s Firebase project and the recording device. Record the result of each against the same Git revision.
+Start at [Security watch](https://tigerrelay.web.app/) in Chrome. Choose **Check PDF reader**. Read the two published React-PDF manifests, inspect the upstream release note, and investigate which integration the served app uses.
 
-Start in [change rooms](https://tigerrelay.web.app/#/changes). Exercise the historical replay and open the original record for each material. Run the synthetic venue change on a prepared Chrome profile and inspect all three device results against the audience-specific instructions. Run the consented cloud view on the supplier material, which receives only its synthetic sheet. For the signed-out workflow, pass a downloaded request and a revised return between two different browser profiles, close a reviewed change, then amend its notice. Use a separate folder to check read permission, an external edit and a missing file. Desktop folder selection, browser-private file handles, on-device inference and attested cloud inference are separate checks.
+1. Record a decision before identifying the running reader. Verify it and observe **Unknown**.
+2. Identify the deployed reader. The new record reopens review. Add a private workflow note.
+3. In the relay, inspect the exact public-only packet and approve it. Record the cloud source, its citations and its local question. Use a prepared device model to select the private evidence. Record its actual source. If either provider is unavailable, record that result.
+4. Record a fresh review and verify it. Inspect the hash of the served reader and PDF module, the inventory and advisory scope. Reload the case. The production test repeats the manual path signed out.
 
-For an exact-file handoff, start at [the delivery desk](https://tigerrelay.web.app/#/proofs). Run the practice job signed out, compare the generated brief and the consented synthetic cloud reading, correct the outgoing file, download the ZIP, and inspect its contents and receipt. Repeat with a folder selected through the desktop picker and an edit made in an external editor. Qualify browser-closed operation separately using the installed service.
+The local Chrome regression alters the returned build digest on a controlled transport and confirms that verification reopens the case. The production run uses the actual sources. The commands below also cover earlier workspaces.
 
 ## 1. Reproduce the credential-free release
 

@@ -55,6 +55,20 @@ try {
     const req = route.request(),
       url = new URL(req.url())
     if (url.origin === origin) return route.continue()
+    if (url.href === 'https://api.github.com/advisories/GHSA-wgrm-67xf-hhpq')
+      return route.fulfill({
+        json: {
+          ghsa_id: 'GHSA-wgrm-67xf-hhpq',
+          updated_at: '2026-05-13T15:25:02Z',
+          withdrawn_at: null,
+          vulnerabilities: [
+            {
+              package: { name: 'pdfjs-dist', ecosystem: 'npm' },
+              vulnerable_version_range: '<= 4.1.392',
+            },
+          ],
+        },
+      })
     if (
       url.origin === 'https://www.google.com' &&
       url.pathname === '/recaptcha/enterprise.js'
@@ -94,14 +108,22 @@ try {
       const r =
         mode === 'invalid'
           ? { ...result, evidenceIds: ['introduced-id'] }
-          : req.postData().includes('ST-CHANGE-VENDOR-S2')
+          : req.postData().includes('public-reader-notices-v1')
             ? {
                 ...result,
-                evidenceIds: ['ST-CHANGE-VENDOR-S2'],
+                evidenceIds: ['MOZILLA', 'WRAPPER'],
                 explanation:
-                  'Supplier sheet alone cannot establish the protected exception.',
+                  'A wrapper fix and a library update cover different integrations.',
+                questions: ['Which reader path serves the deployment?'],
               }
-            : result
+            : req.postData().includes('ST-CHANGE-VENDOR-S2')
+              ? {
+                  ...result,
+                  evidenceIds: ['ST-CHANGE-VENDOR-S2'],
+                  explanation:
+                    'Supplier sheet alone cannot establish the protected exception.',
+                }
+              : result
       return route.fulfill({
         json: {
           candidates: [
@@ -314,6 +336,32 @@ try {
   assert.equal(wire.length, 4)
   console.log(
     'PASS three device-routed change readings and byte-equivalent consented supplier payload with intercepted transport.',
+  )
+  await page.goto(origin)
+  await button('Check PDF reader').click()
+  await button('Identify deployed reader').click()
+  await page.getByText(/Direct PDF\.js import · /).waitFor()
+  await button('Review with hybrid AI').click()
+  assert.equal(await button('Compare public guidance').isEnabled(), false)
+  await dlg.getByText('Exact outgoing request body').click()
+  const vendorPreview = JSON.parse(await dlg.locator('pre').innerText())
+  await page
+    .getByLabel('I approve sending this exact public guidance request.')
+    .check()
+  await button('Compare public guidance').click()
+  await page
+    .getByText('Validated interpretation saved to the case file.', {
+      exact: true,
+    })
+    .waitFor()
+  assert.deepEqual(JSON.parse(wire.at(-1)), vendorPreview)
+  assert.doesNotMatch(wire.at(-1), /SEC-PDFJS|SHA-256|6\.5\.438|\/assets\//)
+  const count = wire.length
+  await button('Compare public guidance').click()
+  await page.getByText(/already contains the result/).waitFor()
+  assert.equal(wire.length, count)
+  console.log(
+    'PASS exact approved public guidance bytes, actual SDK serialization and reuse without another cloud generation (intercepted).',
   )
   console.log(
     'PASS production adapter with fixture device, App Check and cloud transport. Missing device and private inference produced zero cloud generations. Three consented request bodies matched the preview. Quota and invalid citations recovered. A denied attestation in a fresh session stopped generation. Live model calls: 0.',

@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { observeDeployedReader, readerObservation } from './deployed-reader.ts'
+import { savedPublicGuidance } from './reader-guidance.ts'
 import type { Case, Finding, Inference, Workspace, Outcome } from './domain.ts'
 
 export const exposureId = 'SEC-PDFJS'
@@ -7,13 +9,22 @@ export const advisoryUrl =
   'https://github.com/mozilla/pdf.js/security/advisories/' + advisoryId
 const contextTask = 'select_private_pdf_workflow_notes_v1'
 export function exposureContextInput(c: Case) {
+  const latestReader = c.records.findLast((r) => r.kind === 'deployed_reader')
+  const wrapperInventory = c.exposure?.inventory?.wrappers?.length
+    ? c.records.findLast((r) => r.kind === 'dependency_inventory')
+    : undefined
+  const guidance = savedPublicGuidance(c)
   return {
     caseId: c.id,
     revision: c.revision,
     task: contextTask,
+    ...(guidance && { publicQuestion: guidance.result.questions[0] }),
     records: c.records
-      .filter((r) =>
-        ['operator_note', 'correction', 'review_note'].includes(r.kind),
+      .filter(
+        (r) =>
+          ['operator_note', 'correction', 'review_note'].includes(r.kind) ||
+          r === latestReader ||
+          r === wrapperInventory,
       )
       .map(({ id, text, kind, source, time }) => ({
         id,
@@ -52,6 +63,7 @@ const stableVersion = /^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/
 const inventorySchema = z.strictObject({
   component: z.literal('pdfjs-dist'),
   versions: z.array(z.string().regex(stableVersion)).max(128),
+  wrappers: z.array(z.string().regex(stableVersion)).max(128).optional(),
   complete: z.boolean(),
 })
 export type Inventory = z.infer<typeof inventorySchema>
@@ -63,6 +75,7 @@ export function pdfInventory(value: unknown): Inventory {
     })
     .parse(value)
   const versions = new Set<string>()
+  const wrappers = new Set<string>()
   let complete = true
   for (const [path, entry] of Object.entries(lock.packages)) {
     const item = z
@@ -77,6 +90,15 @@ export function pdfInventory(value: unknown): Inventory {
       continue
     }
     const { name, version, resolved } = item.data
+    if (/(^|\/)node_modules\/react-pdf$/.test(path) || name === 'react-pdf') {
+      if (
+        version &&
+        stableVersion.test(version) &&
+        resolved ===
+          'https://registry.npmjs.org/react-pdf/-/react-pdf-' + version + '.tgz'
+      )
+        wrappers.add(version)
+    }
     if (!/(^|\/)node_modules\/pdfjs-dist$/.test(path) && name !== 'pdfjs-dist')
       continue
     if (
@@ -93,6 +115,7 @@ export function pdfInventory(value: unknown): Inventory {
   return inventorySchema.parse({
     component: 'pdfjs-dist',
     versions: [...versions].sort(),
+    ...(wrappers.size && { wrappers: [...wrappers].sort() }),
     complete,
   })
 }
@@ -107,6 +130,7 @@ export const exposureRead = z.strictObject({
       active: z.boolean(),
     })
     .nullable(),
+  deployment: readerObservation.optional(),
   source: z.enum(['Release inventory', 'Local lockfile', 'Connected lockfile']),
   scope: z
     .string()
@@ -130,9 +154,10 @@ export async function readExposure(
   source: ExposureRead['source'] = localInventory
     ? 'Local lockfile'
     : 'Release inventory',
+  inspectBuild = false,
 ): Promise<ExposureRead> {
   const startedAt = new Date().toISOString()
-  const [inventory, advisory] = await Promise.all([
+  const [inventory, advisory, deployment] = await Promise.all([
     (localInventory
       ? localInventory()
       : publicJson('/release-components.json').then((x) =>
@@ -168,6 +193,11 @@ export async function readExposure(
         }
       })
       .catch(() => null),
+    source === 'Release inventory'
+      ? inspectBuild
+        ? observeDeployedReader()
+        : { status: 'pending' as const }
+      : undefined,
   ])
   return {
     startedAt,
@@ -175,6 +205,7 @@ export async function readExposure(
     inventory,
     advisory,
     source,
+    ...(deployment && { deployment }),
   }
 }
 export function exposureOutcome(r: ExposureRead): Outcome {
@@ -199,6 +230,16 @@ export const exposureLabel = {
   Unknown: 'Inconclusive',
   Unavailable: 'Source unavailable',
   'Not checked': 'Awaiting a read',
+}
+export function releaseCheck(r: ExposureRead): Outcome {
+  if (r.source !== 'Release inventory') return exposureOutcome(r)
+  if (!r.deployment || r.deployment.status === 'pending') return 'Unknown'
+  if (r.deployment.status === 'unavailable') return 'Unavailable'
+  if (r.deployment.status === 'different') return 'Mismatch'
+  if (!r.inventory) return 'Unavailable'
+  if (!r.inventory.versions.includes(r.deployment.manifest.version))
+    return 'Mismatch'
+  return exposureOutcome(r)
 }
 export function recordExposure(
   s: Workspace,
@@ -254,8 +295,14 @@ export function recordExposure(
   const prev = c.exposure
   const changed =
     !prev ||
-    JSON.stringify([prev.source, prev.scope, prev.inventory, prev.advisory]) !==
-      JSON.stringify([r.source, r.scope, r.inventory, r.advisory])
+    JSON.stringify([
+      prev.source,
+      prev.scope,
+      prev.inventory,
+      prev.advisory,
+      prev.deployment,
+    ]) !==
+      JSON.stringify([r.source, r.scope, r.inventory, r.advisory, r.deployment])
   const outcome = exposureOutcome(r)
   if (changed) {
     c.revision++
@@ -293,11 +340,39 @@ export function recordExposure(
         r.inventory
           ? 'pdfjs-dist · ' +
               (r.inventory.versions.join(', ') || 'no identified version') +
+              (r.inventory.wrappers?.length
+                ? ' · React-PDF wrapper ' +
+                  r.inventory.wrappers.join(', ') +
+                  ' appears in the lockfile. Its presence cannot establish which integration was deployed.'
+                : '') +
               (r.inventory.complete ? '' : ' · incomplete identification')
           : 'Inventory unavailable during this read.',
         r.scope ? r.source + ' · ' + r.scope : r.source,
       ),
     )
+    if (r.deployment) {
+      const d = r.deployment
+      c.records.push(
+        record(
+          'D',
+          'deployed_reader',
+          d.status === 'matched'
+            ? 'The published TigerRelay PDF upload reader imports PDF.js directly at version ' +
+                d.manifest.version +
+                '. The served reader matched the build digest ' +
+                d.manifest.sha256 +
+                ' and the served page references ' +
+                d.manifest.entry +
+                '.'
+            : d.status === 'pending'
+              ? 'The running reader has not been identified. An inventory alone cannot establish which reader handles uploads.'
+              : d.status === 'different'
+                ? 'The served assets differ from the reader build record. The running reader remains unresolved.'
+                : 'The deployed reader could not be read. Its integration path remains unresolved.',
+          'Build manifest and independently fetched page and reader',
+        ),
+      )
+    }
     c.activity.push({
       at: now,
       text:
@@ -313,13 +388,21 @@ export function recordExposure(
   if (reviewId && !changed) {
     c.checks.push({
       at: r.at,
-      outcome,
+      outcome: releaseCheck(r),
       reviewId,
-      reference: advisoryId + ' · ' + r.source + ' · ' + exposureLabel[outcome],
+      reference:
+        advisoryId +
+        ' · ' +
+        r.source +
+        (r.source === 'Release inventory'
+          ? ' · deployed reader ' + (r.deployment?.status ?? 'unknown')
+          : '') +
+        ' · ' +
+        exposureLabel[outcome],
     })
     c.activity.push({
       at: now,
-      text: 'Independent source check · ' + exposureLabel[outcome],
+      text: 'Independent source check · ' + releaseCheck(r),
     })
     c.lastChanged = now
   }
