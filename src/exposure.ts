@@ -1,10 +1,52 @@
 import { z } from 'zod'
-import type { Case, Workspace, Outcome } from './domain.ts'
+import type { Case, Finding, Inference, Workspace, Outcome } from './domain.ts'
 
 export const exposureId = 'SEC-PDFJS'
 export const advisoryId = 'GHSA-wgrm-67xf-hhpq'
 export const advisoryUrl =
   'https://github.com/mozilla/pdf.js/security/advisories/' + advisoryId
+const contextTask = 'select_private_pdf_workflow_notes_v1'
+export function exposureContextInput(c: Case) {
+  return {
+    caseId: c.id,
+    revision: c.revision,
+    task: contextTask,
+    records: c.records
+      .filter((r) =>
+        ['operator_note', 'correction', 'review_note'].includes(r.kind),
+      )
+      .map(({ id, text, kind, source, time }) => ({
+        id,
+        text,
+        kind,
+        source,
+        time,
+      })),
+  }
+}
+export function isExposureContext(a: Inference) {
+  try {
+    return (
+      a.route === 'local' &&
+      a.source === 'on_device' &&
+      JSON.parse(a.input)?.task === contextTask
+    )
+  } catch {
+    return false
+  }
+}
+// The model selects records. The UI quotes their immutable text separately.
+export function contextSelection(result: Finding): Finding {
+  const selected = result.category === 'consistent'
+  return {
+    category: selected ? 'consistent' : 'insufficient',
+    evidenceIds: result.evidenceIds,
+    explanation: selected
+      ? 'The device selected the following private context for human review.'
+      : 'The device could not identify a note that establishes which workflow uses the PDF reader.',
+    questions: [],
+  }
+}
 const advisoryApi = 'https://api.github.com/advisories/' + advisoryId
 const stableVersion = /^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/
 const inventorySchema = z.strictObject({

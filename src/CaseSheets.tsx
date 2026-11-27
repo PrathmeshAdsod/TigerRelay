@@ -29,6 +29,7 @@ import {
 import { readFile, download, readWorkspace } from './store.ts'
 import { Pill } from './ui.tsx'
 import { compareAccess } from './access-review.ts'
+import { exposureContextInput } from './exposure.ts'
 import { storyRequest, storySources } from './stories.ts'
 
 function useDraft(key: string) {
@@ -294,6 +295,9 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
   }, [])
   const preview = ids.length ? previewCloud(c, ids) : null,
     key = preview ? JSON.stringify(preview) : ''
+  const needsNote = Boolean(
+    c.exposure && !exposureContextInput(c).records.length,
+  )
   const handle = async (task: () => Promise<void>) => {
     setWorking(true)
     try {
@@ -360,13 +364,16 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
           On-device interpretation
         </h3>
         <p>
-          Selected case evidence, private notes and corrections are available
-          only through the on-device route.
+          {c.exposure
+            ? needsNote
+              ? 'Add a private note about where your team uses this PDF reader, then return here.'
+              : 'Your device selects notes that identify where your team uses this PDF reader. The case file quotes your words. A separate version check determines exposure.'
+            : 'Selected case evidence, private notes and corrections are available only through the on-device route.'}
         </p>
         <div className="actions">
           <button
             className="button"
-            disabled={!configured || working || ready}
+            disabled={!configured || working || ready || needsNote}
             onClick={() =>
               handle(async () => {
                 setStatus('Preparing the Chrome device model…')
@@ -383,10 +390,10 @@ export function Relay({ c, act }: { c: Case; act: DoAction }) {
           </button>
           <button
             className="button"
-            disabled={!ready || working}
+            disabled={!ready || working || needsNote}
             onClick={() => run('local')}
           >
-            Interpret locally
+            {c.exposure ? 'Select relevant context' : 'Interpret locally'}
           </button>
           {preview &&
             status.startsWith('On-device inference is unavailable.') && (

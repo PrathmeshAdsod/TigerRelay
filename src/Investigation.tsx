@@ -29,7 +29,7 @@ import {
   stage,
   samples,
 } from './domain.ts'
-import type { Case, Action } from './domain.ts'
+import type { Case, Action, Inference } from './domain.ts'
 import { StoryBoard } from './StoryReview.tsx'
 import { displayDate, displayTime, Pill } from './ui.tsx'
 import { configured } from './config.ts'
@@ -38,7 +38,66 @@ import {
   advisoryId,
   exposureLabel,
   exposureOutcome,
+  isExposureContext,
 } from './exposure.ts'
+function PrivateWorkflowContext({
+  c,
+  analysis,
+  link,
+}: {
+  c: Case
+  analysis: Inference
+  link: (id: string) => void
+}) {
+  const scoped = isExposureContext(analysis)
+  const notes =
+    scoped && analysis.result.category === 'consistent'
+      ? c.records.filter(
+          (r) =>
+            analysis.result.evidenceIds.includes(r.id) &&
+            ['operator_note', 'correction', 'review_note'].includes(r.kind),
+        )
+      : []
+  return (
+    <section className="section">
+      <div className="eyebrow">
+        SDK source {analysis.source} · v{analysis.revision}
+        {analysis.revision !== c.revision ? ' · Stale' : ''}
+      </div>
+      <h3>
+        {scoped
+          ? 'Private workflow context'
+          : 'Earlier interpretation · superseded'}
+      </h3>
+      {!scoped ? (
+        <p>
+          The current workflow uses a direct version comparison and a separate
+          selection of private notes.
+        </p>
+      ) : notes.length ? (
+        <>
+          <p>
+            The device selected these reviewer statements. The version check
+            appears separately in the case file.
+          </p>
+          {notes.map((note) => (
+            <div key={note.id}>
+              <blockquote>{note.text}</blockquote>
+              <button className="cite" onClick={() => link(note.id)}>
+                {note.id}
+              </button>
+            </div>
+          ))}
+        </>
+      ) : (
+        <p>
+          The device could not identify a note that establishes which workflow
+          uses the PDF reader.
+        </p>
+      )}
+    </section>
+  )
+}
 export type Sheet =
   | 'new-story'
   | 'story-source'
@@ -473,32 +532,37 @@ export default function Investigation({
               Inspect relay
             </button>
           </section>
-          {c.analyses.map((a, i) => (
-            <section className="section" key={i}>
-              <div className="eyebrow">
-                {a.route} interpretation · SDK source {a.source} · v{a.revision}
-                {a.revision !== c.revision ? ' · Stale' : ''}
-              </div>
-              <h3>{a.result.category.replaceAll('_', ' ')}</h3>
-              <p>{a.result.explanation}</p>
-              <div className="citations">
-                {a.result.evidenceIds.map((id) => (
-                  <button key={id} className="cite" onClick={() => link(id)}>
-                    {id}
-                  </button>
+          {c.analyses.map((a, i) =>
+            c.exposure ? (
+              <PrivateWorkflowContext key={i} c={c} analysis={a} link={link} />
+            ) : (
+              <section className="section" key={i}>
+                <div className="eyebrow">
+                  {a.route} interpretation · SDK source {a.source} · v
+                  {a.revision}
+                  {a.revision !== c.revision ? ' · Stale' : ''}
+                </div>
+                <h3>{a.result.category.replaceAll('_', ' ')}</h3>
+                <p>{a.result.explanation}</p>
+                <div className="citations">
+                  {a.result.evidenceIds.map((id) => (
+                    <button key={id} className="cite" onClick={() => link(id)}>
+                      {id}
+                    </button>
+                  ))}
+                </div>
+                {a.result.questions.map((q) => (
+                  <p key={q}>{q}</p>
                 ))}
-              </div>
-              {a.result.questions.map((q) => (
-                <p key={q}>{q}</p>
-              ))}
-              <details>
-                <summary>Inspect analysis input</summary>
-                <pre tabIndex={0}>
-                  {JSON.stringify(JSON.parse(a.input), null, 2)}
-                </pre>
-              </details>
-            </section>
-          ))}
+                <details>
+                  <summary>Inspect analysis input</summary>
+                  <pre tabIndex={0}>
+                    {JSON.stringify(JSON.parse(a.input), null, 2)}
+                  </pre>
+                </details>
+              </section>
+            ),
+          )}
           <section className="section decision">
             <div className="sectionlabel">
               <span>

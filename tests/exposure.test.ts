@@ -14,6 +14,8 @@ import {
   recordExposure,
 } from '../src/exposure.ts'
 import type { ExposureRead } from '../src/exposure.ts'
+import { isExposureContext } from '../src/exposure.ts'
+import { runLocal } from '../src/relay.ts'
 const at = '2026-11-28T00:00:00.000Z'
 const next = '2026-11-28T00:00:05.000Z'
 const entry = (version: string) => ({
@@ -92,4 +94,84 @@ test('an unchanged read preserves the review; changed or unavailable evidence re
   assert.equal(c.checks.length, 1)
   assert.equal(c.records.length, 4)
   assert.throws(() => recordExposure(s, fresh, id, c.revision, next))
+})
+test('the advisory model selects private workflow notes; its prose cannot change the evidence or exposure result', async () => {
+  const s = initialState()
+  recordExposure(s, read, null, 0, at)
+  const c = s.cases.find((item) => item.id === exposureId)!
+  let calls = 0
+  const operatorText =
+    'Our customer returns desk uses the reader to open receipts.'
+  const send = async (req: Parameters<Parameters<typeof runLocal>[1]>[0]) => {
+    calls++
+    const input = JSON.parse(req.contents[0].parts[1].text)
+    assert.deepEqual(
+      input.records.map((r: { text: string }) => r.text),
+      [operatorText],
+    )
+    assert.doesNotMatch(JSON.stringify(req), /6\.5\.438|4\.1\.392|GHSA-/)
+    return {
+      source: 'on_device' as const,
+      text: JSON.stringify({
+        category: 'consistent',
+        evidenceIds: [input.records[0].id],
+        explanation: 'The release is definitely affected.',
+        questions: ['Why was this allowed?'],
+      }),
+    }
+  }
+  await assert.rejects(() => runLocal(c, send), /Add a private workflow note/)
+  assert.equal(calls, 0)
+  applyAction(
+    s,
+    c.id,
+    c.revision,
+    { type: 'annotate', text: operatorText },
+    next,
+  )
+  const a = await runLocal(c, send)
+  assert.equal(calls, 1)
+  assert.deepEqual(a.result.questions, [])
+  assert.doesNotMatch(a.result.explanation, /definitely affected/)
+  applyAction(
+    s,
+    c.id,
+    c.revision,
+    {
+      type: 'analysis',
+      analysis: {
+        ...a,
+        result: { ...a.result, explanation: 'Untrusted verdict' },
+      },
+    },
+    next,
+  )
+  assert.equal(isExposureContext(c.analyses[0]), true)
+  assert.equal(c.analyses[0].result.explanation, a.result.explanation)
+  assert.equal(
+    c.records.find((r) => r.id === a.result.evidenceIds[0])?.text,
+    operatorText,
+  )
+  assert.equal(exposureOutcome(c.exposure!), 'Verified')
+  assert.equal(currentCheck(c), undefined)
+  assert.equal(
+    isExposureContext({
+      ...c.analyses[0],
+      input: JSON.stringify({ caseId: c.id }),
+    }),
+    false,
+  )
+  await assert.rejects(
+    () =>
+      runLocal(c, async (req) => ({ ...(await send(req)), source: 'unknown' })),
+    /provenance/,
+  )
+  await assert.rejects(
+    () =>
+      runLocal(c, async () => ({
+        source: 'on_device',
+        text: JSON.stringify({ ...a.result, evidenceIds: [c.records[0].id] }),
+      })),
+    /outside this input/,
+  )
 })

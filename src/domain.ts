@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import {
   exposureRead,
+  contextSelection,
+  exposureContextInput,
   exposureOutcome,
   exposureLabel,
   recordExposure,
@@ -923,6 +925,24 @@ export function applyAction(
       if (a.revision !== revision)
         throw Error('Analysis belongs to an older revision.')
       const input = JSON.parse(a.input)
+      if (c.exposure) {
+        const expected = exposureContextInput(c)
+        if (
+          a.route !== 'local' ||
+          a.source !== 'on_device' ||
+          a.input !== JSON.stringify(expected)
+        )
+          throw Error(
+            'The device selection must match the current private notes.',
+          )
+        const result = validateFinding(
+          a.result,
+          expected.records.map((r) => r.id),
+        )
+        c.analyses.push({ ...a, result: contextSelection(result), at })
+        event = 'Private context selection saved · on device'
+        break
+      }
       const allowed =
         a.route === 'cloud'
           ? validatePacket(input).records.map((e) => e.id)

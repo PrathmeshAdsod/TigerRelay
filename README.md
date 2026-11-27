@@ -9,7 +9,7 @@ TigerRelay is a defensive security investigation workspace for independent devel
 Open **Security watch** and choose **Check PDF reader**. TigerRelay uses PDF.js to extract text from uploaded PDFs. The case retrieves Mozilla’s published security advisory and the PDF.js versions recorded in the running release’s build inventory. Each observation has a source and a time. You can also check a local npm v2/v3 lockfile in desktop Chrome. The file stays on your device. [Open TigerRelay](https://tigerrelay.web.app/) · [Mozilla advisory](https://github.com/mozilla/pdf.js/security/advisories/GHSA-wgrm-67xf-hhpq)
 
 1. Compare the affected range and the inventory. A missing source, an unrecognized range or an incomplete inventory can leave the result unresolved.
-2. Add a private note identifying the customer workflow, deployment or release owner. Select **Inspect relay** to interpret the private context on a supported, prepared device. Evidence remains available for manual review when the device model is unavailable.
+2. Add a private note identifying the workflow that opens customer PDFs. In **Inspect relay**, prepare the device model and choose **Select relevant context**. The model picks relevant note IDs and the case quotes the reviewer’s original words. The version comparison uses the inventory and the vendor’s range. The records remain available for manual review.
 3. Choose **Review case**, select **Record review**, and explain the scope of the decision. **Verify against fresh sources** independently reads the advisory and inventory again. Changed evidence reopens review. The result applies to this advisory and inventory at the displayed time.
 
 ## Investigate an access grant

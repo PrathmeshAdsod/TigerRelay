@@ -1,6 +1,20 @@
 # TigerRelay handoff review
 
-Historical review of the archived deployment film and private release `6a1113f`. For the subsequent AWS investigation and current results, see [release status](../STATUS.md).
+## Current security release · 28 November 2026
+
+| Original job | Implementation and evidence | Limit |
+| --- | --- | --- |
+| Watch while the operator is away | The installed service polls the public PDF.js advisory against an authorized local inventory and observes the project's published cache policy. An independent reader confirmed the saved SQLite observations with the console closed. | Requires a running service and machine. The hosted console reads on demand. |
+| Investigate a security event | The live advisory case preserves the vendor range, inventory, revisions and source times. The access workflow compares an imported CloudTrail grant with an optional approval ticket. | The AWS path reads selected files. Current IAM state is unknown. The built-in access exercise uses synthetic records. |
+| Interpret private context | Device AI can select workflow notes. Separate cloud reasoning can use explicitly selected fields in a curated synthetic incident. The case retains the actual inference source. | Device availability depends on Chrome. Real inventories, AWS imports and private notes are outside the cloud allowlist. |
+| Review and independently verify | A person records a scoped decision. The advisory verifier rereads both sources, timestamps the outcome and reopens the decision if evidence has changed. | The result covers the identified versions in that inventory and the named advisory. Missing evidence stays unresolved. |
+| Give small teams a coherent workspace | Security watch leads the product. Earlier document and handoff tools are accessible through Settings so existing work remains available. | Independent customer use and time saved are unmeasured. |
+
+The installed service owns background reads and SQLite persistence. The portable console keeps its cases in IndexedDB. Source adapters collect observations, the evidence engine compares them, Firebase AI Logic interprets the allowed inputs, and a separate verifier checks the reviewed condition. Administrative changes are performed independently by the operator. [Release evidence](../STATUS.md) · [Judging priorities](submission.md#what-judges-can-evaluate)
+
+## Historical review
+
+The following review covers the archived deployment film and private release `6a1113f`.
 
 27 November 2026. This review compares the supplied `PRODUCT_ARCHITECTURE.md` sections 1, 2 and 5, the acceptance gates and the proposed film in `SUBMISSION_PLAN.md` with the private release and its [recorded walkthrough](../demo-film/Watch.html).
 
