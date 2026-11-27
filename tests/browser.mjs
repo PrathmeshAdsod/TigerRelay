@@ -1,0 +1,370 @@
+import { chromium } from 'playwright'
+import axe from 'axe-core'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { once } from 'node:events'
+import { setTimeout as delay } from 'node:timers/promises'
+import { createServer } from 'node:net'
+const temp = mkdtempSync(join(tmpdir(), 'tigerrelay-browser-')),
+  screens = 'docs/screenshots'
+mkdirSync(screens, { recursive: true })
+const processes = [],
+  errors = [],
+  outside = [],
+  passes = []
+let page, browser
+async function localServer(installed) {
+  const check = createServer()
+  check.listen(0, '127.0.0.1')
+  await once(check, 'listening')
+  const port = check.address().port
+  await new Promise((r) => check.close(r))
+  const args = installed
+    ? ['server/main.ts']
+    : [
+        'node_modules/vite/bin/vite.js',
+        'preview',
+        '--host',
+        '127.0.0.1',
+        '--port',
+        String(port),
+        '--strictPort',
+      ]
+  const p = spawn(process.execPath, args, {
+    env: {
+      ...process.env,
+      TIGERRELAY_PORT: String(port),
+      TIGERRELAY_DATA_DIR: temp,
+    },
+    windowsHide: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  })
+  processes.push(p)
+  let log = ''
+  p.stderr.on('data', (v) => (log += v))
+  p.stdout.on('data', (v) => (log += v))
+  const url = 'http://127.0.0.1:' + port
+  for (let n = 0; n < 80; n++) {
+    if (p.exitCode !== null) throw Error(log)
+    try {
+      if ((await fetch(url)).ok) return url
+    } catch {}
+    await delay(100)
+  }
+  throw Error('Local server unavailable. ' + log)
+}
+function pass(label) {
+  passes.push(label)
+  console.log('PASS ' + label)
+}
+try {
+  const portable = await localServer(false),
+    service = await localServer(true)
+  browser = await chromium.launch({
+    channel: process.env.TIGERRELAY_BROWSER_CHANNEL || 'chrome',
+    headless: true,
+  })
+  console.log('Browser ' + browser.version())
+  const ctx = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+  })
+  ctx.on('request', (r) => {
+    if (
+      !r.url().startsWith(portable + '/') &&
+      !r.url().startsWith(service + '/') &&
+      !r.url().startsWith('blob:')
+    )
+      outside.push(new URL(r.url()).origin)
+  })
+  page = await ctx.newPage()
+  page.setDefaultTimeout(6000)
+  page.on('pageerror', (e) => errors.push(e.message))
+  async function audit(label) {
+    await page.addScriptTag({ content: axe.source })
+    const result = await page.evaluate(async () =>
+      window.axe.run(document, {
+        runOnly: {
+          type: 'tag',
+          values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+        },
+      }),
+    )
+    assert.deepEqual(
+      result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+      [],
+      label + ' accessibility',
+    )
+  }
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  async function goto(base, path) {
+    await page.goto(base + '/#/' + path)
+    await page.locator('h1').waitFor()
+  }
+  async function noOverflow(label) {
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+      label + ' overflows viewport',
+    )
+  }
+  async function shot(name) {
+    if (process.env.TIGERRELAY_CAPTURE === '1')
+      await page.screenshot({
+        path: join(screens, name + '.png'),
+        animations: 'disabled',
+      })
+  }
+  await page.goto(portable)
+  await page.evaluate(() => document.fonts.ready)
+  await audit('home')
+  await shot('landing')
+  await page.getByRole('link', { name: 'Explore demo', exact: true }).click()
+  await page
+    .getByRole('heading', { name: 'Administrative change', exact: true })
+    .waitFor()
+  await page.locator('.stop').first().focus()
+  await page.keyboard.press('ArrowRight')
+  assert.match(
+    await page.locator('#evidence-detail').innerText(),
+    /I scheduled this maintenance/,
+  )
+  await audit('investigation')
+  await button('TR-001-E01').click()
+  assert.match(
+    await page.locator('#evidence-detail').innerText(),
+    /access review record updated/,
+  )
+  await button('TR-001-E02').click()
+  await shot('investigation')
+  await page.locator('.comparison summary').click()
+  assert.match(await page.locator('.pairgrid').innerText(), /TR-002/)
+  await page.locator('.comparison summary').click()
+  pass(
+    'Landing, case drill-in, keyboard timeline, paired context and citations',
+  )
+  await button('Inspect relay').click()
+  const dlg = page.getByRole('dialog')
+  await dlg.waitFor()
+  assert(!(await button('Continue with cloud review').isEnabled()))
+  await dlg.locator('summary').click()
+  const body = await dlg.locator('pre').innerText()
+  assert(!body.includes('scheduled this maintenance'))
+  assert(body.includes('TR-001-E01'))
+  await audit('relay')
+  await dlg.locator('summary').click()
+  await shot('relay')
+  await page.keyboard.press('Escape')
+  pass(
+    'Unconfigured relay, exact synthetic preview, private exclusion, modal keyboard close',
+  )
+  await button('Review case').first().click()
+  await page
+    .getByRole('combobox', { name: 'Decision', exact: true })
+    .selectOption('Record review')
+  await page
+    .getByLabel('Rationale')
+    .fill(
+      'Sample operator reviewed the observation. Matching approval is still missing.',
+    )
+  await button('Save decision').click()
+  await page.getByText('Human review recorded', { exact: true }).waitFor()
+  assert.match(await page.locator('.decision').innerText(), /Not checked/)
+  await button('Read register now').click()
+  await page.locator('.decision .pill').filter({ hasText: 'Unknown' }).waitFor()
+  await button('Update sample register').click()
+  await page.getByText(/Sample register updated\. Read it/).waitFor()
+  await button('Read register now').click()
+  await page
+    .locator('.decision .pill')
+    .filter({ hasText: 'Verified' })
+    .waitFor()
+  await page.reload()
+  await page
+    .locator('.decision .pill')
+    .filter({ hasText: 'Verified' })
+    .waitFor()
+  pass(
+    'IndexedDB review, absent record, separate write/read and refresh persistence',
+  )
+  await button('Review handoff').click()
+  const waitDownload = page.waitForEvent('download')
+  await button('Export selected packet').click()
+  const file = await waitDownload
+  const packet = JSON.parse(readFileSync(await file.path(), 'utf8'))
+  await page.keyboard.press('Escape')
+  const reviewer = await browser.newContext()
+  const peer = await reviewer.newPage()
+  await peer.goto(portable + '/#/investigate/TR-001')
+  await peer.getByRole('button', { name: 'Review handoff' }).click()
+  await peer
+    .getByLabel('Review file')
+    .setInputFiles({
+      name: 'packet.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(packet)),
+    })
+  await peer.getByLabel('Your reviewer label').fill('Second session')
+  await peer
+    .getByLabel('Response note')
+    .fill('Request a dated approval record.')
+  const waitResponse = peer.waitForEvent('download')
+  await peer.getByRole('button', { name: 'Export response' }).click()
+  const response = readFileSync(await (await waitResponse).path())
+  await reviewer.close()
+  await button('Review handoff').click()
+  await page
+    .getByLabel('Review file')
+    .setInputFiles({
+      name: 'response.json',
+      mimeType: 'application/json',
+      buffer: response,
+    })
+  await button('Accept response into case').click()
+  await page.getByText('Evidence v2', { exact: true }).waitFor()
+  assert.match(await page.locator('.decision').innerText(), /Not checked/)
+  pass(
+    'Two-session file handoff, unverified reviewer, explicit acceptance and reopened review',
+  )
+  await goto(portable, 'evidence')
+  await button('Import observation').click()
+  await page
+    .getByLabel('Observation JSON')
+    .setInputFiles('public/sample-import.json')
+  await dlg.getByRole('button', { name: 'Import observation' }).click()
+  await page
+    .getByRole('heading', { name: 'Maintenance window updated' })
+    .waitFor()
+  await button('Inspect relay').click()
+  assert.match(await dlg.innerText(), /Cloud relay is unavailable/)
+  await page.keyboard.press('Escape')
+  pass('Bounded private file import has no cloud route')
+  await goto(portable, 'watch')
+  await page.getByLabel('Search cases').fill('no matching case fixture')
+  await page.getByRole('heading', { name: 'No matching cases' }).waitFor()
+  await button('Clear filters').click()
+  await audit('watch')
+  await goto(portable, 'settings')
+  await page.getByText('Offline shell ready', { exact: true }).waitFor()
+  await ctx.setOffline(true)
+  await page.reload()
+  await page.getByRole('heading', { name: 'Workspace settings' }).waitFor()
+  await goto(portable, 'investigate/TR-001')
+  await page.getByText('Evidence v2', { exact: true }).waitFor()
+  await button('Add private annotation').click()
+  await page
+    .getByLabel('Private annotation', { exact: true })
+    .fill('Offline local annotation')
+  await button('Save annotation').click()
+  await page.getByText('Evidence v3', { exact: true }).waitFor()
+  await ctx.setOffline(false)
+  pass('Prepared shell reload and local case edits offline, then reconnect')
+  for (const width of [1440, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: width >= 1024 ? 900 : 840 })
+    for (const route of [
+      '',
+      'watch',
+      'investigate/TR-001',
+      'evidence',
+      'connections',
+      'settings',
+    ]) {
+      await goto(portable, route)
+      await noOverflow(width + ' ' + route)
+      if (width === 390 && route === 'investigate/TR-001') {
+        await shot('mobile')
+        await audit('mobile case')
+      }
+    }
+    if (width === 320) {
+      await button('Open navigation').click()
+      await page.getByRole('link', { name: 'Watch', exact: true }).click()
+      await page
+        .getByRole('heading', { name: 'What needs your attention?' })
+        .waitFor()
+    }
+  }
+  pass(
+    'All six views fit 1440, 1024, 390 and 320 CSS pixels; compact menu navigates',
+  )
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await goto(portable, 'connections')
+  await page.getByLabel(/Browse all synthetic cases/).selectOption('TR-046')
+  await button('Open sample').click()
+  await page.getByText('TR-046', { exact: true }).first().waitFor()
+  await goto(portable, 'settings')
+  await button('Delete TR-046').click()
+  await button('Keep data').click()
+  await button('Delete TR-046').click()
+  await button('Delete case').click()
+  assert.equal(
+    await page.getByText('TR-046 · Sample library', { exact: true }).count(),
+    0,
+  )
+  await goto(portable, 'settings')
+  await button('Reset workspace').click()
+  await dlg.getByRole('button', { name: 'Reset workspace' }).click()
+  await page
+    .getByRole('heading', { name: 'What needs your attention?' })
+    .waitFor()
+  assert.equal(await page.locator('.caserow').count(), 6)
+  pass(
+    'Open a catalog case, cancel and confirm deletion, restore initial workspace',
+  )
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await goto(service, 'connections')
+  await page.getByText('Reporting', { exact: true }).waitFor()
+  await button('Produce sample event').click()
+  await page.getByText(/Collected event \d+\. Open Watch/).waitFor()
+  await goto(service, 'watch')
+  assert(
+    (await page
+      .getByText('Sandbox review register', { exact: true })
+      .count()) >= 2,
+  )
+  pass(
+    'Installed profile, genuine SQLite journal write and independent collector ingestion',
+  )
+  await goto(service, 'investigate/TR-043')
+  await button('Review case').first().click()
+  await page
+    .getByRole('combobox', { name: 'Decision', exact: true })
+    .selectOption('Record review')
+  await page.getByLabel('Rationale').fill('The source is unavailable.')
+  await button('Save decision').click()
+  await button('Read register now').click()
+  await page
+    .locator('.decision .pill')
+    .filter({ hasText: 'Unavailable' })
+    .waitFor()
+  pass('Installed source unavailable stays unresolved after a human decision')
+  const unauth = await fetch(service + '/api/workspace')
+  assert.equal(unauth.status, 403)
+  const foreign = await fetch(service + '/api/health', {
+    headers: { Origin: portable },
+  })
+  assert.equal(foreign.status, 403)
+  pass('Installed API enforces its origin and per-process access boundary')
+  assert.deepEqual(errors, [])
+  assert.deepEqual(outside, [])
+  pass(
+    'No browser exceptions or off-origin page requests observed in manual flow',
+  )
+  console.log(passes.length + ' browser groups passed')
+} catch (error) {
+  console.error(await page?.locator('body').ariaSnapshot())
+  throw error
+} finally {
+  await browser?.close()
+  for (const p of processes) {
+    if (p.exitCode === null) {
+      const completed = once(p, 'exit')
+      p.kill()
+      await completed
+    }
+  }
+  rmSync(temp, { recursive: true, force: true })
+}

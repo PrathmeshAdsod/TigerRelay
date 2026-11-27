@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "kind": "authorized-observation",
+  "recordId": "sample-ledger-01",
+  "title": "Maintenance window updated",
+  "source": "Authorized example export",
+  "observedAt": "2026-11-27T04:54:00Z",
+  "description": "An operator revised a maintenance window in a demonstration ledger."
+}

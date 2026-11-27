@@ -1,0 +1,130 @@
+import { initialState } from './domain.ts'
+import type { Workspace, SourceRecord } from './domain.ts'
+import { execute } from './operations.ts'
+import type { RequestData } from './operations.ts'
+const token = document.querySelector<HTMLMetaElement>(
+  'meta[name="tigerrelay-session"]',
+)?.content
+export const installed = Boolean(token)
+export type Health = {
+  status: string
+  lastRead: string | null
+  lastEvent: string | null
+  count: number
+  error?: string
+}
+let dbPromise: Promise<IDBDatabase> | undefined
+function db() {
+  return (dbPromise ??= new Promise<IDBDatabase>((resolve, reject) => {
+    const open = indexedDB.open('tigerrelay-workspace-v1', 1)
+    open.onupgradeneeded = () => {
+      open.result.createObjectStore('workspace')
+      open.result.createObjectStore('register')
+    }
+    open.onsuccess = () => resolve(open.result)
+    open.onerror = () => {
+      dbPromise = undefined
+      reject(
+        Error(
+          'Browser storage could not be opened. Check site storage permissions.',
+        ),
+      )
+    }
+  }))
+}
+async function local(req?: RequestData): Promise<Workspace> {
+  const database = await db()
+  return new Promise((resolve, reject) => {
+    const tx = database.transaction(['workspace', 'register'], 'readwrite'),
+      ws = tx.objectStore('workspace'),
+      register = tx.objectStore('register')
+    let error: unknown, result: Workspace
+    const load = ws.get('state')
+    load.onsuccess = () => {
+      const state: Workspace = load.result ?? initialState()
+      const finish = (record: SourceRecord | null, readFailed = false) => {
+        try {
+          result = req
+            ? execute(state, req, {
+                read: () => {
+                  if (readFailed) throw Error('Source read failed')
+                  return record
+                },
+                write: (r) => {
+                  register.put(r, r.caseId)
+                },
+                remove: (k) => {
+                  register.delete(k)
+                },
+                clear: () => {
+                  register.clear()
+                },
+              })
+            : state
+          if (req || !load.result) ws.put(result, 'state')
+        } catch (e) {
+          error = e
+          tx.abort()
+        }
+      }
+      if (req?.operation.kind === 'read-sample') {
+        const read = register.get(req.caseId)
+        read.onsuccess = () => finish(read.result ?? null)
+        read.onerror = (e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          finish(null, true)
+        }
+      } else finish(null)
+    }
+    tx.oncomplete = () => resolve(result)
+    tx.onabort = () =>
+      reject(
+        error ?? Error('Storage transaction interrupted. Reload to retry.'),
+      )
+  })
+}
+async function api<T>(path: string, body?: unknown): Promise<T> {
+  let r: Response
+  try {
+    r = await fetch('/api/' + path, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: {
+        'X-TigerRelay-Session': token ?? '',
+        'Content-Type': 'application/json',
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10000),
+    })
+  } catch {
+    throw Error('Local service unavailable. Restart the collector and refresh.')
+  }
+  const data = await r.json()
+  if (!r.ok) throw Error(data.error ?? 'Service request failed.')
+  return data
+}
+export const readWorkspace = () =>
+  installed ? api<Workspace>('workspace') : local()
+export const commit = (req: RequestData) =>
+  installed ? api<Workspace>('workspace', req) : local(req)
+export const sourceHealth = () => api<Health>('health')
+export const produce = () => api<{ id: number }>('sample-event', {})
+export async function readFile(file: File) {
+  if (file.size > 64000) throw Error('Files must be 64 KB or smaller.')
+  try {
+    return JSON.parse(await file.text()) as unknown
+  } catch {
+    throw Error('Choose a valid JSON file.')
+  }
+}
+export function download(name: string, obj: unknown) {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }),
+  )
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
