@@ -37,6 +37,7 @@ export default function SecurityWatch({
   read,
   connect,
   busy,
+  openPrivateCase,
   openFiles,
   openExample,
 }: {
@@ -44,13 +45,14 @@ export default function SecurityWatch({
   read: () => void
   connect: () => void
   busy: boolean
+  openPrivateCase: () => void
   openFiles: () => void
   openExample: () => void
 }) {
   const live = workspace.cases.find((c) => c.id === exposureId)
   const last = live?.exposure
   const cases = workspace.cases
-    .filter((c) => !isPracticeCase(c) && !c.question)
+    .filter((c) => !isPracticeCase(c))
     .sort(
       (a, b) =>
         priority(b) - priority(a) || b.lastChanged.localeCompare(a.lastChanged),
@@ -66,10 +68,14 @@ export default function SecurityWatch({
           </span>
           <h1>Security watch</h1>
         </div>
-        <p>
-          An alert tells you something changed. Find out whether it affects your
-          team, record who reviewed it, and check the outcome at its source.
-        </p>
+        <div className="watch-intake">
+          <p>
+            Bring a security notice, access ticket or screenshot to investigate.
+          </p>
+          <button className="button primary" onClick={openPrivateCase}>
+            <FileInput size={16} /> Start with my evidence
+          </button>
+        </div>
       </header>
       {focus && finding && (
         <section className="section active-investigation">
@@ -78,12 +84,18 @@ export default function SecurityWatch({
               <Fingerprint size={17} /> Needs attention
             </span>
             <small>
-              {focus.id} · {stage(focus)}
+              {focus.question ? 'Private sources' : focus.id} · {stage(focus)}
             </small>
           </div>
           <h2>{focus.title}</h2>
           <p>
-            <strong>{finding.title}.</strong> {finding.question}
+            {focus.question ? (
+              finding.text
+            ) : (
+              <>
+                <strong>{finding.title}.</strong> {finding.question}
+              </>
+            )}
           </p>
           <a className="button primary" href={'#/investigate/' + focus.id}>
             Continue investigation <ArrowRight size={15} />
@@ -155,7 +167,7 @@ export default function SecurityWatch({
           {cases.slice(0, 4).map((c) => (
             <a className="watch-case" key={c.id} href={'#/investigate/' + c.id}>
               <small>
-                {c.id} · {stage(c)}
+                {c.question ? 'Private sources' : c.id} · {stage(c)}
               </small>
               <strong>
                 {c.title}

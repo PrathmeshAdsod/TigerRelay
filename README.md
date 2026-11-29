@@ -21,6 +21,10 @@ Choose **Compare AWS files** to import an authorized CloudTrail log and, optiona
 
 Choose **Open synthetic AWS case** for an explicitly labelled exercise. The on-device model can see the private maintenance context and the grant. With consent, the cloud model receives the previewed synthetic grant alone. Inspect each model’s citations and actual SDK-reported source. The live advisory and private imported records stay outside this cloud route.
 
+## Investigate your own evidence
+
+Open **Security watch → Start with my evidence** without signing in. For example, compare the access level an owner approved in a PDF with the level shown in a screenshot. Paste a message or choose a TXT, Markdown, CSV, text PDF, PNG, JPEG or WebP file. Check the extracted wording, open your case and pin the relevant passage from each source. **Record next step** saves the reviewer’s decision. **Add evidence** lets you bring a later record into the same investigation. Return to **Security watch → Investigations** in the same browser profile to reopen the case.
+
 ## Monitoring and storage
 
 The installed service checks the public advisory against its configured local lockfile and reads TigerRelay’s own Firebase cache policy at startup and every 15 minutes while the service and machine are running. It records changes in SQLite while Chrome is closed. The portable web app reads on demand and stores cases in IndexedDB. The sample journal is a separate rehearsal source. [Setup and source scope](SETUP.md)
@@ -45,7 +49,7 @@ Open [Security watch on port 4173](http://127.0.0.1:4173/) and choose **Check PD
 | --- | --- |
 | Portable workspace | Cases, decisions and the synthetic review register persist in IndexedDB for that browser profile and origin. After the first production load, **Settings → Offline shell ready** indicates that the app can reopen offline. |
 | Installed collector | Run `npm run start:installed` after building. Open [the installed workspace](http://127.0.0.1:4317/). The loopback service checks the advisory, local inventory and Hosting source. It also supports a separate synthetic journal. Run `npm run sample:emit` from a second terminal to append an event with the browser closed. |
-| Imported evidence | The previous document workspace reads private material locally. **Compare AWS files** accepts an AWS log and optional ticket. **Evidence → Import observation** also accepts a bounded observation export. Operator text, imported evidence and accepted reviewer responses stay local. [Example observation](public/sample-import.json) |
+| Imported evidence | **Start with my evidence** reads private excerpts locally. **Compare AWS files** accepts an AWS log and optional ticket. **Evidence → Import observation** also accepts a bounded observation export. Operator text, imported evidence and accepted reviewer responses stay local. [Example observation](public/sample-import.json) |
 | Firebase AI Logic | The device route requires a synthetic probe to return on-device provenance before receiving private context. Cloud review accepts the two fixed public vendor summaries for the PDF case, or selected curated synthetic catalog fields for practice cases, after explicit consent. Real messages, documents, screenshots, AWS imports, tickets, annotations and live Hosting readings stay local. The document and OCR readers download their software from the app’s own origin on first use. The case retains the reported source and validated evidence references. The manual workflow makes no provider requests. |
 
 ## Verify a release

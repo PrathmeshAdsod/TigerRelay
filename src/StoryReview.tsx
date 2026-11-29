@@ -259,7 +259,7 @@ export function StoryForm({
             value={question}
             maxLength={120}
             required
-            placeholder="Which price did the client approve?"
+            placeholder="Which access level did the owner approve?"
             onChange={(e) => setQuestion(e.target.value)}
           />
         </label>

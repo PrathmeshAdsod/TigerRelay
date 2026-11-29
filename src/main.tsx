@@ -505,6 +505,7 @@ function App() {
                 busy={busy}
                 read={() => void inspectExposure()}
                 connect={() => void inspectExposure(null, 'pick')}
+                openPrivateCase={() => open('new-story')}
                 openFiles={() => open('access-import')}
                 openExample={async () => {
                   if (

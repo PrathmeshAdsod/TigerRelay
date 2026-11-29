@@ -169,20 +169,20 @@ try {
   await button('Save decision').click()
   await button('Reveal follow-up source').click()
   await board.getByText('Same values', { exact: true }).first().waitFor()
-  await open('tools')
+  await open('')
+  const beforePrivate = generations.length
+  const privateQuestion = 'Which access level did the security owner approve?'
   await button('Start with my evidence').click()
-  await page
-    .getByLabel('What do you need to find out?')
-    .fill('Which entrance should visitors use?')
+  await page.getByLabel('What do you need to find out?').fill(privateQuestion)
   const assetPage = await browser.newPage({
     viewport: { width: 850, height: 140 },
   })
   await assetPage.setContent(
-    '<p style="font:34px Arial">Meet at the east entrance.</p>',
+    '<p style="font:34px Arial">Owner approved viewer access until 14:00.</p>',
   )
   const pdf = await assetPage.pdf()
   await assetPage.setContent(
-    '<p style="font:34px Arial">Meet at the west entrance.</p>',
+    '<p style="font:34px Arial">Audit log shows editor access at 15:00.</p>',
   )
   const png = await assetPage.screenshot()
   await assetPage.close()
@@ -205,21 +205,38 @@ try {
     .waitFor({ timeout: 90000 })
   assert(
     (await page.getByLabel('Source 2 excerpt').inputValue()).includes(
-      'west entrance',
+      'editor access',
     ),
   )
   await button('Open my case').click()
   await page.getByText('Compare specific wording', { exact: true }).click()
-  await page.getByLabel('Detail to track').fill('Meeting entrance')
-  await page.getByLabel('Passage from notice.pdf').fill('east entrance')
-  await page.getByLabel('Passage from sign.png').fill('west entrance')
+  await page.getByLabel('Detail to track').fill('Access level')
+  await page.getByLabel('Passage from notice.pdf').fill('viewer access')
+  await page.getByLabel('Passage from sign.png').fill('editor access')
   await button('Pin both passages').click()
-  await board.getByRole('heading', { name: 'Meeting entrance' }).waitFor()
+  await board.getByRole('heading', { name: 'Access level' }).waitFor()
   await button('Inspect AI evidence').click()
   assert.equal(await button('Continue with cloud review').count(), 0)
   await button('Close dialog').click()
+  await button('Record next step').click()
+  await page
+    .getByLabel('Rationale')
+    .fill('Request a fresh role export from the owner.')
+  await button('Save decision').click()
+  await dialog.waitFor({ state: 'hidden' })
+  const caseUrl = page.url()
+  await open('')
+  await page.reload()
+  const ownCase = page
+    .locator('.watch-case')
+    .filter({ hasText: privateQuestion })
+  await ownCase.getByText('Private sources · Awaiting evidence').waitFor()
+  await ownCase.click()
+  assert.equal(page.url(), caseUrl)
+  await board.getByRole('heading', { name: 'Access level' }).waitFor()
+  assert.equal(generations.length, beforePrivate)
   console.log(
-    'PASS production PDF and screenshot OCR on previously unseen wording, exact quoted passages, local-only route.',
+    'PASS signed-out private investigation from Security Watch: PDF and screenshot OCR, pinned quotes, human decision, persisted case reopened from Watch, no cloud generation.',
   )
   await open('settings')
   await text('Offline shell ready').waitFor()

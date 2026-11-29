@@ -619,7 +619,7 @@ try {
   pass(
     'Three different audiences reviewed, requested evidence and compared a later source',
   )
-  await goto(portable, 'tools')
+  await goto(portable, '')
   await button('Start with my evidence').click()
   await page
     .getByLabel('What do you need to find out?')
