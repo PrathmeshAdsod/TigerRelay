@@ -1,4 +1,4 @@
-# TigerRelay submission draft
+# TigerRelay submission record
 
 **Target** is #BuildHybridAI 2026, Web / Chrome. The submission deadline is 1 December 2026 at 03:30 IST. The working repository is private pending the owner’s release decision. [Official rules](https://firebasehybridaihackathon.devpost.com/rules)
 
@@ -34,7 +34,7 @@ The four scores are equally weighted. [Official rules](https://firebasehybridaih
 | Potential Impact | The two public releases expose an ambiguity in version-only triage. An independent operator trial is still needed to establish practical benefit. [Trial protocol](evaluation.md#independent-operator-trial) |
 | Quality of the Idea | Public vendor guidance can be compared without disclosing the customer's environment. Private context can answer the resulting question. Closure requires independent evidence. |
 
-The security film and Devpost submission are pending. The archived film describes an earlier release.
+Devpost recorded the Web (Chrome) entry on 29 November 2026. The completed film runs 2 minutes 51 seconds and uses the hosted investigation. The archived Morning Handoff film describes an earlier release. [Watch the final film](https://www.youtube.com/watch?v=lUPCB8xmF8k) · [Devpost](https://devpost.com/software/tigerrelay)
 
 ## Owner’s release fields
 

@@ -4,6 +4,8 @@ TigerRelay is a defensive security investigation workspace for independent devel
 
 ## Investigate a real release
 
+Watch the 2 minute 51 second narrated investigation or open the hackathon entry for the project story and testing directions. [Watch the demo](https://www.youtube.com/watch?v=lUPCB8xmF8k) · [TigerRelay on Devpost](https://devpost.com/software/tigerrelay)
+
 ![Security watch with its source checks and investigation queue](docs/screenshots/landing.png)
 
 Open **Security watch** and choose **Check PDF reader**. TigerRelay uses PDF.js to extract text from uploaded PDFs. The case retrieves Mozilla’s published security advisory and the PDF.js versions recorded in the running release’s build inventory. Each observation has a source and a time. You can also check a local npm v2/v3 lockfile in desktop Chrome. The file stays on your device. [Open TigerRelay](https://tigerrelay.web.app/) · [Mozilla advisory](https://github.com/mozilla/pdf.js/security/advisories/GHSA-wgrm-67xf-hhpq)

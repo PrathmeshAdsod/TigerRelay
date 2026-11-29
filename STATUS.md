@@ -1,5 +1,9 @@
 # Release status
 
+## 29 November · Competition entry and public film
+
+Devpost recorded TigerRelay in #BuildHybridAI 2026, Web (Chrome), on 29 November at 06:02 IST. A separate read of the competition entry confirmed its submission timestamp. The publicly accessible film is 2 minutes 51 seconds, with English narration, captions, chapters and recorded Chrome footage. Its hybrid comparison is a transcript of the separate measured production session described below. The source repository's license URL requires the entrant's GitHub visibility change before the competition deadline on 1 December at 03:30 IST. [Project](https://devpost.com/software/tigerrelay) · [Film](https://www.youtube.com/watch?v=lUPCB8xmF8k) · [Rules](https://firebasehybridaihackathon.devpost.com/rules)
+
 ## 28 November · Hybrid investigation of the deployed PDF reader
 
 The primary investigation compares the Mozilla component advisory with the React-PDF maintainer’s historical wrapper change. The UI can read the two tagged package manifests directly. The optional cloud request is built from two fixed public summaries. It excludes the case, lockfile, notes, build digest and earlier model outputs. The device input includes the resulting local question, the latest reader-path observation and any applicable private notes. The operator can perform a manual review with either model unavailable.

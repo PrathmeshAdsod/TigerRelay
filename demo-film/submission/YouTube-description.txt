@@ -1,0 +1,19 @@
+TigerRelay | Which Fix Actually Shipped? — #BuildHybridAI 2026
+
+A client asks whether the PDF warning affects the portal people use today. Follow the maintainer from two real upstream release manifests to the reader served by TigerRelay’s own deployment. See what goes to cloud Gemini, what stays on-device with Gemini Nano, and why the reviewer needs fresh evidence to close the case.
+
+Try it without signing in: https://tigerrelay.web.app/
+Choose “Check PDF reader” in Chrome.
+
+00:00 The client’s question
+00:18 Who takes the call
+00:36 Open Security Watch
+00:54 Two releases, one dependency
+01:12 Inventory alone returns Unknown
+01:25 The public cloud request
+01:39 A question for the device
+02:00 Identify the deployed reader
+02:17 Human review and fresh verification
+02:33 Try the case
+
+The application footage was captured from the public deployment. The two AI readings are shown as a transcript from a separately verified hosted session. The opening character is an AI-generated illustration. English narration was synthesized locally. The soundtrack is original.

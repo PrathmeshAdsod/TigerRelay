@@ -1,0 +1,237 @@
+1
+00:00:00,850 --> 00:00:03,401
+An agency maintains a hiring portal.
+
+2
+00:00:03,681 --> 00:00:08,300
+One morning a security warning lands, and
+the client asks a simple question.
+
+3
+00:00:08,580 --> 00:00:11,633
+Are the documents our candidates upload
+today affected?
+
+4
+00:00:11,912 --> 00:00:14,022
+The developer remembers shipping an
+update.
+
+5
+00:00:14,301 --> 00:00:17,071
+The client needs an answer they can stand
+behind.
+
+6
+00:00:18,486 --> 00:00:21,161
+TigerRelay is for the people who get that
+call.
+
+7
+00:00:21,441 --> 00:00:24,061
+The agency developer who inherited the
+code.
+
+8
+00:00:24,341 --> 00:00:26,526
+The founder who also handles security.
+
+9
+00:00:26,806 --> 00:00:30,556
+And the business owner who knows which
+portal customers actually use.
+
+10
+00:00:30,835 --> 00:00:34,905
+Together, they need a way to follow a
+warning all the way to a checked answer.
+
+11
+00:00:36,320 --> 00:00:39,750
+Let's investigate the PDF reader in
+TigerRelay itself.
+
+12
+00:00:40,030 --> 00:00:43,269
+This is the hosted app, open in Chrome
+without a login.
+
+13
+00:00:43,548 --> 00:00:48,193
+Security Watch opens a case with the
+public advisory and the release inventory.
+
+14
+00:00:48,473 --> 00:00:51,593
+An installed collector can also check
+supported sources
+
+15
+00:00:51,593 --> 00:00:53,182
+while the browser is closed.
+
+16
+00:00:54,620 --> 00:00:56,557
+Here's what makes this case interesting.
+
+17
+00:00:56,837 --> 00:00:58,952
+These are two real release manifests.
+
+18
+00:00:59,232 --> 00:01:02,769
+Both list exactly the same underlying PDF
+library.
+
+19
+00:01:03,048 --> 00:01:07,282
+Yet the maintainer changed the wrapper's
+security behavior in the later release.
+
+20
+00:01:07,562 --> 00:01:11,355
+Knowing the dependency version alone can't
+tell us which fix applies.
+
+21
+00:01:12,786 --> 00:01:16,769
+I'll record a review with just the
+inventory and ask for verification.
+
+22
+00:01:17,048 --> 00:01:17,755
+Unknown.
+
+23
+00:01:18,034 --> 00:01:19,193
+That's the right answer.
+
+24
+00:01:19,473 --> 00:01:22,335
+We still need to establish which reader is
+actually
+
+25
+00:01:22,335 --> 00:01:24,243
+running on the page customers use.
+
+26
+00:01:25,653 --> 00:01:26,852
+Now look at the relay.
+
+27
+00:01:27,131 --> 00:01:30,367
+I can inspect the exact cloud request
+before I approve it.
+
+28
+00:01:30,647 --> 00:01:33,330
+Cloud Gemini receives two public
+summaries.
+
+29
+00:01:33,610 --> 00:01:38,147
+Our case notes, local file paths and
+deployment record stay out of that
+request.
+
+30
+00:01:39,586 --> 00:01:42,288
+In our recorded production test, the cloud
+asked
+
+31
+00:01:42,288 --> 00:01:45,159
+whether the deployed application loaded
+the library
+
+32
+00:01:45,159 --> 00:01:46,960
+directly or through the wrapper.
+
+33
+00:01:47,239 --> 00:01:50,628
+Gemini Nano examined the local evidence in
+Chrome and
+
+34
+00:01:50,628 --> 00:01:52,865
+selected the original build record.
+
+35
+00:01:53,145 --> 00:01:55,003
+It identified a direct import.
+
+36
+00:01:55,282 --> 00:01:58,576
+The two models helped answer different
+halves of one question.
+
+37
+00:02:00,486 --> 00:02:02,446
+Here is the underlying evidence.
+
+38
+00:02:02,726 --> 00:02:05,822
+Identify deployed reader fetches the
+running page and
+
+39
+00:02:05,822 --> 00:02:09,736
+compares the actual reader and library
+files with the build record.
+
+40
+00:02:10,015 --> 00:02:14,115
+This release loads version six point five
+point four three eight directly.
+
+41
+00:02:14,395 --> 00:02:16,456
+New evidence reopens the decision.
+
+42
+00:02:17,886 --> 00:02:20,879
+With that record in hand, I can explain
+what I reviewed
+
+43
+00:02:20,879 --> 00:02:22,403
+and check the sources again.
+
+44
+00:02:22,682 --> 00:02:23,495
+Verified.
+
+45
+00:02:23,775 --> 00:02:25,574
+The decision survives a reload.
+
+46
+00:02:25,854 --> 00:02:28,409
+Its scope is this release and this
+advisory.
+
+47
+00:02:28,689 --> 00:02:32,183
+If the files change, a fresh comparison
+can reopen the case.
+
+48
+00:02:33,620 --> 00:02:36,713
+Now the person who took the call can say
+which release
+
+49
+00:02:36,713 --> 00:02:40,436
+was checked, show the evidence, and
+explain what remains unknown.
+
+50
+00:02:40,716 --> 00:02:43,297
+Open TigerRelay, choose Check PDF reader,
+
+51
+00:02:43,297 --> 00:02:47,703
+and try closing the case before you've
+identified the deployed reader.
