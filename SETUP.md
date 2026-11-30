@@ -4,11 +4,11 @@ Try the [public demo](https://tigerrelay.web.app/) without an account or install
 
 ## 1. Clone and install
 
-Use a GitHub account with read access to the private repository. Git Credential Manager, an authenticated GitHub CLI or an SSH key registered with GitHub can provide that access. The following commands work in PowerShell and POSIX shells with Git installed.
+The public source repository can be cloned without a GitHub account. The following commands work in PowerShell and POSIX shells with Git installed.
 
 ```sh
-git clone https://github.com/PrathmeshAdsod/TigerRelay.git
-cd TigerRelay
+git clone https://github.com/PrathmeshAdsod/TigerRelay-Source.git
+cd TigerRelay-Source
 node --version
 npm --version
 npm ci
@@ -84,7 +84,7 @@ This command stops on the first failed stage. The browser suites start their own
 | `npm run test:browser` | Portable and installed production UI, independent handoff sessions, offline editing, responsive behavior and automated accessibility |
 | `npm run test:provider` | Separately built production app with test-only configuration, real Firebase SDK and intercepted responses |
 
-To intentionally refresh the checked-in screenshots, set `TIGERRELAY_CAPTURE=1` for `npm run test:browser` after building. Leave it unset for routine verification. The private repository also includes an on-demand **Actions → Release check** workflow. It uses Ubuntu and Playwright Chromium. The [release runbook](docs/production-testing.md) describes what each pass establishes.
+To intentionally refresh the checked-in screenshots, set `TIGERRELAY_CAPTURE=1` for `npm run test:browser` after building. Leave it unset for routine verification. The repository includes an on-demand **Actions → Release check** workflow using Ubuntu and Playwright Chromium. The [release runbook](docs/production-testing.md) describes what each pass establishes.
 
 ## Manage evidence and rehearsal data
 
@@ -96,7 +96,7 @@ Review files are explicit exports containing selected synthetic practice records
 
 | Symptom | Action |
 | --- | --- |
-| Private clone reports “Repository not found” | Check access for the exact GitHub identity used by your Git client. |
+| Clone reports “Repository not found” | Use the exact public clone URL in step 1. |
 | SQLite or TypeScript fails at startup | Compare `node --version` with `.nvmrc`, select the pinned runtime and rerun `npm ci`. Node may print an experimental SQLite notice during a successful run. |
 | The default port is occupied | Use Vite’s printed preview URL or set a free installed port. Changing the portable port opens a different browser storage origin. |
 | Installed session rejected or reader stale | Restart the collector if needed and reopen the printed 127.0.0.1 URL to receive its current token. Confirm the emitter and reader use the same writable directory. |

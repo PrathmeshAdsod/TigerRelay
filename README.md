@@ -1,10 +1,22 @@
 # TigerRelay
 
-TigerRelay is a defensive security investigation workspace for independent developers, startups and small businesses without a security analyst. A vendor warning tells a small team that a component is affected. An audit event tells them that somebody granted access. The person responsible still has to establish whether the warning applies, whether the change was expected and what can be independently checked.
+TigerRelay helps small teams investigate security alerts, keep sensitive evidence on their device and verify the outcome. When a vendor warning arrives or someone changes access, TigerRelay gives the team one case for the original evidence, the human decision and the fresh observation that supports it.
+
+[Open TigerRelay](https://tigerrelay.web.app/) · [Watch the 2:51 demo](https://www.youtube.com/watch?v=lUPCB8xmF8k) · [Devpost entry](https://devpost.com/software/tigerrelay) · [Setup guide](SETUP.md)
+
+## Who it’s for
+
+| Ideal customer | When they reach for TigerRelay | What they need to establish |
+| --- | --- | --- |
+| Independent developer or technical founder | A dependency advisory lands while customers are using their app. | Whether the release customers reach actually contains the affected component. |
+| Small agency maintainer | A client asks whether a security fix reached a managed application. | Which build was checked and what evidence supports the answer. |
+| Small-business operations lead working with an IT contractor | A review turns up an unexpected access grant. | Whether the audit record matches the approval and which fresh records are still needed. |
+
+## Try it without an account
+
+Open [Security Watch](https://tigerrelay.web.app/) in desktop Chrome. Choose **Check PDF reader** for the live investigation or **Start with my evidence** to open a private case with your own files. Both support manual review. A compatible Chrome device is required for the optional on-device model.
 
 ## Investigate a real release
-
-Watch the 2 minute 51 second narrated investigation or open the hackathon entry for the project story and testing directions. [Watch the demo](https://www.youtube.com/watch?v=lUPCB8xmF8k) · [TigerRelay on Devpost](https://devpost.com/software/tigerrelay)
 
 ![Security watch with its source checks and investigation queue](docs/screenshots/landing.png)
 
@@ -29,7 +41,7 @@ Open **Security watch → Start with my evidence** without signing in. For examp
 
 The installed service checks the public advisory against its configured local lockfile and reads TigerRelay’s own Firebase cache policy at startup and every 15 minutes while the service and machine are running. It records changes in SQLite while Chrome is closed. The portable web app reads on demand and stores cases in IndexedDB. The sample journal is a separate rehearsal source. [Setup and source scope](SETUP.md)
 
-In **Settings → Previous document workspaces and saved tools**, earlier document reviews, change rooms and handoff tools remain accessible. Existing case history is preserved.
+The installed collector is read-only. A human records the decision and performs any administrative changes separately. Fresh source observations determine whether TigerRelay can verify the reviewed condition.
 
 ## Run the demo
 
@@ -66,10 +78,10 @@ Production uses Firebase Hosting on Spark with billing disabled. Cloud review re
 
 | Resource | Use it for |
 | --- | --- |
-| [SETUP.md](SETUP.md) | Private clone, pinned tools, both profiles, retention, offline use and troubleshooting |
+| [SETUP.md](SETUP.md) | Public clone, pinned tools, both profiles, retention, offline use and troubleshooting |
 | [Production testing](docs/production-testing.md) | Reproduce a clean release, record live results and decide which demo claims are supported |
 | [STATUS.md](STATUS.md) | Measured behavior and outstanding release gates |
-| [Submission plan](docs/submission.md) | Judging rubric, recording outline and publication checklist |
+| [Submission record](docs/submission.md) | Judging rubric, project walkthrough and release links |
 | [src/](src/) · [server/](server/) · [tests/](tests/) | React workspace and evidence rules, local collector, regression suites and fixture labels |
 
 TigerRelay is licensed under the [Apache License 2.0](LICENSE). Bundled fonts, icons and dependencies have [third-party notices](THIRD_PARTY_NOTICES.md).

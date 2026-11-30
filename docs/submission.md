@@ -1,6 +1,6 @@
 # TigerRelay submission record
 
-**Target** is #BuildHybridAI 2026, Web / Chrome. The submission deadline is 1 December 2026 at 03:30 IST. The working repository is private pending the owner’s release decision. [Official rules](https://firebasehybridaihackathon.devpost.com/rules)
+**Target** is #BuildHybridAI 2026, Web / Chrome. The submission deadline is 1 December 2026 at 03:30 IST. [Public source](https://github.com/PrathmeshAdsod/TigerRelay-Source) · [Apache-2.0 license](../LICENSE) [Official rules](https://firebasehybridaihackathon.devpost.com/rules)
 
 ## Problem and story
 
@@ -36,11 +36,6 @@ The four scores are equally weighted. [Official rules](https://firebasehybridaih
 
 Devpost recorded the Web (Chrome) entry on 29 November 2026. The completed film runs 2 minutes 51 seconds and uses the hosted investigation. The archived Morning Handoff film describes an earlier release. [Watch the final film](https://www.youtube.com/watch?v=lUPCB8xmF8k) · [Devpost](https://devpost.com/software/tigerrelay)
 
-## Owner’s release fields
+## Judge access
 
-- Verify entrant/team/organization, country, eligibility, actual start date and whether this was a new or substantially updated project. Disclose pre-existing work and summarize what was built during the contest. Only the entrant can complete their personal attestations. [Official rules](https://firebasehybridaihackathon.devpost.com/rules)
-- Provide the public GitHub or GitLab URL and the OSS license URL at the judged revision. Include all source, authorized assets, reproducible setup and clean local testing directions. Re-run the installation against that revision.
-- The working repository stays private until the owner chooses the publication time. The existing Git history includes an author or committer email outside GitHub’s no-reply domain. Check the history as well as tracked files before changing visibility.
-- Attach a **public YouTube** recording with English audio or subtitles. Show the real Web project functioning and keep it within three minutes. Supply the project description and maintain free test access through the end of judging. Hosting is encouraged and optional. [Submission requirements](https://firebasehybridaihackathon.devpost.com/rules)
-- Supply a functioning demo or test build for judges, with the README's exact steps and supported Chrome requirements. A public video can demonstrate a real account-backed test without sharing a private debug token. Any optional hosted demo needs a tested origin and working App Check.
-- Before publishing, inspect the release and recording for production keys, private tokens, personal data, raw evidence, unsupported claims and third-party rights. Confirm source and license URLs and the public video while signed out.
+The hosted app opens in Chrome without an account. The repository includes setup instructions and the Apache-2.0 license. The public YouTube demo has English narration and captions. [Live app](https://tigerrelay.web.app/) · [Public source](https://github.com/PrathmeshAdsod/TigerRelay-Source) · [Demo video](https://www.youtube.com/watch?v=lUPCB8xmF8k)

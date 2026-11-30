@@ -2,7 +2,7 @@
 
 ## 29 November · Competition entry and public film
 
-Devpost recorded TigerRelay in #BuildHybridAI 2026, Web (Chrome), on 29 November at 06:02 IST. A separate read of the competition entry confirmed its submission timestamp. The publicly accessible film is 2 minutes 51 seconds, with English narration, captions, chapters and recorded Chrome footage. Its hybrid comparison is a transcript of the separate measured production session described below. The source repository's license URL requires the entrant's GitHub visibility change before the competition deadline on 1 December at 03:30 IST. [Project](https://devpost.com/software/tigerrelay) · [Film](https://www.youtube.com/watch?v=lUPCB8xmF8k) · [Rules](https://firebasehybridaihackathon.devpost.com/rules)
+Devpost recorded TigerRelay in #BuildHybridAI 2026, Web (Chrome), on 29 November at 06:02 IST. A separate read of the competition entry confirmed its submission timestamp. The publicly accessible film is 2 minutes 51 seconds, with English narration, captions, chapters and recorded Chrome footage. Its hybrid comparison is a transcript of the separate measured production session described below. [Project](https://devpost.com/software/tigerrelay) · [Film](https://www.youtube.com/watch?v=lUPCB8xmF8k) · [Rules](https://firebasehybridaihackathon.devpost.com/rules)
 
 ## 28 November · Hybrid investigation of the deployed PDF reader
 
@@ -90,17 +90,17 @@ Hosting version `2facdba015020aa3` passed the signed-out production check, inclu
 | Signed-out production check | Passed on DEP-001 | On the final Hosting version a fresh production read returned HTTP 200 and a no-store header. One App Check–attested cloud generation matched the approved release packet, cited DEP-001-E01 and reported in_cloud in 5.975 s. The runtime readings were excluded. The offline read was Unavailable. After reconnection, a new read verified the policy and persisted after reload. |
 | Free-tier availability | Passed for tested routes | The live endpoint allowed cloud access from the test location. Firebase Hosting’s restrictive geographic test variants for France, Switzerland and the UK returned ineligible. The cloud client checks the uncached response before requesting attestation. [Hosting setup](SETUP.md#production-hosting) |
 | Offline model inference | Awaiting a disconnected run on a prepared profile | The signed-out offline shell and manual workflow passed. The separate automated Chrome profile reported its device model unavailable. A fresh device generation after disconnecting the already-prepared interactive profile remains unverified. |
-| Connectors and submission | Local collector verified; competition release pending | The installed connector reads the fixed synthetic SQLite source. The primary live source reads the app’s own Firebase Hosting response. Other authorized observations enter through bounded file import. The source repository is private. The deployment film is archived. Public source, selection and publication of the competition video, and Devpost submission remain pending. |
+| Connectors and submission | Public release | The installed collector reads supported sources. Judges can use the hosted app and clone the [Apache-2.0 source](https://github.com/PrathmeshAdsod/TigerRelay-Source). |
 
 ## Remaining competition gates
 
 1. If the recording claims disconnected Nano inference, verify a fresh generation on the prepared recording profile with its tab offline. The app’s offline manual review already passed.
 2. Observe independent users bringing their own everyday evidence. Record whether they spot the material discrepancy, can cite the relevant source, and can decide what to ask next. Measure time against their usual workflow.
-3. Keep the repository private until the owner releases the licensed judged revision before the deadline. Record and publish the English demonstration, verify the public links signed out, and complete the participant’s Devpost attestations. The deadline is **1 December 2026 at 03:30 IST**. [Submission plan and official sources](docs/submission.md)
+3. Test unfamiliar advisories with independent maintainers using the [operator trial protocol](docs/evaluation.md#independent-operator-trial).
 
 ## Reproduction notes
 
-Use the [setup guide](SETUP.md) for the portable and installed profiles. Run `npm run verify:release` to repeat all five local release stages. The [production testing runbook](docs/production-testing.md) includes pass conditions, the recording-device protocol and the release evidence fields. The [GitHub repository](https://github.com/PrathmeshAdsod/TigerRelay) is private during integration preparation.
+Use the [setup guide](SETUP.md) for the portable and installed profiles. Run `npm run verify:release` to repeat all five local release stages. The [production testing runbook](docs/production-testing.md) includes pass conditions, the recording-device protocol and the release evidence fields. The [competition source](https://github.com/PrathmeshAdsod/TigerRelay-Source) is publicly available.
 
 On 27 November 2026, a fresh HTTPS clone of the [private release commit](https://github.com/PrathmeshAdsod/TigerRelay/commit/9aa45639b4aaac72727115438280cea1f66d18b7) passed `npm ci` and `npm run verify:release` on Windows with Chrome 158.0.8127.37. All five stages exited successfully. The two browser suites ran against production bundles, including the denied-attestation test, and the checkout finished clean. The on-demand Ubuntu workflow is available for a separate hosted run.
 
